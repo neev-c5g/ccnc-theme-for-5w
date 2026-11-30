@@ -18,7 +18,7 @@ public class Merge {
     // Apply the migration while reading the hash-pinned binary input. DexPool rebuilds
     // indices for types, debug info, instructions and annotations from this view.
     static String rename(String value) {
-        return value.replace("EV6 Now Playing", "ccnc_media")
+        return value.replace("dev/ev6/", "dev/neev/").replace("dev.ev6.", "dev.neev.").replace("EV6 Now Playing", "ccnc_media")
                 .replace("NowPlaying", "CcncMedia")
                 .replace("nowPlaying", "ccncMedia")
                 .replace("nowplaying", "ccnc_media")
@@ -41,13 +41,19 @@ public class Merge {
     // unreleased integrations. The USB registration delegates to UsbNoticeFilter.
     static ClassDef updateUsbRegistration(ClassDef baseline, ClassDef update) {
         Method registration = null;
+        Method btRegistration = null;
         for (Method method : update.getDirectMethods()) {
             if (method.getName().equals("suppressStartupUsbNotices")) registration = method;
+            if (method.getName().equals("suppressStartupAvOff")) btRegistration = method;
         }
         List<Method> methods = new ArrayList<>();
         boolean found = false;
+        boolean foundBt = false;
         for (Method method : baseline.getMethods()) {
-            if (method.equals(registration)) {
+            if (method.equals(btRegistration)) {
+                methods.add(btRegistration);
+                foundBt = true;
+            } else if (method.equals(registration)) {
                 methods.add(registration);
                 found = true;
             } else {
@@ -55,6 +61,7 @@ public class Merge {
             }
         }
         if (!found) throw new IllegalStateException("Missing compatible USB registration");
+        if (!foundBt) throw new IllegalStateException("Missing compatible Bluetooth registration");
         return new ImmutableClassDef(baseline.getType(), baseline.getAccessFlags(), baseline.getSuperclass(),
                 baseline.getInterfaces(), baseline.getSourceFile(), baseline.getAnnotations(), baseline.getFields(), methods);
     }
@@ -68,7 +75,7 @@ public class Merge {
         boolean release = args.length == 4 && "--release".equals(args[3]);
         ClassDef entry = null;
         for (ClassDef cls : replacements.getClasses()) {
-            if (release && cls.getType().equals("Ldev/ev6/ccnc_media/UniversalEntry;")) {
+            if (release && cls.getType().equals("Ldev/neev/ccnc_media/UniversalEntry;")) {
                 entry = cls;
                 continue;
             }
