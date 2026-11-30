@@ -1,4 +1,4 @@
-package dev.ev6.ccnc_media;
+package dev.neev.ccnc_media;
 public final class GlobalNoticePolicyTest {
  public static void main(String[] args){
   expect(false,GlobalNoticePolicy.canShow(null));

@@ -1,4 +1,4 @@
-package dev.ev6.ccnc_media;
+package dev.neev.ccnc_media;
 public final class ArrivalInfoPolicyTest {
  public static void main(String[] args){
   if(!ArrivalInfoPolicy.shouldShow(true,true,Boolean.TRUE,true))throw new AssertionError("known map viewport should allow arrival data");

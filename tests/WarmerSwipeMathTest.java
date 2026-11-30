@@ -1,4 +1,4 @@
-package dev.ev6.ccnc_media;
+package dev.neev.ccnc_media;
 public final class WarmerSwipeMathTest {
  static void check(boolean value){if(!value)throw new AssertionError();}
  public static void main(String[] args){
