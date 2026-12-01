@@ -40,6 +40,36 @@ final class RouteBarView extends LinearLayout {
     }};
     @Override protected void onAttachedToWindow(){super.onAttachedToWindow();updatePoints.run();}
     @Override protected void onDetachedFromWindow(){removeCallbacks(updatePoints);super.onDetachedFromWindow();}
+    private int swipePointer = -1;
+    private float swipeX, swipeY;
+    @Override public boolean dispatchTouchEvent(android.view.MotionEvent event) {
+        int action = event.getActionMasked();
+        if (action == android.view.MotionEvent.ACTION_DOWN) {
+            swipePointer = event.getPointerId(0);
+            swipeX = event.getRawX();
+            swipeY = event.getRawY();
+        } else if (action == android.view.MotionEvent.ACTION_CANCEL ||
+                   action == android.view.MotionEvent.ACTION_POINTER_DOWN) {
+            swipePointer = -1;
+        } else if (action == android.view.MotionEvent.ACTION_UP) {
+            boolean single = event.getPointerCount() == 1 && event.getPointerId(0) == swipePointer;
+            swipePointer = -1;
+            if (single && getContext() instanceof android.app.Activity) {
+                android.app.Activity owner = (android.app.Activity)getContext();
+                android.util.DisplayMetrics metrics = new android.util.DisplayMetrics();
+                owner.getWindowManager().getDefaultDisplay().getRealMetrics(metrics);
+                if (WarmerSwipeMath.matches(swipeX, swipeY, event.getRawX(), event.getRawY(),
+                        event.getEventTime()-event.getDownTime(), metrics.widthPixels, metrics.heightPixels)) {
+                    android.view.MotionEvent cancel = android.view.MotionEvent.obtain(event);
+                    cancel.setAction(android.view.MotionEvent.ACTION_CANCEL);
+                    try { super.dispatchTouchEvent(cancel); } finally { cancel.recycle(); }
+                    WarmerSwipe.dispatchOnce(owner,event.getDownTime());
+                    return true;
+                }
+            }
+        }
+        return super.dispatchTouchEvent(event);
+    }
     private boolean guidanceActive;
     private Placement placement = Placement.STOCK;
 
@@ -133,6 +163,10 @@ final class RouteBarView extends LinearLayout {
         private int previousWidth=-1;
         private long start;
         PlaceLabel(Context context){super(context);}
+        @Override protected void onSizeChanged(int width,int height,int oldWidth,int oldHeight){
+            super.onSizeChanged(width,height,oldWidth,oldHeight);
+            if(width!=oldWidth){previousWidth=-1;invalidate();}
+        }
         @Override protected void onDraw(android.graphics.Canvas canvas){
             int width=getWidth()-getPaddingLeft()-getPaddingRight();
             if(width<=0 || getLayout()==null)return;
@@ -141,19 +175,18 @@ final class RouteBarView extends LinearLayout {
             if(!text.equals(previous) || width!=previousWidth){
                 previous=text;previousWidth=width;start=now;
             }
-            float overflow=getLayout().getLineWidth(0)-width;
+            float overflow=Math.max(getLayout().getLineWidth(0),getPaint().measureText(text))-width;
             if(overflow<=0){super.onDraw(canvas);return;}
             long travel=Math.min(6500L,Math.max(1L,Math.round(overflow*28)));
-            long elapsed=now-start;
-            long end=1000+travel;
-            if(elapsed>=end+1500){super.onDraw(canvas);return;}
-            float offset=overflow*Math.min(1f,Math.max(0f,(elapsed-1000)/(float)travel));
+            long end=600+travel;
+            long elapsed=(now-start)%(end+1200);
+            float offset=overflow*Math.min(1f,Math.max(0f,(elapsed-600)/(float)travel));
             int save=canvas.save();
             canvas.clipRect(getPaddingLeft(),0,getWidth()-getPaddingRight(),getHeight());
             canvas.translate(getPaddingLeft()-offset,getBaseline()-getLayout().getLineBaseline(0));
             getLayout().draw(canvas);
             canvas.restoreToCount(save);
-            postInvalidateDelayed(elapsed<1000?1000-elapsed:elapsed>=end?end+1500-elapsed:16);
+            postInvalidateDelayed(elapsed<600?600-elapsed:elapsed>=end?end+1200-elapsed:16);
         }
     }
 
@@ -205,6 +238,7 @@ final class RouteBarView extends LinearLayout {
         extra.setSymbol(symbol);
         extra.setContentDescription(actionName);
         extra.setVisibility(mode == Placement.RIGHT ? View.VISIBLE : View.GONE);
+        place.requestLayout();place.invalidate();
     }
 
     void theme(boolean light){
@@ -232,7 +266,7 @@ final class RouteBarView extends LinearLayout {
             circleParams.setMargins(key==extra?gap:0,0,key==cancel?gap:0,0);
         }
         for(int i=0;i<3;i++)getChildAt(i).getLayoutParams().width=Math.round(screen*.08f);
-        info.getLayoutParams().width=Math.round(screen*.17f);
+        info.getLayoutParams().width=Math.round(screen*.164f);
         super.onMeasure(w,h);
     }
     void showRoute(boolean guidance, String arrival, String location,boolean battery,boolean destination) {

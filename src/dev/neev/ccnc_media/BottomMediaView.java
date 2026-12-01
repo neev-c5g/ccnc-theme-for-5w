@@ -29,6 +29,8 @@ import android.widget.TextView;
 
 /* JADX INFO: loaded from: classes.dex */
 public final class BottomMediaView extends LinearLayout {
+    private static final int LIGHT_BAR_COLOR = 0xff50616d;
+    private static final int LIGHT_SECONDARY_TEXT = 0xffd5dce0;
     private final TextView artist;
     private final ImageView artwork;
     private final LinearLayout textColumn;
@@ -242,11 +244,11 @@ public final class BottomMediaView extends LinearLayout {
         if(lightTheme!=null && lightTheme.booleanValue()==light)return;
         lightTheme=Boolean.valueOf(light);
         Diagnostic.set("theme",light ? "light" : "dark");
-        setBackgroundColor(light ? 0xff50616d : 0xff26343e);
+        setBackgroundColor(light ? LIGHT_BAR_COLOR : 0xff26343e);
         routeBar.theme(light);
         sourceBadge.setLight(light);
         title.setTextColor(0xfff5f6f4);
-        artist.setTextColor(0xffd5dce0);
+        artist.setTextColor(LIGHT_SECONDARY_TEXT);
         artwork.setBackgroundColor(light ? 0xffccd0d3 : 0xff333537);
         if(guideButton!=null)guideButton.invalidate();
         appSlot.refresh();
@@ -309,6 +311,8 @@ public final class BottomMediaView extends LinearLayout {
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final android.graphics.RectF arc = new android.graphics.RectF(-.45f, -.45f, .45f, .45f);
         private final android.graphics.Path triangle = new android.graphics.Path();
+        private final android.graphics.Path autoMark = new android.graphics.Path();
+        private boolean androidAuto;
         private int tint;
 
         private CarPlayBadge(Context context, boolean light) {
@@ -317,6 +321,9 @@ public final class BottomMediaView extends LinearLayout {
             triangle.lineTo(.24f, 0);
             triangle.lineTo(-.115f, .22f);
             triangle.close();
+            autoMark.moveTo(-.40f,.32f);autoMark.lineTo(0,-.39f);autoMark.lineTo(.40f,.32f);
+            autoMark.lineTo(.23f,.32f);autoMark.lineTo(0,-.08f);autoMark.lineTo(-.23f,.32f);autoMark.close();
+            autoMark.moveTo(-.16f,.36f);autoMark.lineTo(0,.08f);autoMark.lineTo(.16f,.36f);autoMark.lineTo(0,.27f);autoMark.close();
             setContentDescription("Apple CarPlay");
             setLight(light);
         }
@@ -329,6 +336,13 @@ public final class BottomMediaView extends LinearLayout {
 
         void setLight(boolean light) {
             tint = light ? 0xff394348 : 0xffe2e7ec;
+            invalidate();
+        }
+
+        void setMode(int mode, boolean avOff) {
+            androidAuto=mode==116;
+            setContentDescription(androidAuto?"Android Auto":"Apple CarPlay");
+            setVisibility(!avOff&&(androidAuto||mode==115)?VISIBLE:GONE);
             invalidate();
         }
 
@@ -352,6 +366,10 @@ public final class BottomMediaView extends LinearLayout {
             canvas.scale(size, size);
             paint.setColor(tint);
             paint.setStyle(Paint.Style.STROKE);
+            if(androidAuto){
+                paint.setStyle(Paint.Style.FILL);canvas.drawPath(autoMark,paint);
+                canvas.restoreToCount(save);return;
+            }
             paint.setStrokeWidth(.095f);
             canvas.drawArc(arc, 27f, 306f, false, paint);
             paint.setStyle(Paint.Style.FILL);
@@ -364,8 +382,8 @@ public final class BottomMediaView extends LinearLayout {
         private final boolean light; private final Paint pen = new Paint(3);
         OffIcon(boolean light){this.light=light;}
         public void draw(Canvas c){android.graphics.Rect r=getBounds();float s=Math.min(r.width(),r.height());float x=r.exactCenterX(),y=r.exactCenterY();
-            pen.setStyle(Paint.Style.FILL);pen.setColor(light?0xffc7cdd0:0xff20272b);c.drawRect(r,pen);
-            pen.setColor(light?0xff485258:0xffe4edf1);pen.setStyle(Paint.Style.STROKE);pen.setStrokeWidth(Math.max(2,s*.035f));
+            pen.setStyle(Paint.Style.FILL);pen.setColor(light?0xff45545f:0xff20272b);c.drawRect(r,pen);
+            pen.setColor(light?LIGHT_SECONDARY_TEXT:0xffe4edf1);pen.setStyle(Paint.Style.STROKE);pen.setStrokeWidth(Math.max(2,s*.035f));
             c.drawRoundRect(new android.graphics.RectF(x-s*.23f,y-s*.25f,x+s*.23f,y+s*.25f),s*.035f,s*.035f,pen);
             android.graphics.Path p=new android.graphics.Path();p.moveTo(x-s*.07f,y-s*.13f);p.lineTo(x+s*.13f,y);p.lineTo(x-s*.07f,y+s*.13f);p.close();c.drawPath(p,pen);pen.setStyle(Paint.Style.FILL);
         }
@@ -507,6 +525,10 @@ public final class BottomMediaView extends LinearLayout {
 
     @Override // android.view.ViewGroup, android.view.View
     protected void dispatchDraw(Canvas canvas) {
+        if (Boolean.TRUE.equals(avOff) && Boolean.TRUE.equals(lightTheme)) {
+            progressPaint.setColor(0xff5d707d);
+            canvas.drawRect(artwork.getRight(), 0, getWidth(), getHeight(), progressPaint);
+        }
         super.dispatchDraw(canvas);
         if (Boolean.FALSE.equals(playing) && !Boolean.TRUE.equals(avOff)
                 && PauseOverlayPolicy.hasTrack(title.getText())
@@ -623,7 +645,7 @@ public final class BottomMediaView extends LinearLayout {
     private void clearLive() {
         notice.reset();
         artworkGeneration++; pendingGenieArt=null; pendingGenieTitle=null; pendingRadioArt=null;liveRadioFrequency=Float.NaN;pendingRadioFrequency=Float.NaN;liveTitle = null; liveArtist = null; livePosition = -1; liveDuration = -1;
-        sourceBadge.setVisibility(currentMode == 115 && !Boolean.TRUE.equals(avOff) ? View.VISIBLE : View.GONE);
+        sourceBadge.setMode(currentMode,Boolean.TRUE.equals(avOff));
         showArtwork(null); progress = -1f; invalidate();
         if (Boolean.TRUE.equals(avOff)) showOff(); else if (currentMode != 54) { title.setText(currentMode == 115 ? "타이틀 정보 없음" : "재생 정보 없음"); artist.setText(currentMode == 115 ? "아티스트 정보 없음" : ""); }
     }
@@ -656,6 +678,7 @@ public final class BottomMediaView extends LinearLayout {
                     int state = intent.getIntExtra("playstate", -1);
                     if (state == 1) updatePlaying(Boolean.TRUE);
                     else if (state == 0 || (currentMode == 115 && state == 2)) updatePlaying(Boolean.FALSE);
+                    else updatePlaying(null);
                 }
                 String titleKey = currentMode == 129 ? "title" : "filename";
                 if (intent.hasExtra(titleKey)) {
@@ -671,7 +694,7 @@ public final class BottomMediaView extends LinearLayout {
                     long nextPosition = number(intent, "audio_current_time");
                     // Time-only widget updates can arrive after a provisional stopped state.
                     if (streaming && sameTrack && livePosition >= 0 && nextPosition > livePosition
-                            && intent.getIntExtra("playstate", -1) == -1) updatePlaying(Boolean.TRUE);
+                            && !intent.hasExtra("playstate")) updatePlaying(Boolean.TRUE);
                     livePosition = nextPosition;
                 }
                 if (intent.hasExtra("audio_total_time")) liveDuration = number(intent, "audio_total_time");

@@ -37,7 +37,16 @@ final class AppSlot extends android.widget.FrameLayout {
  private final SharedPreferences prefs;
  private final ImageView icon;
  private final Paint borderPaint=new Paint(3);
+ private static java.lang.ref.WeakReference<AppSlot> attachedSlot=new java.lang.ref.WeakReference<>(null);
  private Runnable mediaAction;
+ @Override protected void onAttachedToWindow(){
+  super.onAttachedToWindow();
+  if(mediaAction!=null)attachedSlot=new java.lang.ref.WeakReference<>(this);
+ }
+ @Override protected void onDetachedFromWindow(){
+  if(attachedSlot.get()==this)attachedSlot.clear();
+  super.onDetachedFromWindow();
+ }
  private Runnable placementChanged;
  private Boolean playing;
  private final Drawable mediaIcon=new android.graphics.drawable.Drawable(){
@@ -65,19 +74,25 @@ final class AppSlot extends android.widget.FrameLayout {
  boolean isNone(){return "none".equals(mode());}
  boolean isPlaying(){return Boolean.TRUE.equals(playing);}
  void setPlaying(Boolean value){playing=value;if("control".equals(mode())){mediaIcon.invalidateSelf();icon.invalidate();}}
- void refresh(){String m=mode();BottomBarLayout.setCompact("none".equals(m));setVisibility("none".equals(m)?View.GONE:View.VISIBLE);setContentDescription("apps".equals(m)?"앱스":"control".equals(m)?"재생 또는 일시정지":"warm".equals(m)?"워머":"즐겨찾기 앱");Drawable d="control".equals(m)?mediaIcon:"warm".equals(m)?warmerIcon:gridIcon;if("favorite".equals(m)){try{String saved=prefs.getString(FAVORITE,""); android.content.ComponentName component=android.content.ComponentName.unflattenFromString(saved);d=component!=null?getContext().getPackageManager().getActivityIcon(component):getContext().getPackageManager().getApplicationIcon(saved);}catch(Exception ignored){}}icon.setImageDrawable(null);icon.setImageDrawable(d);invalidate();if(placementChanged!=null)placementChanged.run();}
+ void refresh(){String m=mode();BottomBarLayout.setCompact("none".equals(m));setVisibility("none".equals(m)?View.GONE:View.VISIBLE);setContentDescription("apps".equals(m)?"앱스":"control".equals(m)?"재생 또는 일시정지":"warm".equals(m)?"열선 / 통풍":"즐겨찾기 앱");Drawable d="control".equals(m)?mediaIcon:"warm".equals(m)?warmerIcon:gridIcon;if("favorite".equals(m)){try{String saved=prefs.getString(FAVORITE,""); android.content.ComponentName component=android.content.ComponentName.unflattenFromString(saved);d=component!=null?getContext().getPackageManager().getActivityIcon(component):getContext().getPackageManager().getApplicationIcon(saved);}catch(Exception ignored){}}icon.setImageDrawable(null);icon.setImageDrawable(d);invalidate();if(placementChanged!=null)placementChanged.run();}
  private Activity activity(){return getContext() instanceof Activity?(Activity)getContext():null;}
  private AlertDialog.Builder dialogBuilder(Activity a){return new AlertDialog.Builder(a,isLight()?AlertDialog.THEME_HOLO_LIGHT:AlertDialog.THEME_HOLO_DARK);}
  private int dialogTextColor(){return isLight()?0xff30383b:0xffe5eaed;}
  private ColorStateList radioTextColors(){int normal=dialogTextColor(),disabled=isLight()?0xff92999d:0xff80898d;return new ColorStateList(new int[][]{new int[]{-android.R.attr.state_enabled},new int[]{}},new int[]{disabled,normal});}
  @SuppressWarnings("deprecation") static SharedPreferences swipePrefs(Context c){try{Context nav=c.createPackageContext("com.mnsoft.navi",0);return nav.getSharedPreferences(SWIPE_PREFS,Context.MODE_WORLD_READABLE|Context.MODE_MULTI_PROCESS);}catch(Exception e){return null;}}
- static void runSwipe(Activity a){if(a==null||a.isFinishing())return;SharedPreferences p=swipePrefs(a);String m=p==null?"warm":p.getString(SWIPE_MODE,"warm");if("none".equals(m))return;if("warm".equals(m)){WarmerSwipe.open(a);return;}if("control".equals(m)){new StockBtControlBridge().togglePlayback();return;}AppSlot slot=new AppSlot(a);if("apps".equals(m))slot.showApps(false);else if("favorite".equals(m))slot.launch(p==null?"":p.getString(SWIPE_FAVORITE,""));}
+ static void runSwipe(Activity a){if(a==null||a.isFinishing())return;SharedPreferences p=swipePrefs(a);String m=p==null?"warm":p.getString(SWIPE_MODE,"warm");if("none".equals(m))return;if("warm".equals(m)){WarmerSwipe.open(a);return;}if("control".equals(m)){
+  AppSlot owner=attachedSlot.get();
+  if(owner!=null && owner.activity()==a && owner.mediaAction!=null)owner.mediaAction.run();
+  else if("com.mnsoft.navi".equals(a.getPackageName()))StockBtControlBridge.requestToggle(a);
+  else new StockBtControlBridge().togglePlayback();
+  return;
+ }AppSlot slot=new AppSlot(a);if("apps".equals(m))slot.showApps(false);else if("favorite".equals(m))slot.launch(p==null?"":p.getString(SWIPE_FAVORITE,""));}
  void showSettings(){final Activity a=activity();if(a==null||a.isFinishing())return;final String m=mode();
   try{
    AlertDialog.Builder builder=dialogBuilder(a);Context themed=builder.getContext();
    LinearLayout content=new LinearLayout(themed);content.setOrientation(LinearLayout.VERTICAL);content.setPadding(32,12,32,12);
    addRouteSettings(content,themed);
-   String[] labels={"사용 안 함","Apps","특정 앱","미디어 재생·일시정지","워머"};
+   String[] labels={"사용 안 함","Apps","특정 앱","미디어 재생·일시정지","열선 / 통풍"};
    final SharedPreferences swipe=swipePrefs(a);TextView swipeTitle=new TextView(themed);swipeTitle.setTextColor(dialogTextColor());swipeTitle.setText("하단 중앙 스와이프");content.addView(swipeTitle);
    final android.widget.RadioGroup gestures=new android.widget.RadioGroup(themed);for(int i=0;i<labels.length;i++){android.widget.RadioButton b=new android.widget.RadioButton(themed);b.setTextColor(radioTextColors());b.setId(300+i);b.setText(labels[i]);gestures.addView(b);}content.addView(gestures);
    String sm=swipe==null?"warm":swipe.getString(SWIPE_MODE,"warm");gestures.check("apps".equals(sm)?301:"favorite".equals(sm)?302:"control".equals(sm)?303:"warm".equals(sm)?304:300);
@@ -146,10 +161,34 @@ final class AppSlot extends android.widget.FrameLayout {
  }
  private void addDirect(List<Entry> out,PackageManager pm,String pkg,String cls,String label){try{android.content.ComponentName c=new android.content.ComponentName(pkg,cls);android.content.pm.ActivityInfo info=pm.getActivityInfo(c,0);if(!info.enabled||!info.exported)return;out.add(new Entry(c.flattenToString(),label,info.loadIcon(pm)));}catch(PackageManager.NameNotFoundException ignored){}catch(RuntimeException ignored){}}
  private void showApps(final boolean choose){showApps(choose,false);}
- private void showApps(final boolean choose,final boolean forSwipe){final Activity a=activity();if(a==null||a.isFinishing())return;final List<Entry> list=apps();if(list.isEmpty()){Toast.makeText(a,"실행 가능한 앱이 없습니다",Toast.LENGTH_SHORT).show();return;}
-  AlertDialog.Builder builder=dialogBuilder(a);final Context themed=builder.getContext();
-  final GridView grid=new GridView(themed);grid.setNumColumns(4);grid.setGravity(Gravity.CENTER);grid.setPadding(16,12,16,12);grid.setAdapter(new BaseAdapter(){public int getCount(){return list.size();}public Object getItem(int n){return list.get(n);}public long getItemId(int n){return n;}public View getView(int n,View old,ViewGroup parent){Entry e=list.get(n);LinearLayout box=new LinearLayout(themed);box.setOrientation(LinearLayout.VERTICAL);box.setGravity(Gravity.CENTER);box.setPadding(8,12,8,12);ImageView image=new ImageView(themed);image.setImageDrawable(e.icon);box.addView(image,new LinearLayout.LayoutParams(64,64));TextView text=new TextView(themed);text.setTextColor(dialogTextColor());text.setGravity(Gravity.CENTER);text.setText(e.label);text.setMaxLines(2);box.addView(text,new LinearLayout.LayoutParams(-1,-2));return box;}});
-  try{final AlertDialog dialog=builder.setTitle(choose?"즐겨찾기 앱 선택":"Apps").setView(grid).setNegativeButton("닫기",null).create();grid.setOnItemClickListener(new android.widget.AdapterView.OnItemClickListener(){public void onItemClick(android.widget.AdapterView<?> p,View v,int n,long id){Entry e=list.get(n);dialog.dismiss();if(choose&&forSwipe){SharedPreferences sp=swipePrefs(a);if(sp!=null)sp.edit().putString(SWIPE_FAVORITE,e.pkg).putString(SWIPE_MODE,"favorite").commit();}else if(choose){prefs.edit().putString(FAVORITE,e.pkg).putString(MODE,"favorite").apply();refresh();}else launch(e.pkg);}});dialog.show();}catch(RuntimeException ignored){}
+ private void showApps(final boolean choose,final boolean forSwipe) {
+  final Activity a=activity();
+  if(a==null||a.isFinishing())return;
+  final List<Entry> list=apps();
+  if(list.isEmpty()){Toast.makeText(a,"실행 가능한 앱이 없습니다",Toast.LENGTH_SHORT).show();return;}
+  final ArrayList<String> labels=new ArrayList<>(),keys=new ArrayList<>();
+  for(Entry e:list){labels.add(e.label);keys.add(e.pkg);}
+  final String heading=choose?"즐겨찾기 앱 선택":"Apps";
+  final AppSlotSheet.Listener selection=index->{
+   if(index<0||index>=list.size()||a.isFinishing()||a.isDestroyed())return;
+   Entry e=list.get(index);
+   if(choose&&forSwipe){
+    SharedPreferences sp=swipePrefs(a);
+    if(sp!=null)sp.edit().putString(SWIPE_FAVORITE,e.pkg).putString(SWIPE_MODE,"favorite").apply();
+   }else if(choose){
+    prefs.edit().putString(FAVORITE,e.pkg).putString(MODE,"favorite").apply();
+    refresh();
+   }else launch(e.pkg);
+  };
+  Runnable local=()->{
+   if(a.isFinishing()||a.isDestroyed())return;
+   try{AppSlotSheet.show(a,null,isLight(),heading,labels,keys,selection);}
+   catch(android.view.WindowManager.BadTokenException ignored){}
+  };
+  if(android.provider.Settings.System.getInt(a.getContentResolver(),"split_screen_status",0)!=1){
+   local.run();return;
+  }
+  AppSlotSplitPicker.open(a,isLight(),heading,labels,keys,selection,local);
  }
  private void launch(String pkg){try{android.content.ComponentName c=android.content.ComponentName.unflattenFromString(pkg);Intent i=c!=null?new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER).setComponent(c):getContext().getPackageManager().getLaunchIntentForPackage(pkg);if(i==null)throw new IllegalStateException();i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);getContext().startActivity(i);}catch(RuntimeException e){Toast.makeText(getContext(),"앱을 열 수 없습니다. 설정에서 다시 선택해 주세요.",Toast.LENGTH_SHORT).show();}}
 }

@@ -59,7 +59,7 @@ public final class BottomBarSurface implements CcncMediaSurface, PrototypeViewpo
             return;
         }
         this.wanted = true;
-
+        
         updateArrivalVisibility();
         this.attempts = 0;
         tryAttach();
