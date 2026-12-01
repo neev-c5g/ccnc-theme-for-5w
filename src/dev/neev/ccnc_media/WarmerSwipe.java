@@ -4,7 +4,6 @@ import android.app.Activity;
 import android.content.Intent;
 import android.os.Handler;
 import android.os.Looper;
-import android.os.SystemClock;
 import android.util.DisplayMetrics;
 import android.view.MotionEvent;
 import hmgapi.hook.Bridge;
@@ -18,7 +17,12 @@ final class WarmerSwipe {
  private static final String CLIMATE="com.hkmc.telematics.service.apps.climate";
  private final ModContext mod;
  private final WeakHashMap<Activity,State> states=new WeakHashMap<Activity,State>();
- private long lastOpen;
+ private static long lastGestureDown = -1;
+ static void dispatchOnce(Activity owner,long downTime){
+  if(owner==null||owner.isFinishing()||lastGestureDown==downTime)return;
+  lastGestureDown=downTime;
+  AppSlot.runSwipe(owner);
+ }
  private static final class State {float x,y;long time;int pointer,width,height;boolean valid;}
  WarmerSwipe(ModContext context){mod=context;}
  void install(){try{Bridge.hookMethod(Activity.class.getDeclaredMethod("dispatchTouchEvent",MotionEvent.class),new MethodHook(){
@@ -41,12 +45,15 @@ final class WarmerSwipe {
   states.remove(activity);
   if(event.getPointerCount()!=1||event.getPointerId(0)!=s.pointer||!activity.hasWindowFocus())return;
   if(!WarmerSwipeMath.matches(s.x,s.y,event.getRawX(),event.getRawY(),event.getEventTime()-s.time,s.width,s.height))return;
-  long now=SystemClock.uptimeMillis();if(now-lastOpen<1500)return;lastOpen=now;
+  final long downTime=event.getDownTime();
   final WeakReference<Activity> owner=new WeakReference<Activity>(activity);
   new Handler(Looper.getMainLooper()).post(new Runnable(){public void run(){Activity a=owner.get();if(a==null||a.isFinishing()||!a.hasWindowFocus()||!mod.enabled())return;
-   try{AppSlot.runSwipe(a);}
+   try{dispatchOnce(a,downTime);}
    catch(RuntimeException e){mod.log("Warmer swipe: popup unavailable");}
   }});
  }
- static void open(Activity a){if(a==null||a.isFinishing())return;try{Intent i=new Intent();i.setClassName(CLIMATE,CLIMATE+".activities.SeatHeatVentPopup");i.setFlags(0x54010000);a.startActivity(i);}catch(RuntimeException ignored){}}
+ static void open(Activity a){if(a==null||a.isFinishing())return;try{
+   Intent request=new Intent(CLIMATE+".REQUEST_FRONT_SHVU").setPackage(CLIMATE);
+   a.sendBroadcast(request);
+  }catch(RuntimeException ignored){}}
 }

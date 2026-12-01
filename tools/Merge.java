@@ -3,6 +3,10 @@ import com.android.tools.smali.dexlib2.Opcodes;
 import com.android.tools.smali.dexlib2.dexbacked.DexBackedDexFile;
 import com.android.tools.smali.dexlib2.iface.ClassDef;
 import com.android.tools.smali.dexlib2.iface.Method;
+import com.android.tools.smali.dexlib2.iface.instruction.Instruction;
+import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction;
+import com.android.tools.smali.dexlib2.iface.reference.MethodReference;
+import com.android.tools.smali.dexlib2.iface.reference.Reference;
 import com.android.tools.smali.dexlib2.immutable.ImmutableClassDef;
 import com.android.tools.smali.dexlib2.writer.io.FileDataStore;
 import com.android.tools.smali.dexlib2.writer.pool.DexPool;
@@ -15,6 +19,32 @@ import java.util.List;
 import java.util.Set;
 
 public class Merge {
+    // javac checks the source tree, but the vehicle loads the merged DEX.
+    // Check direct calls between bundled theme classes after release filtering.
+    static void verifyBundledCalls(DexBackedDexFile dex) {
+        Set<MethodReference> definitions = new HashSet<>();
+        for (ClassDef cls : dex.getClasses()) {
+            for (Method method : cls.getMethods()) definitions.add(method);
+        }
+        for (ClassDef cls : dex.getClasses()) {
+            for (Method method : cls.getMethods()) {
+                if (method.getImplementation() == null) continue;
+                for (Instruction insn : method.getImplementation().getInstructions()) {
+                    switch (insn.getOpcode()) {
+                        case INVOKE_DIRECT: case INVOKE_DIRECT_RANGE:
+                        case INVOKE_STATIC: case INVOKE_STATIC_RANGE:
+                            Reference ref = ((ReferenceInstruction) insn).getReference();
+                            MethodReference target = (MethodReference) ref;
+                            if (target.getDefiningClass().startsWith("Ldev/neev/")
+                                    && !definitions.contains(target))
+                                throw new IllegalStateException(method + " calls missing " + target);
+                            break;
+                        default: break;
+                    }
+                }
+            }
+        }
+    }
     // Apply the migration while reading the hash-pinned binary input. DexPool rebuilds
     // indices for types, debug info, instructions and annotations from this view.
     static String rename(String value) {
@@ -99,6 +129,7 @@ public class Merge {
         FileDataStore store = new FileDataStore(out);
         try { pool.writeTo(store); } finally { store.close(); }
         DexBackedDexFile check = DexFileFactory.loadDexFile(out, op);
+        verifyBundledCalls(check);
         for (String value : check.getStringSection()) {
             if (!rename(value).equals(value)) throw new IllegalStateException("Unmigrated media name: " + value);
         }

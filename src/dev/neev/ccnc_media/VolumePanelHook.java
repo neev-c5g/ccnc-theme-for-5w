@@ -102,20 +102,20 @@ final class VolumePanelHook {
   void setOpacity(int alpha){opacity=Math.max(0,Math.min(255,alpha));invalidate();}
   void update(int v,int low,int high,boolean isMuted,String text,int iconId){value=v;min=low;max=high;muted=isMuted;label=text;typeIcon=null;if(iconId!=0)try{typeIcon=getResources().getDrawable(iconId);}catch(RuntimeException ignored){}invalidate();}
   @Override protected void onDraw(Canvas c){super.onDraw(c);float w=getWidth(),h=getHeight(),cy=h*.50f;int layer=c.saveLayerAlpha(0,0,w,h,opacity,Canvas.ALL_SAVE_FLAG);boolean light=(getResources().getConfiguration().uiMode&Configuration.UI_MODE_NIGHT_MASK)==Configuration.UI_MODE_NIGHT_NO;
-   int fg=light?0xff263a48:0xfff1f5f8,accent=light?0xff087b9f:0xff63d6f6;
-   paint.setStyle(Paint.Style.FILL);paint.setColor(light?0xffd5e0e8:0xff24282d);c.drawRoundRect(new RectF(0,0,w,h+14),12,12,paint);
+   int fg=0xfff1f5f8,accent=light?0xff8edcf4:0xff63d6f6;
+   paint.setStyle(Paint.Style.FILL);paint.setColor(light?0xff45545f:0xff24282d);c.drawRoundRect(new RectF(0,0,w,h+14),12,12,paint);
    paint.setColor(fg);paint.setTypeface(Typeface.create("devicedefault",Typeface.NORMAL));paint.setTextSize(h*.36f);paint.setTextAlign(Paint.Align.LEFT);float labelWidth=paint.measureText(label);if(labelWidth>w*.28f){paint.setTextSize(paint.getTextSize()*(w*.28f/labelWidth));labelWidth=paint.measureText(label);}float baseline=cy-(paint.ascent()+paint.descent())/2;c.drawText(label,w*.14f,baseline,paint);
    float ih=h*1.07f,sx=Math.max(w*.265f,w*.14f+labelWidth+h*.12f);float shift=sx-w*.265f;Path speaker=new Path();speaker.moveTo(sx,cy-ih*.075f);speaker.lineTo(sx+ih*.08f,cy-ih*.075f);speaker.lineTo(sx+ih*.18f,cy-ih*.16f);speaker.lineTo(sx+ih*.18f,cy+ih*.16f);speaker.lineTo(sx+ih*.08f,cy+ih*.075f);speaker.lineTo(sx,cy+ih*.075f);speaker.close();if(typeIcon==null)c.drawPath(speaker,paint);else{int size=(int)(h*.38f);typeIcon.setBounds((int)sx,(int)(cy-size/2), (int)sx+size,(int)(cy+size/2));typeIcon.draw(c);}
    paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(2.7f);paint.setStrokeCap(Paint.Cap.ROUND);
    if(muted){
-    paint.setColor(light ? 0xffbd3746 : 0xffff6976);
+    paint.setColor(0xffff6976);
     paint.setStrokeWidth(ih*.038f);
     c.drawLine(sx-ih*.035f,cy+ih*.16f,sx+ih*.24f,cy-ih*.16f,paint);
    }
    else if(typeIcon==null){float x=sx+ih*.15f;for(int n=0;n<2;n++){float r=ih*(.11f+n*.07f);c.drawArc(new RectF(x-r,cy-r,x+r,cy+r),-45,90,false,paint);}}
    paint.setStyle(Paint.Style.FILL);
    paint.setColor(accent);paint.setTypeface(Typeface.create("devicedefault",Typeface.BOLD));paint.setTextSize(h*.36f);float numberBaseline=cy-(paint.ascent()+paint.descent())/2;c.drawText(String.valueOf(value),w*.315f+shift,numberBaseline,paint);float start=Math.min(w*.78f,w*.375f+shift),end=w*.86f;
-   paint.setStrokeWidth(5.3f);paint.setStrokeCap(Paint.Cap.ROUND);paint.setColor(light?0xffa7b5c0:0xff72869a);c.drawLine(start,cy,end,cy,paint);
+   paint.setStrokeWidth(5.3f);paint.setStrokeCap(Paint.Cap.ROUND);paint.setColor(light?0xff82929a:0xff72869a);c.drawLine(start,cy,end,cy,paint);
    float ratio=max>min?Math.max(0f,Math.min(1f,(float)(value-min)/(max-min))):0f;paint.setColor(accent);if(ratio>0)c.drawLine(start,cy,start+(end-start)*ratio,cy,paint);c.restoreToCount(layer);
   }
  }

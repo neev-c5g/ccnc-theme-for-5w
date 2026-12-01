@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Build the route bar against the signed release baseline."""
+import base64
 import argparse
 import hashlib
 import io
@@ -42,12 +43,18 @@ with tempfile.TemporaryDirectory() as temp:
         with zipfile.ZipFile(io.BytesIO(archive.read("hooks.jar"))) as hooks:
             (work / "baseline.dex").write_bytes(hooks.read("classes.dex"))
     (mod / "mod.json").write_bytes((ROOT / "package/mod.json").read_bytes())
+    placeholder = work / "CarPlayPlaceholder.java"
+    image = base64.b64encode((ROOT / "assets/carplay-placeholder.jpg").read_bytes()).decode("ascii")
+    placeholder.write_text('package dev.neev.ccnc_media; final class CarPlayPlaceholder { static final String DATA = "' + image + '"; }')
     source = ROOT / "src/dev/neev/ccnc_media/RouteBarView.java"
     run(jdk / "bin/javac", "-source", "8", "-target", "8", "-classpath", android,
         "-sourcepath", os.pathsep.join(map(str, [ROOT / "src", ROOT / "stubs"])),
-        "-d", classes, source, ROOT / "tests/LayoutTest.java")
+        "-d", classes, placeholder, ROOT / "tests/LayoutTest.java", ROOT / "tests/RouteClockTest.java", ROOT / "tests/RouteProgressTest.java",
+        *[source.parent / (name + ".java") for name in ['RouteBarView', 'RouteClock', 'RouteFeed', 'RouteProgress', 'ArrivalInfoReader', 'AppSlot', 'AppSlotSheet', 'AppSlotSplitPicker', 'WarmerSwipe', 'VolumePanelHook', 'BottomBarSurface', 'BottomMediaView']])
     run(jdk / "bin/java", "-cp", classes, "dev.neev.ccnc_media.LayoutTest")
-    route_classes = sorted((classes / "dev/neev/ccnc_media").glob("RouteBarView*.class"))
+    for test in ("RouteClockTest", "RouteProgressTest"):
+        run(jdk / "bin/java", "-cp", classes, "dev.neev.ccnc_media." + test)
+    route_classes = sorted(p for p in (classes / "dev/neev/ccnc_media").glob("*.class") if p.stem.split("$")[0] in ['RouteBarView', 'RouteClock', 'RouteFeed', 'RouteProgress', 'ArrivalInfoReader', 'AppSlot', 'AppSlotSheet', 'AppSlotSplitPicker', 'WarmerSwipe', 'VolumePanelHook', 'BottomBarSurface', 'BottomMediaView'])
     run(sdk / "build-tools/36.0.0/d8", "--min-api", "19", "--lib", android,
         "--classpath", classes, "--output", dex, *route_classes)
     run(jdk / "bin/javac", "-cp", libs, "-d", classes, ROOT / "tools/Merge.java")
