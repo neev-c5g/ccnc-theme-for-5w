@@ -49,12 +49,13 @@ with tempfile.TemporaryDirectory() as temp:
     source = ROOT / "src/dev/neev/ccnc_media/RouteBarView.java"
     run(jdk / "bin/javac", "-source", "8", "-target", "8", "-classpath", android,
         "-sourcepath", os.pathsep.join(map(str, [ROOT / "src", ROOT / "stubs"])),
-        "-d", classes, placeholder, ROOT / "tests/LayoutTest.java", ROOT / "tests/RouteClockTest.java", ROOT / "tests/RouteProgressTest.java",
+        "-d", classes, placeholder, source.parent / "BoundedEventStore.java", ROOT / "tests/LogMigrationTest.java", ROOT / "tests/LayoutTest.java", ROOT / "tests/RouteClockTest.java", ROOT / "tests/RouteProgressTest.java",
         *[source.parent / (name + ".java") for name in ['RouteBarView', 'RouteClock', 'RouteFeed', 'RouteProgress', 'ArrivalInfoReader', 'AppSlot', 'AppSlotSheet', 'AppSlotSplitPicker', 'WarmerSwipe', 'VolumePanelHook', 'BottomBarSurface', 'BottomMediaView']])
     run(jdk / "bin/java", "-cp", classes, "dev.neev.ccnc_media.LayoutTest")
+    run(jdk / "bin/java", "-cp", classes, "dev.neev.ccnc_media.LogMigrationTest")
     for test in ("RouteClockTest", "RouteProgressTest"):
         run(jdk / "bin/java", "-cp", classes, "dev.neev.ccnc_media." + test)
-    route_classes = sorted(p for p in (classes / "dev/neev/ccnc_media").glob("*.class") if p.stem.split("$")[0] in ['RouteBarView', 'RouteClock', 'RouteFeed', 'RouteProgress', 'ArrivalInfoReader', 'AppSlot', 'AppSlotSheet', 'AppSlotSplitPicker', 'WarmerSwipe', 'VolumePanelHook', 'BottomBarSurface', 'BottomMediaView'])
+    route_classes = sorted(p for p in (classes / "dev/neev/ccnc_media").glob("*.class") if p.stem.split("$")[0] in ['BoundedEventStore', 'RouteBarView', 'RouteClock', 'RouteFeed', 'RouteProgress', 'ArrivalInfoReader', 'AppSlot', 'AppSlotSheet', 'AppSlotSplitPicker', 'WarmerSwipe', 'VolumePanelHook', 'BottomBarSurface', 'BottomMediaView'])
     run(sdk / "build-tools/36.0.0/d8", "--min-api", "19", "--lib", android,
         "--classpath", classes, "--output", dex, *route_classes)
     run(jdk / "bin/javac", "-cp", libs, "-d", classes, ROOT / "tools/Merge.java")

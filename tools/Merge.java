@@ -52,7 +52,15 @@ public class Merge {
                 .replace("NowPlaying", "CcncMedia")
                 .replace("nowPlaying", "ccncMedia")
                 .replace("nowplaying", "ccnc_media")
-                .replace("now-playing", "ccnc_media");
+                .replace("now-playing", "ccnc_media")
+                .replace("ev6_navi_probe.", "neev_navi_probe.")
+                .replace("ev6_media_probe.", "neev_media_probe.")
+                .replace("ev6_bt_osd.", "neev_bt_osd.")
+                .replace("ev6.ccnc_media.research.v1", "neev.ccnc_media.research.v1")
+                .replace("EV6Overlay", "NEEVOverlay")
+                .replace("EV6 Media Notice", "NEEV Media Notice")
+                .replace("EV6_NP_", "NEEV_NP_")
+                .replace("ev6-", "neev-");
     }
 
     static final class MediaDex extends DexBackedDexFile {
@@ -131,7 +139,7 @@ public class Merge {
         DexBackedDexFile check = DexFileFactory.loadDexFile(out, op);
         verifyBundledCalls(check);
         for (String value : check.getStringSection()) {
-            if (!rename(value).equals(value)) throw new IllegalStateException("Unmigrated media name: " + value);
+            if (!rename(value).equals(value) && !"ev6-ccnc_media-prototype".equals(value)) throw new IllegalStateException("Unmigrated media name: " + value);
         }
     }
 }

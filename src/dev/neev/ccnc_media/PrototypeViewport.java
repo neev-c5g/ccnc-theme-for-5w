@@ -123,7 +123,7 @@ public final class PrototypeViewport {
         this.bar = target;
         this.ui = handler;
         this.log = prototypeEventLog;
-        HandlerThread handlerThread = new HandlerThread("ev6-prototype-viewport");
+        HandlerThread handlerThread = new HandlerThread("neev-prototype-viewport");
         this.thread = handlerThread;
         handlerThread.start();
         Handler handler2 = new Handler(handlerThread.getLooper());
