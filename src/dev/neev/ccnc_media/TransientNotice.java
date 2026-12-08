@@ -68,7 +68,7 @@ final class TransientNotice {
    title.setText(pendingTitle);artist.setText(pendingArtist==null?"":pendingArtist);details.addView(title,new LinearLayout.LayoutParams(-1,-2));details.addView(artist,new LinearLayout.LayoutParams(-1,-2));
    root.addView(panel,new FrameLayout.LayoutParams(-1,-1));
    WindowManager.LayoutParams p=new WindowManager.LayoutParams(515,85,WindowManager.LayoutParams.TYPE_SYSTEM_ALERT,WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE|WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL|WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,PixelFormat.TRANSLUCENT);
-   p.gravity=Gravity.TOP|Gravity.LEFT;p.x=right-519;p.y=635;p.setTitle("EV6 Media Notice");panel.setTranslationY(85);windows.addView(root,p);added=true;
+   p.gravity=Gravity.TOP|Gravity.LEFT;p.x=right-519;p.y=635;p.setTitle("NEEV Media Notice");panel.setTranslationY(85);windows.addView(root,p);added=true;
    final LinearLayout animatedPanel=panel;ui.removeCallbacks(hide);
    ui.removeCallbacks(scopeCheck);ui.postDelayed(scopeCheck,150);
    panel.animate().translationY(0).setDuration(350).setListener(new AnimatorListenerAdapter(){@Override public void onAnimationEnd(Animator a){if(added&&panel==animatedPanel)ui.postDelayed(hide,DWELL_MS);}}).start();

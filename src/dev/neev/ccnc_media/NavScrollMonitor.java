@@ -27,6 +27,6 @@ final class NavScrollMonitor {
     }
    }
  } catch(Exception ignored){Diagnostic.set("monitor","error");} catch(LinkageError ignored){Diagnostic.set("monitor","error");} finally {MapPointActions.observe(NavScrollMonitor.this,false);java.lang.Process p=process;process=null;if(p!=null)p.destroy();if(!closed){sink.changed(null);sink.guidance(null);}}
- }},"ev6-scroll-monitor");t.setDaemon(true);t.start();}
- void close(){closed=true;MapPointActions.observe(NavScrollMonitor.this,false);final java.lang.Process p=process;if(p!=null){Thread t=new Thread(new Runnable(){public void run(){p.destroy();}},"ev6-scroll-close");t.setDaemon(true);t.start();}}
+ }},"neev-scroll-monitor");t.setDaemon(true);t.start();}
+ void close(){closed=true;MapPointActions.observe(NavScrollMonitor.this,false);final java.lang.Process p=process;if(p!=null){Thread t=new Thread(new Runnable(){public void run(){p.destroy();}},"neev-scroll-close");t.setDaemon(true);t.start();}}
 }
