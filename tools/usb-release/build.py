@@ -72,9 +72,15 @@ def main():
         env=dict(os.environ,JAVA_HOME=str(JDK))
         run(JDK/'bin/javac','-source','8','-target','8','-d',classes,PROJECT/'src/dev/neev/ccnc_media/BoundedEventStore.java',PROJECT/'tests/LogMigrationTest.java')
         run(JDK/'bin/java','-cp',classes,'dev.neev.ccnc_media.LogMigrationTest')
-        run(SDK/'build-tools/36.0.0/d8','--min-api','19','--lib',SDK/'platforms/android-37.0/android.jar',
+        hmg=args.workspace/'analysis/hmgapi-v1.0.2-official/source/HMG-API-1.0.2/core/runtime/java'
+        android=SDK/'platforms/android-37.0/android.jar'
+        run(JDK/'bin/javac','--release','8','-cp',android,'-sourcepath',hmg,'-d',classes,
+            PROJECT/'src/dev/neev/ccnc_media/CameraVisibilityPolicy.java',
+            PROJECT/'src/dev/neev/ccnc_media/CameraVisibilityObserver.java')
+        camera=sorted((classes/'dev/neev/ccnc_media').glob('CameraVisibility*.class'))
+        run(SDK/'build-tools/36.0.0/d8','--min-api','19','--lib',android,'--classpath',classes,
             '--output',dex,classes/'dev/neev/ccnc_media/BoundedEventStore.class',
-            classes/'dev/neev/ccnc_media/BoundedEventStore$Event.class',env=env)
+            classes/'dev/neev/ccnc_media/BoundedEventStore$Event.class',*camera,env=env)
         cp=os.pathsep.join(map(str,(DEXLIB,GUAVA)))
         run(JDK/'bin/javac','-cp',cp,'-d',temp,HERE/'Merge.java',HERE/'tests/UsbLogExportDexTest.java')
         cp=os.pathsep.join((str(temp),cp)); merged=temp/'merged.dex'
