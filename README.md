@@ -2,7 +2,14 @@
 
 현대·기아 Gen5W 내비게이션용 ccNC 스타일 테마와 오른쪽 분할화면 위젯을 하나로 합친 모드입니다.
 
-기존의 **ccNC Theme for 5W**와 **분할화면 커스텀(custom-split-widgets-5w)** 이 이 저장소로 통합되었습니다. 앞으로는 이 모드 하나만 설치하면 됩니다.
+**ccNC Theme for 5W가 New Generation Theme으로 이름이 바뀌었습니다.** ccNC 스타일에 더해 일부 화면(분할 위젯, 알림, 앱 서랍, 음성인식)은 Pleos 스타일도 고를 수 있습니다.
+
+아래 모드들이 이 모드 하나로 합쳐졌습니다. 앞으로는 이 모드만 설치하면 됩니다.
+
+- ccNC Theme for 5W (이 저장소의 예전 이름)
+- 분할화면 커스텀 ([custom-split-widgets-5w](https://github.com/neev-c5g/custom-split-widgets-5w))
+- CarPlay 음소거 시 일시정지 ([ioniq5-carplay-mute-pause](https://github.com/neev-c5g/ioniq5-carplay-mute-pause))
+- CarPlay WARMER 팝업 ([ioniq5-carplay-warmer-popup](https://github.com/neev-c5g/ioniq5-carplay-warmer-popup))
 
 - **웹 시뮬레이터**: <https://neev-c5g.github.io/new-gen-theme-for-5w/> 에서 설치 전에 화면과 설정을 직접 눌러 볼 수 있습니다.
 - **설치 파일**: [릴리스](https://github.com/neev-c5g/new-gen-theme-for-5w/releases/latest)에서 받습니다.
@@ -37,9 +44,12 @@
 
 HMG-API 1.0.2 이상이 필요합니다.
 
-1. 릴리스에서 설치 ZIP을 받습니다.
-2. HMG-API에서 설치하고 Apply 한 뒤 헤드유닛을 다시 시작합니다.
-3. 예전 **ccNC Theme for 5W** 또는 **분할화면 커스텀**을 쓰고 있었다면 먼저 지우고 설치하세요. 모드 이름이 달라서 함께 두면 서로 겹칩니다. 지우면 그 모드의 설정은 초기화됩니다.
+1. [웹 시뮬레이터](https://neev-c5g.github.io/new-gen-theme-for-5w/)에서 화면과 설정을 먼저 눌러 봅니다.
+2. [릴리스](https://github.com/neev-c5g/new-gen-theme-for-5w/releases/latest)에서 `new-gen-theme-for-5w-<버전>.zip`을 받습니다. 압축은 풀지 않습니다.
+3. 예전 **ccNC Theme for 5W**, **분할화면 커스텀**, **CarPlay Mute Pause**, **CarPlay WARMER Popup** 모드를 쓰고 있었다면 HMG-API에서 먼저 지웁니다. 함께 두면 서로 겹칩니다. 지우면 그 모드의 설정은 초기화됩니다.
+4. ZIP을 USB의 `HMGAPI/updates/` 폴더에 넣고, 차에서 HMG-API를 열어 설치한 뒤 Apply 합니다.
+5. 헤드유닛을 다시 시작합니다.
+6. 앱 목록의 테마 설정 앱과 분할화면 커스텀 앱에서 스타일, 위젯, 공조바를 고릅니다.
 
 아이오닉 5(NEEV)의 Gen5W Android 4.4에서 확인했습니다. 다른 차종은 확인하지 못했습니다. 반드시 정차(P단) 상태에서 설치하세요.
 
