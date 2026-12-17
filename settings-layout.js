@@ -56,6 +56,14 @@
   if (palette) {
     for (const control of palette.querySelectorAll('input,select')) control.setAttribute('form', 'split-controls');
     style.append(palette);
+    // Pleos has its own white / black panel: the background colours only apply to the ccNC style.
+    const hint = document.createElement('p');
+    hint.textContent = 'Pleos 스타일은 자체 배경색(화이트 / 블랙)을 씁니다. 배경색은 ccNC 스타일에서만 적용됩니다.';
+    palette.after(hint);
+    const legend = palette.querySelector('legend');
+    if (legend) legend.textContent = '분할 위젯 배경색 (ccNC 스타일)';
+    const sync = () => { const pleos = sources.split.value === 'pleos'; palette.disabled = pleos; palette.style.opacity = pleos ? '.45' : ''; hint.hidden = !pleos; };
+    sources.split.addEventListener('change', sync); sync();
   }
 
   const notice = section('settings-notice', '순정 알림 팝업');
