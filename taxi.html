@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>택시미터기 시뮬레이터 · 5W</title>
+<style>
+.stage{max-width:1600px;margin:0 auto}
+.frame{width:1920px;height:720px;transform-origin:0 0;position:relative;overflow:hidden;border-radius:6px;background:#0b1114;font-family:"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;color:#fff}
+.status{height:90px;background:#0d1418;display:flex;align-items:center;gap:60px;padding:0 60px;font-size:34px;color:#dfe7ea}
+.status .clock{margin-left:auto;margin-right:auto;font-size:44px;font-weight:600}
+.app{position:absolute;inset:90px 0 0 0;background:#111c24;padding:18px 40px;display:flex;flex-direction:column}
+.app[hidden],.split[hidden]{display:none}
+.hdr{display:flex;align-items:center;height:68px}
+.hdr b{flex:1;font-size:42px;font-weight:400;padding:8px 4px}
+.abtn{background:#d6d7d7;color:#000;border:0;border-radius:3px;font:inherit;font-size:27px;cursor:pointer;box-shadow:0 1px 2px #0008}
+.abtn:active{background:#9fd6ee}.abtn:disabled{opacity:.45;cursor:default}
+.choices{display:flex;align-items:center;height:64px}
+.choices span{width:130px;text-align:center;font-size:24px}
+.choices select{width:360px;height:52px;font:inherit;font-size:27px;background:transparent;color:#fff;border:0;border-bottom:2px solid #6c7a82}
+.choices select option{color:#000}
+.body{flex:1;display:flex;align-items:center;min-height:0}
+.art{flex:1;height:100%;display:flex;align-items:center;justify-content:center}
+.horse{width:288px;height:216px;background:url(./taxi-horse.png) 0 0/400% 200% no-repeat}
+.readout{flex:2;text-align:center}
+.readout .t{font-size:33px;color:#85d7cb;padding:8px 4px}
+.readout .f{font-size:90px;line-height:1.15;padding:8px 4px}
+.readout .d{font-size:31px;line-height:1.3;padding:8px 4px;white-space:pre-line}
+.warn{font-size:24px;color:#ffca80;text-align:center;min-height:36px;padding:8px 4px}
+.actions{display:flex;align-items:center;height:80px}
+.actions label{flex:1;font-size:27px;display:flex;align-items:center;gap:10px;cursor:pointer}
+.actions input{width:26px;height:26px}
+.actions .abtn{width:420px;height:68px;font-size:33px}
+.split{position:absolute;inset:90px 0 0 0;background:#1b2a30}
+.split .maphint{position:absolute;left:0;top:0;width:1276px;height:100%;display:grid;place-items:center;color:#5f747c;font-size:26px}
+.widget{position:absolute;left:1304px;top:0;width:392px;height:363px;transform:scale(1.5);transform-origin:0 0;background:#17212a;border-radius:7px;padding:10px 14px 10px 18px;display:flex;flex-direction:column;box-sizing:border-box}
+.widget .open{width:100px;height:44px;font-size:16px}
+.widget .abtn{font-size:16px}
+.widget .row{display:flex;align-items:center;margin-top:4px}
+.widget .st{flex:1;font-size:14px;color:#80cbc4}
+.widget .cd{font-size:26px;color:#d4dfe3}
+.widget .out{font-size:14px;color:#80cbc4}
+.widget .wh{height:94px;display:flex;justify-content:center}
+.widget .wh .horse{width:125px;height:94px}
+.widget .fare{flex:1;display:grid;place-items:center;font-size:44px;color:#f5f8fa}
+.widget .three{display:flex;text-align:center;font-size:14px;color:#d4dfe3;white-space:pre-line}
+.widget .three div{flex:1}
+.widget .bd{font-size:12px;color:#d4dfe3;text-align:center}
+.widget .ww{font-size:12px;color:#ffca80;text-align:center;min-height:16px}
+.widget .btns{display:flex;height:48px;gap:8px;margin-top:2px}
+.widget .btns .abtn{font-size:18px}.widget .btns .abtn:first-child{flex:2}.widget .btns .abtn:last-child{flex:1}
+.sim-deck{max-width:1600px;margin:16px auto 40px;display:grid;grid-template-columns:minmax(0,2fr) minmax(250px,1fr);gap:14px;align-items:start;font:400 14px/1.3 system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+.sim-card{padding:16px 18px;border:1px solid #36434b;background:#19242b;border-radius:12px;color:#edf3f5;min-width:0}
+.sim-card h2{margin:0;font-size:16px;font-weight:600}
+.sim-fields{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-top:12px}
+.sim-fields label{display:inline-flex;align-items:center;gap:8px}
+.sim-fields select,.sim-fields button,.sim-fields input[type=number]{font:inherit;min-height:40px;background:#233039;color:#edf3f5;border:1px solid #41515b;border-radius:8px;padding:7px 12px}
+.sim-fields button{cursor:pointer}.sim-fields button:hover{background:#31434c}
+.sim-fields input[type=range]{width:220px;accent-color:#66a4c4}
+.sim-fields output{min-width:76px;color:#b5c4c9}
+.sim-note2{max-width:1600px;margin:0 auto 40px;color:#9fb0b8;font:400 13px/1.5 system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+@media(max-width:760px){.sim-deck{grid-template-columns:1fr}}
+</style></head><body>
+<style id="site-nav-style">
+html{overflow-y:scroll}
+body{margin:0!important;padding:clamp(14px,3vw,48px)!important;background:#11191e!important}
+body>header{display:block!important;max-width:1600px!important;margin:0 auto!important}
+.site-top{max-width:1600px;margin:0 auto 18px;display:block}
+.site-nav{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0;width:100%;box-sizing:border-box;padding:8px 12px;background:#19242b;border:1px solid #36434b;border-radius:12px;font:500 14px/1.2 system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+.site-nav .brand{color:#b5c4c9;font-weight:600;margin-right:6px}
+.site-nav a{display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border-radius:8px;border:1px solid #41515b;background:#233039;color:#edf3f5;text-decoration:none;box-sizing:border-box}
+.site-nav a:hover{background:#31434c}
+.site-nav a.tab[aria-current=page]{background:#193746;border-color:#558198;color:#dbfff5}
+.site-nav a.sponsor{background:#5a3d1c;border-color:#b98a4a;color:#ffe8c4}
+.site-nav .spacer{flex:1 1 auto}
+.site-note{margin:8px 2px 0;padding:0;font:400 13px/1.45 system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#acbac2}
+@media(max-width:760px){.site-nav .spacer{flex-basis:100%;height:0}}
+</style><div class="site-top"><nav class="site-nav" aria-label="시뮬레이터 이동"><span class="brand">5W 시뮬레이터</span><a class="tab" href="https://neev-c5g.github.io/new-gen-theme-for-5w/">New Generation Theme</a><a class="tab" href="https://neev-c5g.github.io/sound-stage/">사운드 스테이지</a><a class="tab" href="https://neev-c5g.github.io/new-gen-theme-for-5w/taxi.html" aria-current="page">택시미터기</a><a class="tab" href="https://neev-c5g.github.io/new-gen-theme-for-5w/precon.html">프리컨디셔닝</a><a class="tab" href="https://neev-c5g.github.io/new-gen-theme-for-5w/dongle.html">외장 동글 폰 프로젝션</a><span class="spacer"></span><a href="https://github.com/neev-c5g/taximeter-5w/releases/latest" target="_blank" rel="noopener">설치하기 · 1.0.5</a><a href="https://github.com/neev-c5g/taximeter-5w/issues" target="_blank" rel="noopener">피드백</a><a class="sponsor" href="https://fairy.hada.io/@new-gen-theme-for-5w" target="_blank" rel="noopener">후원하기</a></nav><p class="site-note">택시미터기 화면 시뮬레이션입니다. 실제 동작 환경과 100% 동일하지 않습니다.</p></div>
+<div class="stage"><div class="scaler" id="scaler"><div class="frame" id="frame">
+  <div class="status"><span>‹</span><span>⌂</span><span>≡</span><span class="clock" id="clock">2:58 PM</span><span></span></div>
+  <div class="app" id="app">
+    <div class="hdr"><b>택시미터기</b><button class="abtn" style="width:220px;height:56px" id="hist">운행 기록</button></div>
+    <div class="choices"><span>지역 요금</span><select id="region"></select><button class="abtn" style="width:260px;height:52px" id="edit">요금 직접 설정</button></div>
+    <div class="body"><div class="art"><div class="horse" id="horse"></div></div>
+      <div class="readout"><div class="t" id="title">운행 대기</div><div class="f" id="fare">— 원</div><div class="d" id="detail">거리 — km 운행 —:— 저속 —:—</div></div></div>
+    <div class="warn" id="warn"></div>
+    <div class="actions"><label id="outL"><input type="checkbox" id="outside">시외</label><button class="abtn" id="toggle">운행 시작</button></div>
+  </div>
+  <div class="split" id="split" hidden>
+    <div class="maphint">지도 화면 (분할 위젯은 오른쪽)</div>
+    <div class="widget">
+      <button class="abtn open" id="wopen">앱 열기</button>
+      <div class="row"><span class="st" id="wst">운행 대기</span><span class="cd" id="wcd">130</span></div>
+      <div class="out" id="wout" hidden>시외</div>
+      <div class="wh" id="wh" hidden><div class="horse" id="whorse"></div></div>
+      <div class="fare" id="wfare">— 원</div>
+      <div class="three"><div id="wdist">거리
+— km</div><div id="wel">운행
+—:—</div><div id="wslow">저속
+—:—</div></div>
+      <div class="bd" id="wbd">기본 · 추가 —</div>
+      <div class="ww" id="ww"></div>
+      <div class="btns"><button class="abtn" id="wtoggle">운행 시작</button><button class="abtn" id="wouts">시외</button></div>
+    </div>
+  </div>
+</div></div></div>
+<div class="sim-deck">
+  <section class="sim-card"><h2>차량 상태</h2><div class="sim-fields">
+    <label>차속 <input type="range" id="speed" min="0" max="120" value="0"><output id="speedOut">0 km/h</output></label>
+    <label>시각 <select id="hour"></select></label>
+    <label>차량 신호 <select id="signal"><option value="1">정상</option><option value="0">없음</option></select></label>
+    <label>시간 배속 <select id="rate"><option value="1">1배</option><option value="10" selected>10배</option><option value="60">60배</option></select></label>
+  </div></section>
+  <section class="sim-card"><h2>동작 테스트</h2><div class="sim-fields">
+    <label>보기 <select id="view"><option value="app">앱 화면</option><option value="split">분할 위젯</option></select></label>
+    <button id="demo">시내 주행 예시</button>
+    <button id="reset">초기화</button>
+  </div></section>
+</div>
+<p class="sim-note2">요금은 앱에 들어 있는 주간 중형택시 기준 추정값으로 계산합니다(기본요금, 기본거리, 100원당 거리·저속시간, 심야·시외 할증). 공인 미터기가 아닙니다. 운행 기록 화면과 직접 설정 입력창은 이 시뮬레이터에 넣지 않았습니다.</p>
+<script>
+const $=id=>document.getElementById(id);
+const P=[["seoul","서울 중형",4800,1600,131,30,15.72],["busan","부산 중형",4800,2000,132,33,15.0],["incheon","인천 중형",4800,1600,135,33,15.0],["daegu","대구 중형",4500,1700,125,31,15.0],["daejeon","대전 중형",4800,1650,125,29,15.0001],["ulsan","울산 중형",4500,2000,125,30,15.0]]
+ .map(a=>({id:a[0],title:a[1],base:a[2],baseM:a[3],stepM:a[4],sec:a[5],slow:a[6]}));
+function night(id,h){if(id==="seoul"||id==="incheon")return h>=23||h<2?40:(h>=22||h<4?20:0);
+ if(id==="busan"||id==="daejeon"||id==="daegu")return h<2?30:(h===23||h<4?20:0);if(id==="ulsan")return h>=22||h<4?20:0;return 0}
+function surcharge(id,h,out){const n=night(id,h);if(!out)return n;
+ if(id==="seoul")return n+20;if(id==="incheon")return n+30;if(id==="busan")return n===0?30:(n===30?50:40);
+ if(id==="daegu")return n===0?35:40;if(id==="daejeon")return n===0?30:50;if(id==="ulsan")return n===0?30:50;return n}
+P.forEach(p=>$("region").add(new Option(p.title,p.id)));
+for(let h=0;h<24;h++)$("hour").add(new Option((h<12?"오전 ":"오후 ")+(h%12||12)+"시",h));$("hour").value=14;
+let S;function fresh(){S={present:false,running:false,complete:true,elapsed:0,slow:0,metres:0,cycles:0,plain:0,adjusted:0,profile:null,outside:false,phase:0}}fresh();
+function cur(){return P.find(p=>p.id===(S.running&&S.profile?S.profile:$("region").value))}
+function units(){const n=Math.round(S.cycles);return Math.abs(S.cycles-n)<1e-11?n:S.cycles}
+function rawFare(p){return p.base+Math.floor(units())*100}
+function ticks(){const u=units();return Math.max(1,Math.ceil(130*(1-(u-Math.floor(u)))-1e-9))}
+function accumulate(p,ms,v){ // constant speed over the step
+ let dist=v*ms/3600, slow=v<p.slow, steps=slow?ms/(p.sec*1000):0;
+ S.metres+=dist;if(slow)S.slow+=ms;
+ if(S.cycles<1){const tf=steps*100/Math.max(p.base,100),prog=dist/p.baseM+tf,rem=1-S.cycles;
+  if(prog<rem-1e-12){S.cycles+=prog;return}
+  const f=rem/prog;dist*=1-f;steps*=1-f;S.cycles=1}
+ S.cycles+=dist/p.stepM+steps}
+function fmt(ms){const s=Math.floor(ms/1000);return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")}
+function won(n){return n.toLocaleString("ko-KR")+" 원"}
+function start(){fresh();const p=cur();S.profile=p.id;S.present=true;S.running=true;S.outside=$("outside").checked;
+ S.plain=p.base;S.adjusted=Math.round((p.base*(100+surcharge(p.id,+$("hour").value,S.outside))/100)/100)*100;render()}
+function stop(){S.running=false;render()}
+function step(ms){if(!S.running)return;const p=cur();
+ if($("signal").value==="0"){S.complete=false;S.elapsed+=ms;return}
+ accumulate(p,ms,+$("speed").value);S.elapsed+=ms;
+ const raw=rawFare(p);if(raw>S.plain){S.adjusted+=Math.floor((raw-S.plain)*(100+surcharge(p.id,+$("hour").value,S.outside))/100);S.plain=raw}}
+function render(){const p=cur(),sig=$("signal").value==="1";
+ $("title").textContent=$("wst").textContent=S.running?"운행 중":S.present?"운행 종료":"운행 대기";
+ const fare=S.present?won(S.adjusted):"— 원";$("fare").textContent=$("wfare").textContent=fare;
+ let d=S.present?`거리 ${(S.metres/1000).toFixed(2)} km 운행 ${fmt(S.elapsed)} 저속 ${fmt(S.slow)}`:"거리 — km 운행 —:— 저속 —:—";
+ if(S.running)d+="\n다음 가산 "+ticks();$("detail").textContent=d;
+ const w=S.running&&!sig?"차량 신호 없음":S.present&&!S.complete?"측정 누락 구간 있음":"";$("warn").textContent=$("ww").textContent=w;
+ $("toggle").textContent=$("wtoggle").textContent=S.running?"운행 종료":"운행 시작";
+ $("region").disabled=$("edit").disabled=S.running;
+ $("wcd").textContent=S.running?ticks():130;
+ $("wdist").textContent="거리\n"+(S.present?(S.metres/1000).toFixed(2)+" km":"— km");
+ $("wel").textContent="운행\n"+(S.present?fmt(S.elapsed):"—:—");$("wslow").textContent="저속\n"+(S.present?fmt(S.slow):"—:—");
+ $("wbd").textContent=S.present?`기본 ${p.base.toLocaleString("ko-KR")} + 추가 ${(S.adjusted-p.base>0?S.adjusted-p.base:0).toLocaleString("ko-KR")}원`:"기본 · 추가 —";
+ $("wout").hidden=!S.outside;$("wh").hidden=!S.running;
+ $("speedOut").textContent=$("speed").value+" km/h"}
+let last=performance.now(),horseAt=0;
+function loop(now){const dt=Math.min(250,now-last);last=now;step(dt*(+$("rate").value));
+ const v=+$("speed").value,delay=v<1?420:Math.max(75,Math.round(240/(1+v/38)));
+ if(S.running&&$("signal").value==="1"&&now-horseAt>delay){horseAt=now;S.phase=(S.phase+1)%8}
+ const pos=`${(S.phase%4)*100/3}% ${Math.floor(S.phase/4)*100}%`;$("horse").style.backgroundPosition=$("whorse").style.backgroundPosition=pos;
+ render();requestAnimationFrame(loop)}
+function toggle(){S.running?stop():start()}
+$("toggle").onclick=$("wtoggle").onclick=toggle;
+$("outside").onchange=()=>{S.outside=$("outside").checked;render()};
+$("wouts").onclick=()=>{$("outside").checked=!$("outside").checked;S.outside=$("outside").checked;render()};
+$("view").onchange=()=>{const s=$("view").value==="split";$("app").hidden=s;$("split").hidden=!s};
+$("wopen").onclick=()=>{$("view").value="app";$("view").onchange()};
+$("reset").onclick=()=>{fresh();$("speed").value=0;$("outside").checked=false;demoStop();render()};
+$("hist").onclick=$("edit").onclick=()=>{$("warn").textContent="이 화면은 시뮬레이터에 없습니다."};
+let demoT=null;function demoStop(){if(demoT){clearInterval(demoT);demoT=null;$("demo").textContent="시내 주행 예시"}}
+$("demo").onclick=()=>{if(demoT){demoStop();return}if(!S.running)start();let t=0;$("demo").textContent="예시 멈춤";
+ const seq=[0,20,45,60,60,35,10,0,0,25,50,50,30,0];demoT=setInterval(()=>{$("speed").value=seq[t%seq.length];t++},1500)};
+function fit(){const sc=Math.min(1,$("scaler").parentElement.clientWidth/1920);$("frame").style.transform=`scale(${sc})`;$("scaler").style.width=1920*sc+"px";$("scaler").style.height=720*sc+"px"}
+window.addEventListener("resize",fit);fit();requestAnimationFrame(loop);
+</script>
+</body></html>

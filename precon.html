@@ -1,0 +1,838 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>프리컨디셔닝 시뮬레이터 · 5W</title>
+<style>
+.stage{max-width:1600px;margin:0 auto}
+.scaler{overflow:hidden}
+.frame{width:1920px;height:720px;transform-origin:0 0;position:relative;overflow:hidden;border-radius:6px}
+.frame,.frame *{box-sizing:border-box}
+.frame{font:400 24px/1.2 system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:var(--bg);color:var(--ink);-webkit-user-select:none;user-select:none}
+.sbar{position:absolute;left:0;top:0;width:1920px;height:90px;display:flex;align-items:center;padding:0 42px;background:var(--bg);border-bottom:1.5px solid var(--line);color:var(--muted);font-size:30px}
+.app{position:absolute;left:0;top:90px;width:1920px;height:630px;display:flex;padding-right:96px;background:var(--bg)}
+.menu{width:372px;flex:none}
+.rule{width:1.5px;flex:none;background:var(--line)}
+.content{flex:1;min-width:0;padding:33px 42px 36px;display:flex}
+.row{display:flex;flex-direction:row}
+.col{display:flex;flex-direction:column}
+.ac{align-items:center}
+.f1{flex:1;min-width:0;min-height:0}
+.one{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cap{font-size:19.5px;font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mtitle{height:108px;display:flex;align-items:center;padding-left:24px;font-size:36px;font-weight:300;color:var(--ink)}
+.mrow{height:96px;display:flex;align-items:center;cursor:pointer}
+.mrow .bar{width:6px;height:60px;flex:none}
+.mrow .gl{width:39px;height:39px;margin-left:27px;flex:none}
+.mrow .lb{flex:1;margin-left:21px;font-size:28.5px;color:var(--muted)}
+.mrow .meta{margin-right:27px;font-size:21px;white-space:nowrap}
+.mrow.sel{background:var(--accentSoft)}
+.mrow.sel .bar{background:var(--accent)}
+.mrow.sel .lb{color:var(--ink)}
+.quiet.act,.mrow.act{background:var(--focus)}
+.quiet:active,.mrow:active{background:var(--pressed)}
+.primary{background:var(--accent);color:var(--onAccent)}
+.primary.act,.primary:active{background:var(--accentFocus)}
+.secondary{background:var(--raised);border:1.5px solid var(--line)}
+.secondary.act{background:var(--focus);border-color:transparent}
+.secondary:active{background:var(--pressed);border-color:transparent}
+.btn{display:flex;align-items:center;justify-content:center;font-size:31.5px;border-radius:18px;cursor:pointer;white-space:nowrap}
+.dis{pointer-events:none}
+.pill{display:inline-flex;align-items:center;align-self:flex-start;max-width:100%;height:48px;flex:none;padding:0 24px 0 21px;border-radius:24px;font-size:24px;white-space:nowrap;overflow:hidden}
+.pill i{width:13.5px;height:13.5px;border-radius:7.5px;margin-right:13.5px;flex:none}
+.cd{height:18px;flex:none;position:relative}
+.cd b{position:absolute;left:0;right:0;top:4.5px;height:9px;border-radius:4.5px;background:var(--raised);overflow:hidden}
+.cd b i{position:absolute;left:0;top:0;bottom:0;background:var(--accent);border-radius:4.5px}
+.det{font-size:22.5px;line-height:1.3;color:var(--muted);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;flex:none}
+.card{background:var(--surface);border:1.5px solid var(--line);border-radius:24px;padding:27px 30px}
+.cv{position:relative}
+.cv canvas{position:absolute;left:0;top:0;width:100%;height:100%}
+.seg{display:flex;padding:6px;background:var(--raised);border:1.5px solid var(--line);border-radius:18px}
+.chip{width:198px;height:66px;display:flex;align-items:center;justify-content:center;font-size:25.5px;color:var(--muted);border-radius:13.5px;cursor:pointer}
+.chip.on{color:var(--accent);background:var(--accentSoft)}
+.wheel{width:225px;padding:6px 0 12px;border-radius:24px;text-align:center}
+.wheel.edit{background:var(--focus)}
+.wheel .n{font-size:45px;font-weight:300;color:var(--faint);cursor:pointer;line-height:1.2}
+.wheel .c{font-size:132px;font-weight:700;color:var(--ink);line-height:1.1}
+.wheel.edit .c{color:var(--accent)}
+.half{width:114px;height:78px;display:flex;align-items:center;justify-content:center;font-size:27px;border-radius:15px;cursor:pointer;color:var(--muted)}
+.half.on{color:var(--accent);background:var(--accentSoft);border-color:transparent}
+.chip.act,.wheel.act,.half.on.act{background:var(--focus)}
+.chip:active{background:var(--pressed)}
+.lrow{height:84px;display:flex;align-items:center;padding:0 18px;border-radius:15px;cursor:pointer}
+.lrow .t{font-size:27px;color:var(--ink);white-space:nowrap}
+.lrow .v{flex:1;margin-left:24px;text-align:right;font-size:24px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crow{height:75px;display:flex;align-items:center}
+.crow .t{margin-left:18px;font-size:25.5px;color:var(--ink);white-space:nowrap}
+.crow .v{flex:1;margin-left:18px;text-align:right;font-size:22.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dv{height:1.5px;background:var(--line);flex:none}
+.sim-deck{max-width:1600px;margin:16px auto 40px;display:grid;grid-template-columns:minmax(0,2fr) minmax(250px,1fr);gap:14px;align-items:start;font:400 14px/1.3 system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}.sim-card{padding:16px 18px;border:1px solid #36434b;background:#19242b;border-radius:12px;color:#edf3f5;min-width:0}.sim-card h2{margin:0;font-size:16px;font-weight:600}.sim-fields{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-top:12px}.sim-fields label{display:inline-flex;align-items:center;gap:8px}.sim-fields select,.sim-fields button,.sim-fields input{font:inherit;min-height:40px;background:#233039;color:#edf3f5;border:1px solid #41515b;border-radius:8px;padding:7px 12px}@media(max-width:760px){.sim-deck{grid-template-columns:1fr}}
+.sim-fields input[type=number]{width:84px}
+.sim-fields input[type=checkbox]{min-height:0;width:17px;height:17px;padding:0;margin:0;accent-color:#66a4c4}
+.sim-fields button{cursor:pointer}
+.sim-fields button:hover{background:#31434c}
+.sim-fields button[aria-pressed=true]{background:#193746;border-color:#558198}
+.sim-note{margin:12px 0 0;color:#acbac2;font-size:13px}
+</style></head><body><style id="site-nav-style">
+html{overflow-y:scroll}
+body{margin:0!important;padding:clamp(14px,3vw,48px)!important;background:#11191e!important}
+body>header{display:block!important;max-width:1600px!important;margin:0 auto!important}
+.site-top{max-width:1600px;margin:0 auto 18px;display:block}
+.site-nav{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0;width:100%;box-sizing:border-box;padding:8px 12px;background:#19242b;border:1px solid #36434b;border-radius:12px;font:500 14px/1.2 system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+.site-nav .brand{color:#b5c4c9;font-weight:600;margin-right:6px}
+.site-nav a{display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border-radius:8px;border:1px solid #41515b;background:#233039;color:#edf3f5;text-decoration:none;box-sizing:border-box}
+.site-nav a:hover{background:#31434c}
+.site-nav a.tab[aria-current=page]{background:#193746;border-color:#558198;color:#dbfff5}
+.site-nav a.sponsor{background:#5a3d1c;border-color:#b98a4a;color:#ffe8c4}
+.site-nav .spacer{flex:1 1 auto}
+.site-note{margin:8px 2px 0;padding:0;font:400 13px/1.45 system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#acbac2}
+@media(max-width:760px){.site-nav .spacer{flex-basis:100%;height:0}}
+</style><div class="site-top"><nav class="site-nav" aria-label="시뮬레이터 이동"><span class="brand">5W 시뮬레이터</span><a class="tab" href="https://neev-c5g.github.io/new-gen-theme-for-5w/">New Generation Theme</a><a class="tab" href="https://neev-c5g.github.io/sound-stage/">사운드 스테이지</a><a class="tab" href="https://neev-c5g.github.io/new-gen-theme-for-5w/taxi.html">택시미터기</a><a class="tab" href="https://neev-c5g.github.io/new-gen-theme-for-5w/precon.html" aria-current="page">프리컨디셔닝</a><a class="tab" href="https://neev-c5g.github.io/new-gen-theme-for-5w/dongle.html">외장 동글 폰 프로젝션</a><span class="spacer"></span><a href="https://github.com/neev-c5g/kr-neev-preconditioning/releases" target="_blank" rel="noopener">설치하기</a><a href="https://github.com/neev-c5g/new-gen-theme-for-5w/issues" target="_blank" rel="noopener">피드백</a><a class="sponsor" href="https://fairy.hada.io/@new-gen-theme-for-5w" target="_blank" rel="noopener">후원하기</a></nav><p class="site-note">프리컨디셔닝 화면 시뮬레이션입니다. 실제 동작 환경과 100% 동일하지 않습니다.</p></div>
+<div class="stage"><div class="scaler" id="scaler"><div class="frame" id="frame">
+<div class="sbar"><span id="sbClock"></span></div>
+<div class="app"><div class="menu" id="menu"></div><div class="rule"></div><div class="content" id="content"></div></div>
+</div></div></div>
+<div class="sim-deck"><section class="sim-card"><h2>차량 상태</h2><div class="sim-fields">
+<label>배터리 최저 온도(°C) <input type="number" id="cMin" min="-30" max="55" step="1" value="8"></label>
+<label>배터리 최고 온도(°C) <input type="number" id="cMax" min="-30" max="60" step="1" value="11"></label>
+<label>외기 온도 <select id="cOut"><option value="">알 수 없음</option><option value="-20">-20°C</option><option value="-10">-10°C</option><option value="-5">-5°C</option><option value="0">0°C</option><option value="2" selected>2°C</option><option value="10">10°C</option><option value="20">20°C</option></select></label>
+<label>온도 수신 <select id="cTemp"><option value="1">정상</option><option value="0">끊김</option></select></label>
+<label>주행 준비(READY) <select id="cReady"><option value="1">예</option><option value="0">아니오</option></select></label>
+<label>EV 설정의 배터리 컨디셔닝 <select id="cEnabled"><option value="2">켜짐</option><option value="1">꺼짐</option></select></label>
+<label>차량 작동 표시 <select id="cInd"><option value="0">꺼짐</option><option value="1">작동 중</option><option value="-1">확인 불가</option></select></label>
+<label>헤드유닛 펌웨어 <select id="cFw"><option value="1">지원</option><option value="0">미지원</option></select></label>
+<label>오류 코드 <select id="cFail"><option value="-1">없음</option><option value="1">원본 값 1</option></select></label>
+<label>차량 화면 <select id="cNight"><option value="1">야간</option><option value="0">주간</option></select></label>
+<label>시계 형식 <select id="cClock"><option value="12">12시간</option><option value="24">24시간</option></select></label>
+</div></section><section class="sim-card"><h2>동작 테스트</h2><div class="sim-fields">
+<label><input type="checkbox" id="cAuto" checked> 시작 요청 약 65초 뒤 차량이 예열을 시작</label>
+<button type="button" id="bOn">차량이 예열 시작을 확인</button>
+<button type="button" id="bOff">차량이 예열을 끝냄</button>
+<button type="button" id="bErr" aria-pressed="false">다음 명령을 차량이 거부(오류)</button>
+<label>시간 속도 <select id="cSpeed"><option value="1">1배</option><option value="10">10배</option><option value="60">60배</option></select></label>
+<button type="button" id="bSkip1">1분 건너뛰기</button>
+<button type="button" id="bSkip10">10분 건너뛰기</button>
+<button type="button" id="bKnobL">TUNE ◀</button>
+<button type="button" id="bKnobR">TUNE ▶</button>
+<button type="button" id="bKnobE">TUNE 누름</button>
+</div><p class="sim-note">예열 중에는 배터리 온도가 조금씩 올라가고, 예열 기준에 닿거나 30분이 지나면 차량이 예열을 끝내는 것으로 가정했습니다. 실제 차량의 속도와는 다를 수 있습니다.</p></section></div>
+<script>
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id);};
+var frame=$('frame'),scaler=$('scaler'),menuEl=$('menu'),content=$('content');
+function fit(){var sc=Math.min(1,scaler.parentElement.clientWidth/1920);frame.style.transform='scale('+sc+')';scaler.style.width=1920*sc+'px';scaler.style.height=720*sc+'px';}
+window.addEventListener('resize',fit);fit();
+
+var DP=1.5,FONT='system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+var PAL={
+ dark:{dark:true,bg:'#000000',surface:'#121519',raised:'#1b1f25',line:'#272c34',ink:'#f1f3f6',muted:'#9fa8b6',faint:'#59616d',accent:'#3fb3ea',onAccent:'#001520',accentSoft:'#0f2a38',focus:'#1b3e55',accentFocus:'#8ad3f5',pressed:'#16303f',cold:'#5d8fd6',warm:'#ffa53a',warmSoft:'#33240f',ok:'#3ccf8e',danger:'#ff6b6b'},
+ light:{dark:false,bg:'#eceef1',surface:'#ffffff',raised:'#f4f5f7',line:'#d8dce2',ink:'#121820',muted:'#4d5765',faint:'#a3aab4',accent:'#0866ab',onAccent:'#ffffff',accentSoft:'#e3eff9',focus:'#c0d8ed',accentFocus:'#2f8fd6',pressed:'#d3e5f5',cold:'#3f72bd',warm:'#9a5300',warmSoft:'#fbefdf',ok:'#168a56',danger:'#d13b3b'}
+};
+var P=PAL.dark;
+function applyPalette(){for(var k in P)if(k!=='dark')frame.style.setProperty('--'+k,P[k]);}
+
+/* ---------- simulated car ---------- */
+var THRESHOLD=21,TIMEOUT_MS=120000,NONE=-1;
+var V={fw:true,ready:1,enabled:2,indicator:0,failureRaw:-1,minC:8,maxC:11,outside:2,tempOk:true,failNext:false,auto:true,pendingSince:-1,heatStart:-1,heatAcc:0,offAt:-1};
+var T=100000,T0=T,WALL0=Date.now();
+function wallNow(){return WALL0+(T-T0);}
+function vehicleRead(){
+ if(!V.fw)throw new Error('지원하지 않는 헤드유닛 펌웨어입니다');
+ return {ready:V.ready,enabled:V.enabled,indicator:V.indicator,failureRaw:V.failureRaw};
+}
+function command(){if(V.failNext){V.failNext=false;syncErr();throw new Error('차량 명령이 거부되었습니다');}}
+function beginManual(){command();V.pendingSince=T;}
+function stopAndRelease(){command();V.pendingSince=-1;if(V.indicator===1)V.offAt=T+2000;}
+function rateCPerMin(out){
+ var X=[-20,-10,0,10],R=[0.25,0.30,0.40,0.50],c=out==null?0:out;
+ if(c<=X[0])return R[0];if(c>=X[3])return R[3];
+ var i=0;while(c>X[i+1])i++;
+ return R[i]+(c-X[i])/(X[i+1]-X[i])*(R[i+1]-R[i]);
+}
+function vehicleStep(){
+ if(V.offAt>=0&&T>=V.offAt){V.indicator=0;V.offAt=-1;V.heatStart=-1;}
+ if(V.pendingSince>=0&&V.auto&&V.indicator===0&&T-V.pendingSince>=65000&&V.ready===1&&V.enabled===2&&V.minC<THRESHOLD){V.indicator=1;V.heatStart=T;V.heatAcc=0;}
+ if(V.indicator===1){
+  if(V.heatStart<0){V.heatStart=T;V.heatAcc=0;}
+  var ended=T-V.heatStart>=30*60000;
+  if(V.minC<THRESHOLD){
+   V.heatAcc+=rateCPerMin(V.outside)/60;
+   while(V.heatAcc>=1){V.heatAcc-=1;V.minC++;V.maxC++;if(V.minC>=THRESHOLD)ended=true;}
+  }
+  if(ended){V.indicator=0;V.heatStart=-1;V.pendingSince=-1;}
+ }else V.heatStart=-1;
+}
+
+/* ---------- controller (same rules as the app) ---------- */
+var C={reading:null,requested:false,activeSeen:false,stopping:false,released:false,commandFailed:false,activationTimedOut:false,startedAt:0,endedAt:0,warmUntil:0,warmTemperatureC:0,state:'CHECKING',detail:'차량 서비스를 확인하고 있습니다',commandError:''};
+function isWarm(c,th){return c!=null&&c>=th&&c<=60;}
+function cFail(prefix,e){C.commandFailed=true;C.state='ERROR';C.detail=prefix+e.message;C.commandError=C.detail;}
+function waitingDetail(){return '요청을 보냈지만 아직 작동하지 않습니다. 차량 조건에 따라 작동하지 않을 수 있으며, 2분 동안 작동이 확인되지 않으면 취소합니다.';}
+function cancelExpired(now){
+ if(C.requested&&!C.stopping&&!C.activeSeen&&now-C.startedAt>=TIMEOUT_MS){C.activationTimedOut=true;cStop(now);return true;}
+ return false;
+}
+function cStop(now){
+ if(!C.requested||(C.stopping&&C.released))return;
+ C.stopping=true;C.state='STOPPING';
+ C.detail=C.activationTimedOut?'작동이 확인되지 않았습니다. 대기 시간: 2분. 취소 중이며 차량의 꺼짐 응답을 기다리고 있습니다.':'수동 요청을 해제하고 차량의 꺼짐 응답을 기다리고 있습니다.';
+ try{stopAndRelease();C.released=true;}catch(e){cFail('취소가 확인되지 않았습니다. 중지를 다시 시도할 수 있습니다. ',e);}
+}
+function cRefresh(now){
+ if(C.warmUntil!==0&&now>=C.warmUntil){C.warmUntil=0;C.state='CHECKING';}
+ try{C.reading=vehicleRead();}
+ catch(e){C.reading=null;if(cancelExpired(now))return;C.state='UNKNOWN';C.detail='차량 상태를 확인할 수 없습니다. '+e.message;return;}
+ var r=C.reading;
+ if(C.requested&&!C.stopping&&r.indicator===1)C.activeSeen=true;
+ if(cancelExpired(now))return;
+ if(r.indicator!==0&&r.indicator!==1){C.state='UNKNOWN';C.detail='차량에서 확인 가능한 배터리 컨디셔닝 상태를 보내지 않았습니다.';return;}
+ if(C.stopping){
+  if(C.released&&r.indicator===0){
+   C.requested=false;C.stopping=false;C.endedAt=now;
+   C.state=C.activationTimedOut?'TIMED_OUT':'ENDED';
+   C.detail=C.activationTimedOut?'작동이 확인되지 않았습니다. 대기 시간: 2분. 취소가 확인되었으며 차량이 꺼짐 상태를 보고했습니다.':'취소 요청을 보냈으며 차량이 배터리 컨디셔닝 꺼짐을 보고했습니다.';
+  }else if(C.released){C.state='STOPPING';C.detail='취소 요청을 보냈습니다. 차량의 꺼짐 응답을 기다리고 있습니다.';}
+  return;
+ }
+ if(C.requested){
+  if(r.ready===0||r.enabled===1||(C.activeSeen&&r.indicator===0)){cStop(now);return;}
+  if(C.commandFailed){C.state='ERROR';C.detail=C.commandError;return;}
+  if(r.ready!==1||r.enabled!==2){C.state='UNKNOWN';C.detail='차량 작동 상태를 알 수 없습니다. 중지는 계속 사용할 수 있습니다.';return;}
+  if(r.indicator===1){C.activeSeen=true;C.state='ACTIVE';C.detail='차량이 배터리 컨디셔닝 작동 중 상태를 보고했습니다.';}
+  else{C.state='WAITING';C.detail=waitingDetail();}
+  return;
+ }
+ if(C.warmUntil>now&&r.indicator===0&&r.ready===1&&r.enabled===2){C.state='WARM';return;}
+ C.warmUntil=0;
+ if(C.state==='ENDED'||C.state==='TIMED_OUT')return;
+ if(r.enabled!==2){C.state='UNAVAILABLE';C.detail='먼저 차량의 EV 설정에서 배터리 컨디셔닝을 켜세요.';}
+ else if(r.ready!==1){C.state='UNAVAILABLE';C.detail='차량이 주행 준비(READY) 상태를 보고하지 않았습니다.';}
+ else{C.state='IDLE';C.detail=r.indicator===1?'차량이 배터리 컨디셔닝을 제어하고 있습니다.':'배터리 컨디셔닝 시작을 차량에 요청합니다.';}
+}
+function cSnapshot(now){
+ var r=C.reading,indicator=r?r.indicator:-1,known=!!r&&(indicator===0||indicator===1);
+ var canStart=!C.requested&&known&&indicator===0&&r.enabled===2&&r.ready===1;
+ var resetSeconds=C.state==='WARM'&&C.warmUntil>now?Math.floor((C.warmUntil-now+999)/1000):0;
+ var detail=resetSeconds>0?'배터리 최저 온도 '+C.warmTemperatureC+'°C가 예상 가열 기준('+THRESHOLD+'°C) 이상입니다. 요청을 보내지 않았습니다. '+resetSeconds+'초 후 버튼이 초기화됩니다. ‘그래도 시작’을 누르면 수동 요청을 보내며 가열 여부는 차량이 결정합니다.':C.detail;
+ var supported=r?1:(C.state==='UNKNOWN'&&C.detail.indexOf('펌웨어')>=0)?0:-1;
+ return {state:C.state,requested:C.requested,canStart:canStart,canStop:C.requested&&!(C.stopping&&C.released),indicator:indicator,
+  failureRaw:r?r.failureRaw:-1,elapsedMs:C.requested?Math.max(0,now-C.startedAt):C.endedAt>0?Math.max(0,C.endedAt-C.startedAt):0,
+  detail:detail,resetSeconds:resetSeconds,ready:r?r.ready:-1,enabled:r?r.enabled:-1,supported:supported};
+}
+function cStart(now,minimum,anyway){
+ if(!cSnapshot(now).canStart)return false;
+ if(C.warmUntil>now&&!anyway)return false;
+ C.warmUntil=0;
+ if(!anyway&&isWarm(minimum,THRESHOLD)){C.warmUntil=now+10000;C.warmTemperatureC=minimum;C.endedAt=0;C.state='WARM';return false;}
+ C.requested=true;C.stopping=false;C.released=false;C.activeSeen=false;C.commandFailed=false;C.activationTimedOut=false;
+ C.startedAt=now;C.endedAt=0;
+ try{beginManual();C.state='WAITING';C.detail=waitingDetail();return true;}
+ catch(e){cFail('시작 요청을 확인하지 못했습니다. 중지는 계속 사용할 수 있습니다. ',e);return false;}
+}
+function sTitle(s){
+ switch(s.state){
+  case 'CHECKING':return '확인 중';case 'UNAVAILABLE':return '사용 불가';
+  case 'IDLE':return s.indicator===1?'작동 중 · 차량 제어':'준비됨';
+  case 'WARM':return '배터리 충분히 따뜻함 · '+s.resetSeconds+'초 후 초기화';
+  case 'WAITING':return '요청 전송됨';case 'ACTIVE':return '작동 중';case 'STOPPING':return '중지 요청됨';
+  case 'ENDED':return '작동 종료';case 'TIMED_OUT':return '작동 미확인';case 'UNKNOWN':return '상태 확인 불가';
+  default:return '요청 오류';
+ }
+}
+function p2(n){return (n<10?'0':'')+n;}
+function sElapsed(s){var sec=Math.floor(Math.max(0,s.elapsedMs)/1000);return Math.floor(sec/60)+':'+p2(sec%60);}
+function unk(raw){return raw<0?'알 수 없음':'알 수 없음 (원시값 '+raw+')';}
+function readyCheck(s){return s.ready===1?1:s.ready===0?0:-1;}
+function readyValue(s){return s.ready===1?'주행 준비(READY) 상태':s.ready===0?'주행 준비 안 됨':unk(s.ready);}
+function enabledCheck(s){return s.enabled===2?1:s.enabled>=0?0:-1;}
+function enabledValue(s){return s.enabled===2?'EV 설정에서 켜짐':s.enabled>=0?'EV 설정에서 꺼짐 (원시값 '+s.enabled+')':'알 수 없음';}
+function indicatorValue(s){return s.indicator===1?'작동 중':s.indicator===0?'꺼짐':unk(s.indicator);}
+function supportedValue(s){return s.supported===1?'지원됨':s.supported===0?'지원 안 됨':s.state==='CHECKING'?'확인 중':'알 수 없음';}
+
+/* ---------- service: temperature, history, schedule ---------- */
+var temp={min:null,at:0,attempted:false,failed:false},hist=[],sessionStart=-1,lastPoll=-1e9,outsideC=null;
+var schedule=null,logLast=null,snap=cSnapshot(T),started=false;
+function tStale(now){return temp.min!=null&&(temp.failed||now<temp.at||now-temp.at>=30000);}
+function tAge(now){
+ if(temp.min==null)return temp.attempted?'확인 불가':'확인 중…';
+ var sec=Math.floor(Math.max(0,now-temp.at)/1000);
+ return (tStale(now)?'오래된 값 · 마지막 수신 ':'수신 ')+sec+'초 전';
+}
+function freshMin(){return tStale(T)?null:temp.min;}
+function poll(){
+ lastPoll=T;
+ if(V.fw&&V.tempOk){
+  temp={min:V.minC,at:T,attempted:true,failed:false};
+  if(!hist.length||T>hist[hist.length-1].at)hist.push({at:T,min:V.minC,max:V.maxC>=V.minC?V.maxC:null});
+  if(hist.length>180)hist.shift();
+  outsideC=V.outside;
+  replan();
+ }else temp={min:temp.min,at:temp.at,attempted:true,failed:true};
+}
+function trace(now){
+ return {samples:hist.filter(function(s){return now-s.at<=30*60000;}),sessionStart:sessionStart>=0&&now-sessionStart<=30*60000?sessionStart:-1};
+}
+function plan(arriveAt,minimum,outside,now){
+ if(isWarm(minimum,THRESHOLD))return {sendAt:NONE,alreadyWarm:true,lateStart:false,reason:'배터리가 이미 충분히 따뜻합니다. 온도가 내려갈 때만 시작합니다.'};
+ var minutes;
+ if(minimum==null)minutes=30;
+ else{var need=Math.max(0,THRESHOLD-minimum);minutes=need===0?0:Math.ceil(need/rateCPerMin(outside)-1e-9)+2;}
+ var capped=minutes>30;if(capped)minutes=30;
+ var sendAt=arriveAt-minutes*60000-70000,late=sendAt<now;if(late)sendAt=now;
+ var reason=late?'배터리를 충분히 데울 시간이 부족하여 바로 시작합니다.'
+  :minimum==null?'배터리 온도를 알 수 없어 최대 30분을 계획합니다.'
+  :'배터리를 '+minimum+'°C에서 '+THRESHOLD+'°C까지 데우는 데 약 '+minutes+'분이 걸립니다.'+(capped?' 도착 시 충분히 따뜻하지 않을 수 있습니다.':'');
+ return {sendAt:sendAt,alreadyWarm:false,lateStart:late,reason:reason};
+}
+function createSchedule(mode,target,now){
+ if(mode==='ARRIVE_BY'){var p=plan(target,freshMin(),outsideC,now);return {mode:mode,targetAt:target,plannedSendAt:p.sendAt,reason:p.reason};}
+ return {mode:mode,targetAt:target,plannedSendAt:target-70000,reason:'설정한 시각에 작동하도록 차량에 70초 먼저 시작을 요청합니다.'};
+}
+function replan(){
+ var cur=schedule;if(!cur||cur.mode!=='ARRIVE_BY'||temp.failed)return;
+ var now=wallNow(),p=plan(cur.targetAt,freshMin(),outsideC,now);
+ var locked=cur.plannedSendAt!==NONE&&now>=cur.plannedSendAt-5*60000;
+ if(locked&&(p.sendAt===NONE||p.sendAt>=cur.plannedSendAt))return;
+ var differs=(p.sendAt===NONE)!==(cur.plannedSendAt===NONE)||Math.abs(p.sendAt-cur.plannedSendAt)>=60000;
+ if(!differs)return;
+ schedule={mode:cur.mode,targetAt:cur.targetAt,plannedSendAt:p.sendAt,reason:p.reason};
+}
+function sLog(kind,text){logLast={at:wallNow(),kind:kind,text:text};}
+function sFinish(kind,text){sLog(kind,text);schedule=null;}
+function sDefer(reason,cur){
+ var text=reason.trim()+' '+fmtTime(cur.targetAt+5*60000)+'까지 다시 시도합니다.';
+ if(logLast&&logLast.kind==='DEFERRED'&&(logLast.text===text||wallNow()-logLast.at<60000))return;
+ sLog('DEFERRED',text);
+}
+function startNow(){
+ cRefresh(T);var before=cSnapshot(T);
+ if(before.state==='WARM')return 'WARM';
+ if(!before.canStart)return 'NOT_SENT';
+ var minimum=V.fw&&V.tempOk?V.minC:null;
+ cRefresh(T);
+ if(cStart(T,minimum,false)){sessionStart=T;return 'STARTED';}
+ var after=cSnapshot(T);
+ if(after.requested)return 'UNCERTAIN';
+ return after.state==='WARM'?'WARM':'NOT_SENT';
+}
+function evaluateSchedule(){
+ var cur=schedule;if(!cur)return;
+ var now=wallNow();
+ if(now>cur.targetAt+5*60000||(cur.plannedSendAt===NONE&&now>=cur.targetAt)){
+  if(cur.plannedSendAt===NONE)sFinish('SKIPPED','배터리가 충분히 따뜻하여 시작하지 않았습니다');
+  else sFinish('MISSED','예약 시간 내에 차량이 준비되지 않았습니다');
+  return;
+ }
+ if(cur.plannedSendAt===NONE||now<cur.plannedSendAt)return;
+ cRefresh(T);var s=cSnapshot(T);
+ if(!s.requested&&s.indicator===1){sFinish('SKIPPED','차량이 이미 배터리를 데우고 있었습니다');return;}
+ if(s.state!=='WARM'&&!s.canStart){sDefer(s.detail,cur);return;}
+ var out=startNow();
+ if(out==='STARTED')sFinish('FIRED','차량에 배터리 가열 시작을 요청했습니다');
+ else if(out==='UNCERTAIN')sFinish('FIRED','시작을 요청했으나 차량이 확인하지 않았습니다. 중지는 계속 사용할 수 있습니다.');
+ else if(out==='WARM')sFinish('SKIPPED','배터리가 이미 충분히 따뜻했습니다');
+ else sDefer(cSnapshot(T).detail,cur);
+}
+function serviceTick(){
+ cRefresh(T);
+ if(T-lastPoll>=10000)poll();
+ evaluateSchedule();
+ snap=cSnapshot(T);started=true;
+}
+
+/* ---------- display helpers ---------- */
+var twentyFour=false,carNight=true;
+var APPEAR=[['FOLLOW_CAR','차량 설정 따름'],['LIGHT','밝게'],['DARK','어둡게']],appearance=0;
+var UNITS=[['AUTO','자동'],['CELSIUS','섭씨 (°C)'],['FAHRENHEIT','화씨 (°F)']],unitMode=0;
+function fahrenheit(){return unitMode===2;}
+function symbol(){return fahrenheit()?'°F':'°C';}
+function tValue(c){return fahrenheit()?Math.round(c*9/5+32):Math.round(c);}
+function tFormat(c){
+ if(c==null)return '—';
+ if(fahrenheit())return tValue(c)+'°F';
+ return (c===Math.round(c)?String(Math.round(c)):c.toFixed(1))+'°C';
+}
+function tEmbedded(text){
+ if(!fahrenheit()||text==null)return text;
+ return text.replace(/(^|[^\d.])(-?\d+(?:\.\d+)?)°C/g,function(m,a,n){return a+tFormat(parseFloat(n));});
+}
+function fmtTime(ms){
+ var d=new Date(ms),h=d.getHours(),m=d.getMinutes();
+ return twentyFour?h+':'+p2(m):(h<12?'오전':'오후')+' '+(h%12===0?12:h%12)+':'+p2(m);
+}
+function wrapDay(m){return ((m%1440)+1440)%1440;}
+function minuteOfDay(ms){var d=new Date(ms);return d.getHours()*60+d.getMinutes();}
+function nextOccurrence(mod,now){
+ var minute=wrapDay(mod);
+ for(var day=0;day<3;day++){
+  var c=new Date(now);c.setDate(c.getDate()+day);c.setHours(Math.floor(minute/60),minute%60,0,0);
+  if(c.getTime()>now)return c.getTime();
+ }
+ return now+86400000;
+}
+function stepHour(m,s){return wrapDay(m+60*s);}
+function stepMinute(m,s){var day=wrapDay(m),marks=((Math.floor(day%60/5)+s)%12+12)%12;return Math.floor(day/60)*60+marks*5;}
+function hourLabel(m){var h=Math.floor(wrapDay(m)/60);return twentyFour?p2(h):String(h%12===0?12:h%12);}
+function minuteLabel(m){return p2(wrapDay(m)%60);}
+function sameDay(a,b){var x=new Date(a),y=new Date(b);return x.getFullYear()===y.getFullYear()&&x.getMonth()===y.getMonth()&&x.getDate()===y.getDate();}
+function countdown(ms){
+ var s=Math.max(0,Math.floor((ms+999)/1000)),h=Math.floor(s/3600),m=Math.floor(s/60)%60,r=s%60;
+ return h>0?h+':'+p2(m)+':'+p2(r):m+':'+p2(r);
+}
+function sendLine(sc,now){
+ if(sc.plannedSendAt===NONE)return '배터리 충분히 따뜻함';
+ if(now>=sc.plannedSendAt)return '차량 응답 대기 중';
+ return countdown(sc.plannedSendAt-now)+' 후 시작';
+}
+function schTitle(sc){return sc.mode==='ARRIVE_BY'?'도착 시각':'시작 시각';}
+function acceptable(target,now){return target>=now+120000&&target<=now+86400000;}
+
+function glyph(kind,size,color){
+ var st=2.2,c=size/2,r=c-st,f=function(n){return n.toFixed(2);},b='';
+ if(kind==='more'){var w=r*0.42,h=r*0.8;b='<path d="M'+f(c-w)+' '+f(c-h)+'L'+f(c+w)+' '+f(c)+'L'+f(c-w)+' '+f(c+h)+'"/>';}
+ else if(kind==='battery'){
+  var bw=r*0.62,top=c-r*0.78,bot=c+r;
+  b='<rect x="'+f(c-bw)+'" y="'+f(top)+'" width="'+f(bw*2)+'" height="'+f(bot-top)+'" rx="3"/>'
+   +'<path d="M'+f(c-bw*0.4)+' '+f(top-2.5)+'H'+f(c+bw*0.4)+'"/>'
+   +'<rect x="'+f(c-bw+3.5)+'" y="'+f(c+r*0.15)+'" width="'+f(bw*2-7)+'" height="'+f(bot-3.5-(c+r*0.15))+'" fill="'+color+'" stroke="none"/>';
+ }else{
+  b='<circle cx="'+c+'" cy="'+c+'" r="'+f(r)+'"/><path d="M'+c+' '+c+'V'+f(c-r*0.58)+'M'+c+' '+c+'L'+f(c+r*0.42)+' '+f(c+r*0.16)+'"/>';
+ }
+ return '<svg width="'+size*DP+'" height="'+size*DP+'" viewBox="0 0 '+size+' '+size+'" fill="none" stroke="'+color+'" stroke-width="'+st+'" stroke-linecap="round" stroke-linejoin="round" style="display:block">'+b+'</svg>';
+}
+function gear(color){
+ return '<svg width="39" height="39" viewBox="0 0 24 24" fill="'+color+'" style="display:block"><path d="M19.14,12.94c0.04-0.3,0.06-0.61,0.06-0.94c0-0.32-0.02-0.64-0.07-0.94l2.03-1.58c0.18-0.14,0.23-0.41,0.12-0.61l-1.92-3.32c-0.12-0.22-0.37-0.29-0.59-0.22l-2.39,0.96c-0.5-0.38-1.03-0.7-1.62-0.94L14.4,2.81c-0.04-0.24-0.24-0.41-0.48-0.41h-3.84c-0.24,0-0.43,0.17-0.47,0.41L9.25,5.35C8.66,5.59,8.12,5.92,7.63,6.29L5.24,5.33c-0.22-0.08-0.47,0-0.59,0.22L2.74,8.87C2.62,9.08,2.66,9.34,2.86,9.48l2.03,1.58C4.84,11.36,4.8,11.69,4.8,12s0.02,0.64,0.07,0.94l-2.03,1.58c-0.18,0.14-0.23,0.41-0.12,0.61l1.92,3.32c0.12,0.22,0.37,0.29,0.59,0.22l2.39-0.96c0.5,0.38,1.03,0.7,1.62,0.94l0.36,2.54c0.05,0.24,0.24,0.41,0.48,0.41h3.84c0.24,0,0.44-0.17,0.47-0.41l0.36-2.54c0.59-0.24,1.13-0.56,1.62-0.94l2.39,0.96c0.22,0.08,0.47,0,0.59-0.22l1.92-3.32c0.12-0.22,0.07-0.47-0.12-0.61L19.14,12.94z M12,15.6c-1.98,0-3.6-1.62-3.6-3.6s1.62-3.6,3.6-3.6s3.6,1.62,3.6,3.6S13.98,15.6,12,15.6z"/></svg>';
+}
+function checkSvg(state){
+ var col=state===1?P.ok:state===0?P.danger:P.faint,fg=P.dark?P.bg:'#ffffff',b;
+ if(state===1)b='<path d="M5.8 10.2L9 13.4L14.4 7" fill="none" stroke="'+fg+'" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>';
+ else if(state===0)b='<path d="M6.6 6.6L13.4 13.4M13.4 6.6L6.6 13.4" fill="none" stroke="'+fg+'" stroke-width="2.5" stroke-linecap="round"/>';
+ else b='<text x="10" y="14.5" text-anchor="middle" font-size="13" font-weight="700" fill="'+fg+'" font-family="sans-serif">?</text>';
+ return '<svg width="30" height="30" viewBox="0 0 20 20" style="display:block;flex:none"><circle cx="10" cy="10" r="10" fill="'+col+'"/>'+b+'</svg>';
+}
+function setPill(el,label,color,fill){
+ el.style.color=color;el.style.background=fill;
+ el.innerHTML='<i style="background:'+color+'"></i><span class="one"></span>';el.lastChild.textContent=label;
+}
+function setEnabled(el,on,alpha){el._en=on;el.classList.toggle('dis',!on);if(alpha!=null)el.style.opacity=on?'1':String(alpha);}
+function canvasCtx(cv){
+ var w=cv.clientWidth,h=cv.clientHeight;
+ if(cv.width!==w*2||cv.height!==h*2){cv.width=w*2;cv.height=h*2;}
+ var g=cv.getContext('2d');g.setTransform(2*DP,0,0,2*DP,0,0);g.clearRect(0,0,w/DP,h/DP);
+ return {g:g,w:w/DP,h:h/DP};
+}
+
+/* ---------- screen ---------- */
+var page='BATTERY',targets=[],headerTargets=[],knobIndex=-1,knobOnToggle=false,E={};
+var scheduleMode='START_BY',scheduleMinute=0,editField=0,minuteTarget=0,confirmTarget=0,cancelSent=false,buttonStyle=0;
+var MENU=[['BATTERY','배터리'],['SCHEDULE','예약'],['SETTINGS','설정']];
+
+function clickable(el,action){el.addEventListener('click',function(){if(el._en===false)return;editField=0;action();});}
+function addTarget(el,action){clickable(el,action);targets.push({el:el,action:action});}
+function tEnabled(t){return t.el._en!==false;}
+function knobNext(cur,delta){
+ var n=targets.length;if(!n)return -1;
+ var idx=cur<0?(delta>0?-1:0):cur;
+ for(var i=0;i<n;i++){idx=((idx+delta)%n+n)%n;if(tEnabled(targets[idx]))return idx;}
+ return -1;
+}
+function applyKnob(){targets.forEach(function(t,i){t.el.classList.toggle('act',i===knobIndex);});}
+function moveKnob(d){knobIndex=knobNext(knobIndex,d);applyKnob();}
+function knobTurn(steps){
+ if(editField!==0){stepWheel(editField,steps);return;}
+ moveKnob(steps);
+ if(E.hourWheel)renderSchedule();
+ knobOnToggle=page==='BATTERY'&&knobIndex===0;
+}
+function knobPress(){
+ if(knobIndex<0)moveKnob(1);
+ else if(knobIndex<targets.length&&tEnabled(targets[knobIndex]))targets[knobIndex].action();
+}
+
+function showPage(next){
+ if(next==='SCHEDULE'&&page!=='SCHEDULE')resetScheduleDraft();
+ page=next;targets=[];headerTargets=[];E={};editField=0;buttonStyle=0;
+ content.innerHTML='';
+ buildMenu();
+ if(page==='BATTERY')buildBattery();else if(page==='SCHEDULE')buildSchedule();else buildSettings();
+ targets=targets.concat(headerTargets);
+ knobOnToggle=page==='BATTERY';
+ knobIndex=page==='SCHEDULE'?confirmTarget:knobNext(-1,1);
+ updateViews();
+ if(knobIndex>=0&&knobIndex<targets.length&&!tEnabled(targets[knobIndex]))knobIndex=knobNext(knobIndex,1);
+ applyKnob();
+}
+function rebuildPage(){
+ var k=knobIndex;showPage(page);
+ if(k>=0&&k<targets.length&&tEnabled(targets[k])){knobIndex=k;applyKnob();}
+}
+function applyAppearance(){
+ var mode=APPEAR[appearance][0],dark=mode==='DARK'||(mode==='FOLLOW_CAR'&&carNight),next=dark?PAL.dark:PAL.light;
+ if(next===P)return;
+ P=next;applyPalette();rebuildPage();
+}
+function buildMenu(){
+ menuEl.innerHTML='<div class="mtitle">프리컨디셔닝</div>';
+ MENU.forEach(function(m){
+  var sel=m[0]===page,color=sel?P.ink:P.muted,row=document.createElement('div');
+  row.className='mrow'+(sel?' sel':'');
+  row.innerHTML='<div class="bar"></div><div class="gl">'+(m[0]==='SETTINGS'?gear(color):glyph(m[0]==='BATTERY'?'battery':'schedule',26,color))+'</div><div class="lb">'+m[1]+'</div><div class="meta"></div>';
+  menuEl.appendChild(row);
+  var action=function(){if(page!==m[0])showPage(m[0]);};
+  clickable(row,action);headerTargets.push({el:row,action:action});
+  if(m[0]==='BATTERY')E.batteryMeta=row.lastChild;else if(m[0]==='SCHEDULE')E.scheduleMeta=row.lastChild;
+ });
+}
+function q(sel){return content.querySelector(sel);}
+function buildBattery(){
+ content.innerHTML='<div class="row f1">'
+  +'<div class="col" style="width:630px;flex:none">'
+  +'<div class="cap">배터리 최저 온도</div>'
+  +'<div class="row" style="margin-top:12px;flex:none"><span data-e="lowV" style="font-size:126px;font-weight:700;line-height:1;white-space:nowrap">—</span><span data-e="lowU" style="font-size:51px;margin:18px 0 0 6px"></span></div>'
+  +'<div data-e="lowS" class="one" style="font-size:24px;color:var(--muted);margin-top:6px;flex:none">확인 중…</div>'
+  +'<div data-e="pill" class="pill" style="margin-top:24px"></div>'
+  +'<div data-e="cd" class="cd" style="margin-top:12px;display:none"><b><i></i></b></div>'
+  +'<div data-e="det" class="det" style="margin-top:12px"></div>'
+  +'<div class="f1"></div>'
+  +'<div class="cv" style="height:69px;flex:none"><canvas data-e="gauge"></canvas></div>'
+  +'<div class="row ac" style="height:96px;margin-top:18px;flex:none"><div data-e="go" class="btn primary" style="width:330px;height:96px">시작</div>'
+  +'<div data-e="sch" class="btn secondary" style="width:96px;height:96px;margin-left:21px" title="프리컨디셔닝 예약">'+glyph('schedule',30,P.ink)+'</div></div>'
+  +'</div>'
+  +'<div class="col f1" style="margin-left:36px">'
+  +'<div class="card col f1"><div class="row ac"><div class="cap f1">최근 30분</div><div data-e="hi" style="font-size:21px;color:var(--muted)"></div></div>'
+  +'<div class="cv f1" style="margin-top:15px"><canvas data-e="chart"></canvas></div></div>'
+  +'<div data-e="sum" class="row ac secondary" style="height:90px;flex:none;margin-top:21px;padding:0 21px 0 27px;border-radius:24px;cursor:pointer" title="차량 상태 확인">'
+  +'<span data-e="sumMark" style="flex:none"></span><span data-e="sumTitle" style="margin-left:18px;font-size:25.5px;white-space:nowrap">차량 확인 중</span>'
+  +'<span data-e="sumText" class="one f1" style="margin-left:18px;font-size:22.5px;color:var(--muted)"></span>'+glyph('more',18,P.faint)+'</div>'
+  +'</div></div>';
+ collect();
+ E.lowU.textContent=symbol();
+ addTarget(E.go,preconditioningAction);setEnabled(E.go,false,0.4);
+ addTarget(E.sch,function(){showPage('SCHEDULE');});
+ addTarget(E.sum,function(){showPage('SETTINGS');});
+}
+function collect(){Array.prototype.forEach.call(content.querySelectorAll('[data-e]'),function(n){E[n.getAttribute('data-e')]=n;});}
+function preconditioningAction(){
+ if(!snap.canStop&&!snap.canStart)return;
+ if(snap.canStop)cStop(T);
+ else if(snap.state==='WARM'){
+  schedule=null;cRefresh(T);
+  if(cSnapshot(T).state==='WARM'&&cStart(T,null,true))sessionStart=T;
+ }else{schedule=null;startNow();}
+ evaluateSchedule();snap=cSnapshot(T);updateViews();syncControls();
+}
+function heating(){return snap.state==='ACTIVE'||(snap.state==='IDLE'&&snap.indicator===1);}
+function scheduleArmed(){return schedule!=null&&!snap.requested;}
+var requestStartedAt=-1;
+function updateViews(){
+ var now=T,wall=wallNow(),armed=scheduleArmed();
+ if(!snap.requested)requestStartedAt=-1;
+ else if(requestStartedAt<0||now-snap.elapsedMs<requestStartedAt)requestStartedAt=now-snap.elapsedMs;
+ var waiting=snap.state==='WAITING';
+ $('sbClock').textContent=fmtTime(wall);
+ if(E.batteryMeta){E.batteryMeta.textContent=waiting?'시작 대기':heating()&&snap.requested?sElapsed(snap):'';E.batteryMeta.style.color=waiting?P.accent:P.warm;}
+ if(E.scheduleMeta){E.scheduleMeta.textContent=armed?fmtTime(schedule.targetAt):'';E.scheduleMeta.style.color=P.accent;}
+ if(E.pill)updateBattery(now,wall,armed,waiting);
+ if(E.hourWheel)renderSchedule();
+ if(E.checks)updateChecks();
+}
+function updateBattery(now,wall,armed,waiting){
+ var state=snap.state,detail=snap.detail;
+ if(waiting){
+  var rem=Math.max(0,Math.min(1,1-(now-requestStartedAt)/90000)),left=Math.ceil(rem*90);
+  setPill(E.pill,'시작 대기 · '+Math.floor(left/60)+':'+p2(left%60)+' 남음',P.accent,P.accentSoft);
+  detail='차량에 요청을 보냈습니다. 보통 1분 안에 시작됩니다.';
+  E.cd.firstChild.firstChild.style.width=rem*100+'%';
+ }else if(heating()){
+  setPill(E.pill,snap.requested?'예열 중 · '+sElapsed(snap):'예열 중 · 차량에서 시작',P.warm,P.warmSoft);
+ }else if(armed){
+  setPill(E.pill,'예약 · '+schTitle(schedule)+' '+fmtTime(schedule.targetAt),P.accent,P.accentSoft);
+  var deferred=schedule.plannedSendAt!==NONE&&wall>=schedule.plannedSendAt&&logLast&&logLast.kind==='DEFERRED';
+  detail=deferred?logLast.text:sendLine(schedule,wall)+'. '+schedule.reason;
+ }else if(state==='WARM'){
+  setPill(E.pill,'온도 충분 · '+snap.resetSeconds+'초 후 초기화',P.warm,P.warmSoft);
+ }else if(state==='ERROR'||state==='UNAVAILABLE'||state==='UNKNOWN'||state==='TIMED_OUT'){
+  setPill(E.pill,sTitle(snap),P.danger,P.raised);
+ }else{
+  var title=sTitle(snap);if(state==='ENDED')title+=' · '+sElapsed(snap);
+  setPill(E.pill,title,P.ink,P.raised);
+ }
+ E.det.textContent=tEmbedded(detail);E.det.style.display=detail?'':'none';
+ E.cd.style.display=waiting?'':'none';
+
+ var minimum=temp.min,stale=tStale(now);
+ E.lowV.textContent=minimum==null?'—':String(tValue(minimum));
+ E.lowV.style.color=stale?P.muted:P.ink;
+ E.lowU.style.display=minimum==null?'none':'';
+ E.lowS.textContent=tAge(now);
+ drawGauge(minimum,heating());
+ var tr=trace(now);drawChart(tr,now,heating());
+ var latest=tr.samples.length?tr.samples[tr.samples.length-1]:null;
+ var maximum=!latest||stale||latest.at!==temp.at?null:latest.max;
+ E.hi.textContent=maximum==null?'':'최고 '+tFormat(maximum);
+
+ var unsupported=snap.supported===0,ready=unsupported?0:readyCheck(snap);
+ E.sumMark.innerHTML=checkSvg(ready);
+ E.sumTitle.textContent=unsupported?'미지원 펌웨어':ready===1?'차량 준비 완료':ready===0?'차량 준비 필요':'차량 확인 중';
+ E.sumText.textContent=unsupported?supportedValue(snap):readyValue(snap)+' · 컨디셔닝 '+enabledValue(snap);
+
+ var warm=state==='WARM';
+ E.go.textContent=warm?'그래도 시작':snap.requested?'중지':'시작';
+ var style=snap.requested?2:1;
+ if(style!==buttonStyle){
+  buttonStyle=style;
+  E.go.classList.toggle('primary',style===1);E.go.classList.toggle('secondary',style===2);
+  E.go.style.color=style===2?P.warm:P.onAccent;
+ }
+ var enabled=snap.canStart||snap.canStop;
+ setEnabled(E.go,enabled,0.4);
+ if(knobIndex>=0&&knobIndex<targets.length&&!tEnabled(targets[knobIndex]))moveKnob(1);
+ if(enabled&&knobOnToggle&&knobIndex!==0){knobIndex=0;applyKnob();}
+}
+function gFrac(c){return Math.max(0,Math.min(1,(c+10)/45));}
+function drawGauge(value,heat){
+ var o=canvasCtx(E.gauge),g=o.g,pad=11,left=pad,right=o.w-pad,width=right-left,top=6,bottom=16,cy=11;
+ var th=left+width*gFrac(THRESHOLD);
+ function track(){g.beginPath();if(g.roundRect)g.roundRect(left,top,width,10,5);else g.rect(left,top,width,10);g.fill();}
+ g.fillStyle=P.warm;track();
+ g.save();g.beginPath();g.rect(left,top,th-left,10);g.clip();g.fillStyle=P.cold;track();g.restore();
+ g.globalAlpha=0.5;g.strokeStyle=P.ink;g.lineWidth=2;g.beginPath();g.moveTo(th,top-6);g.lineTo(th,bottom+6);g.stroke();g.globalAlpha=1;
+ var labels=Math.min(bottom+24,o.h-5);
+ g.font='13px '+FONT;g.fillStyle=P.muted;
+ g.textAlign='left';g.fillText(tFormat(-10),left,labels);
+ g.textAlign='right';g.fillText(tFormat(35),right,labels);
+ var warmAt='예열 기준 '+tFormat(THRESHOLD),half=g.measureText(warmAt).width/2,edge=48;
+ g.textAlign='center';g.fillText(warmAt,Math.max(left+edge+half,Math.min(right-edge-half,th)),labels);
+ if(value!=null){
+  var x=left+width*gFrac(value);
+  g.fillStyle=P.bg;g.beginPath();g.arc(x,cy,11,0,6.2832);g.fill();
+  g.fillStyle=heat?P.warm:P.ink;g.beginPath();g.arc(x,cy,7,0,6.2832);g.fill();
+ }
+}
+function drawChart(tr,now,heat){
+ var o=canvasCtx(E.chart),g=o.g,samples=tr.samples;
+ g.fillStyle=P.muted;
+ if(!samples.length){g.font='17px '+FONT;g.textAlign='center';g.fillText('온도 수신 대기 중',o.w/2,o.h/2+6);return;}
+ g.font='13px '+FONT;g.lineCap='round';g.lineJoin='round';
+ var left=52,top=8,width=o.w-left,height=o.h-top-26;
+ var lo=THRESHOLD,hi=lo;
+ samples.forEach(function(s){lo=Math.min(lo,s.min);hi=Math.max(hi,s.max==null?s.min:s.max);});
+ lo-=2;hi+=2;if(hi-lo<10){var mid=(lo+hi)/2;lo=mid-5;hi=mid+5;}
+ var span=now-samples[0].at,start=now-Math.max(5*60000,Math.min(30*60000,span));
+ function X(at){return now<=start?left+width:left+width*Math.max(0,Math.min(1,(at-start)/(now-start)));}
+ function Y(c){return top+height*(1-Math.max(0,Math.min(1,(c-lo)/(hi-lo))));}
+ g.textAlign='right';g.lineWidth=1;g.strokeStyle=P.line;
+ [lo,hi].forEach(function(c){var yy=Y(c);g.beginPath();g.moveTo(left,yy);g.lineTo(left+width,yy);g.stroke();g.fillText(tFormat(c),left-8,yy+5);});
+ var ty=Y(THRESHOLD);
+ g.save();g.lineCap='butt';g.setLineDash([4,5]);g.lineWidth=1.5;g.strokeStyle=P.faint;g.beginPath();g.moveTo(left,ty);g.lineTo(left+width,ty);g.stroke();g.restore();
+ g.fillText('예열 기준 '+tFormat(THRESHOLD),left+width,ty-6);
+ var axis=top+height+20,sx=-1;
+ if(tr.sessionStart>=0&&tr.sessionStart>=start){
+  sx=X(tr.sessionStart);
+  g.strokeStyle=P.muted;g.lineWidth=1.5;g.beginPath();g.moveTo(sx,top);g.lineTo(sx,top+height+6);g.stroke();
+  g.textAlign='center';g.fillStyle=P.ink;g.fillText('시작',Math.max(left+18,Math.min(left+width-18,sx)),axis);g.fillStyle=P.muted;
+ }
+ function line(maximum){
+  var color=maximum?P.faint:heat?P.warm:P.cold,prev=null;
+  g.strokeStyle=color;g.fillStyle=color;g.lineWidth=maximum?2:3;g.beginPath();
+  var dots=[];
+  for(var i=0;i<samples.length;i++){
+   var s=samples[i],v=maximum?s.max:s.min;
+   if(v==null||s.at<start){prev=null;continue;}
+   var px=X(s.at),py=Y(v),joined=prev!=null&&s.at-prev.at<=35000;
+   if(joined)g.lineTo(px,py);else g.moveTo(px,py);
+   var next=i+1<samples.length?samples[i+1]:null;
+   var isolated=!joined&&(next==null||next.at-s.at>35000||(maximum&&next.max==null));
+   if(isolated||next==null)dots.push([px,py]);
+   prev=s;
+  }
+  g.stroke();
+  dots.forEach(function(d){g.beginPath();g.arc(d[0],d[1],maximum?3:4.5,0,6.2832);g.fill();});
+ }
+ line(true);line(false);
+ g.fillStyle=P.muted;
+ g.textAlign='left';if(sx<0||sx>left+90)g.fillText('−'+Math.round((now-start)/60000)+'분',left,axis);
+ g.textAlign='right';if(sx<0||sx<left+width-70)g.fillText('현재',left+width,axis);
+}
+
+function resetScheduleDraft(){
+ if(schedule){scheduleMode=schedule.mode;scheduleMinute=minuteOfDay(schedule.targetAt);}
+ else scheduleMinute=wrapDay(Math.floor((minuteOfDay(wallNow()+30*60000)+4)/5)*5);
+}
+function buildSchedule(){
+ content.innerHTML='<div class="col f1">'
+  +'<div class="row ac" style="flex:none"><div class="seg"><div class="chip" data-e="mode0">시작 시각</div><div class="chip" data-e="mode1">도착 시각</div></div><div class="f1"></div><div data-e="schPill" class="pill" style="align-self:center"></div></div>'
+  +'<div class="row ac" style="margin-top:15px;flex:none">'
+  +'<div class="wheel" data-e="hourWheel"><div class="n" title="이전"></div><div class="c"></div><div class="n" title="다음"></div></div>'
+  +'<div style="font-size:108px;font-weight:300;color:var(--muted);margin-left:3px;line-height:1.1">:</div>'
+  +'<div class="wheel" data-e="minuteWheel" style="margin-left:3px"><div class="n" title="이전"></div><div class="c"></div><div class="n" title="다음"></div></div>'
+  +(twentyFour?'':'<div class="col" style="margin-left:18px"><div class="half secondary" data-e="am">오전</div><div class="half secondary" data-e="pm" style="margin-top:15px">오후</div></div>')
+  +'<div class="card col f1" style="margin-left:42px"><div class="cap">예열 계획</div>'
+  +'<div data-e="preview" style="font-size:27px;line-height:1.3;margin-top:12px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden"></div>'
+  +'<div data-e="inputs" class="one" style="font-size:22.5px;color:var(--muted);margin-top:9px"></div></div>'
+  +'</div>'
+  +'<div class="row ac" style="margin-top:9px;flex:none"><div data-e="day" style="width:495px;text-align:center;font-size:24px;color:var(--muted)"></div>'
+  +'<div data-e="hint" class="f1" style="margin-left:24px;font-size:22.5px;color:var(--accent)"></div></div>'
+  +'<div class="f1"></div>'
+  +'<div class="row" style="height:96px;flex:none"><div data-e="confirm" class="btn primary" style="min-width:330px;padding:0 42px">예약</div>'
+  +'<div data-e="cancel" class="btn secondary" style="margin-left:21px;padding:0 36px;color:var(--warm)">예약 취소</div></div>'
+  +'</div>';
+ collect();
+ addTarget(E.mode0,function(){scheduleMode='START_BY';renderSchedule();});
+ addTarget(E.mode1,function(){scheduleMode='ARRIVE_BY';renderSchedule();});
+ wheel(E.hourWheel,1);
+ minuteTarget=targets.length;
+ wheel(E.minuteWheel,2);
+ if(E.am){
+  addTarget(E.am,function(){scheduleMinute=wrapDay(scheduleMinute)%720;renderSchedule();});
+  addTarget(E.pm,function(){scheduleMinute=wrapDay(scheduleMinute)%720+720;renderSchedule();});
+ }
+ confirmTarget=targets.length;
+ addTarget(E.confirm,confirmSchedule);
+ addTarget(E.cancel,function(){schedule=null;cancelSent=true;snap=cSnapshot(T);renderSchedule();updateViews();});
+}
+function wheel(el,field){
+ clickable(el.children[0],function(){stepWheel(field,-1);});
+ clickable(el.children[2],function(){stepWheel(field,1);});
+ targets.push({el:el,action:function(){pressWheel(field);}});
+}
+function stepWheel(field,steps){
+ scheduleMinute=field===1?stepHour(scheduleMinute,steps):stepMinute(scheduleMinute,steps);
+ renderSchedule();
+}
+function pressWheel(field){
+ if(editField!==field)editField=field;
+ else if(field===1){editField=2;knobIndex=minuteTarget;}
+ else{editField=0;if(tEnabled(targets[confirmTarget]))knobIndex=confirmTarget;}
+ applyKnob();renderSchedule();
+}
+function planText(target,wall,ok){
+ if(!ok)return '현재보다 2분 이후의 시각을 선택하세요.';
+ var text;
+ if(scheduleMode==='START_BY')text=fmtTime(target)+'까지 예열이 시작되도록 요청합니다.';
+ else{
+  var p=plan(target,freshMin(),outsideC,wall);
+  text=p.alreadyWarm||p.lateStart?p.reason:fmtTime(p.sendAt)+'에 시작합니다. '+p.reason;
+ }
+ if(!snap.canStart)text+=' 해당 시각에 차량이 켜져 있어야 합니다.';
+ return tEmbedded(text);
+}
+function renderSchedule(){
+ var wall=wallNow();
+ E.mode0.classList.toggle('on',scheduleMode==='START_BY');E.mode1.classList.toggle('on',scheduleMode==='ARRIVE_BY');
+ var armed=scheduleArmed();
+ E.schPill.style.display=armed?'':'none';
+ if(armed)setPill(E.schPill,'예약 · '+schTitle(schedule)+' '+fmtTime(schedule.targetAt),P.accent,P.accentSoft);
+ var target=nextOccurrence(scheduleMinute,wall);
+ for(var i=0;i<3;i++){
+  E.hourWheel.children[i].textContent=hourLabel(stepHour(scheduleMinute,i-1));
+  E.minuteWheel.children[i].textContent=minuteLabel(stepMinute(scheduleMinute,i-1));
+ }
+ E.hourWheel.classList.toggle('edit',editField===1);E.minuteWheel.classList.toggle('edit',editField===2);
+ if(E.am){var pm=scheduleMinute>=720;E.am.classList.toggle('on',!pm);E.pm.classList.toggle('on',pm);}
+ var onWheel=knobIndex>=0&&knobIndex<targets.length&&(targets[knobIndex].el===E.hourWheel||targets[knobIndex].el===E.minuteWheel);
+ E.hint.textContent=editField===1?'돌려서 시 변경 · 눌러서 분 선택':editField===2?'돌려서 분 변경 · 눌러서 완료':onWheel?'눌러서 변경':'';
+ E.day.textContent=sameDay(target,wall)?'오늘':'내일';
+ var ok=acceptable(target,wall),allowed=ok&&!snap.requested;
+ E.confirm.textContent=schedule?'예약 변경':'예약';
+ setEnabled(E.confirm,allowed,0.4);
+ E.preview.textContent=snap.requested?'예약하려면 현재 예열을 먼저 중지하세요.':planText(target,wall,ok);
+ E.inputs.textContent='배터리 '+tFormat(freshMin())+' · 외기 '+tFormat(outsideC);
+ E.inputs.style.display=scheduleMode==='ARRIVE_BY'?'':'none';
+ if(!armed)cancelSent=false;
+ E.cancel.style.display=armed?'':'none';
+ setEnabled(E.cancel,armed&&!cancelSent);
+ if(knobIndex>=0&&knobIndex<targets.length&&!tEnabled(targets[knobIndex]))moveKnob(-1);
+}
+function confirmSchedule(){
+ var wall=wallNow(),target=nextOccurrence(scheduleMinute,wall);
+ if(!acceptable(target,wall))return;
+ schedule=createSchedule(scheduleMode,target,wall);sLog('ARMED','');
+ evaluateSchedule();snap=cSnapshot(T);
+ showPage('BATTERY');
+}
+
+var CHECK_LABELS=['주행 준비','배터리 컨디셔닝','작동 표시','펌웨어 지원','온도 정보','오류 코드'];
+function buildSettings(){
+ var unitValue=unitMode===0?'자동 ('+symbol()+')':UNITS[unitMode][1];
+ var h='<div class="row f1"><div class="col f1"><div class="cap" style="margin-bottom:9px">화면</div>'
+  +'<div class="lrow quiet" data-e="look"><span class="t">화면 모드</span><span class="v">'+APPEAR[appearance][1]+'</span></div>'
+  +'<div class="lrow quiet" data-e="unit"><span class="t">온도 단위</span><span class="v">'+unitValue+'</span></div></div>'
+  +'<div class="col f1" style="margin-left:42px"><div class="cap" style="margin-bottom:9px">차량 상태</div>';
+ CHECK_LABELS.forEach(function(l,i){
+  h+=(i>0?'<div class="dv" data-d="'+i+'"></div>':'')+'<div class="crow" data-c="'+i+'"><span class="m"></span><span class="t">'+l+'</span><span class="v">알 수 없음</span></div>';
+ });
+ h+='<div class="f1"></div><div style="font-size:19.5px;color:var(--faint)">프리컨디셔닝 1.0.0</div></div></div>';
+ content.innerHTML=h;collect();
+ E.checks=Array.prototype.slice.call(content.querySelectorAll('[data-c]'));
+ E.failDivider=q('[data-d="5"]');
+ addTarget(E.look,function(){
+  appearance=(appearance+1)%APPEAR.length;
+  var before=P;applyAppearance();
+  if(before===P)rebuildPage();
+ });
+ addTarget(E.unit,function(){unitMode=(unitMode+1)%UNITS.length;rebuildPage();});
+}
+function setCheck(i,state,value){var r=E.checks[i];r.children[0].innerHTML=checkSvg(state);r.children[2].textContent=value;}
+function updateChecks(){
+ var minimum=temp.min;
+ setCheck(0,readyCheck(snap),readyValue(snap));
+ setCheck(1,enabledCheck(snap),enabledValue(snap));
+ setCheck(2,snap.indicator===0||snap.indicator===1?1:-1,indicatorValue(snap));
+ setCheck(3,snap.supported,supportedValue(snap));
+ setCheck(4,minimum!=null?1:temp.attempted?0:-1,minimum!=null?'차량 센서':temp.attempted?'이 펌웨어에서 지원 안 함':'확인 중');
+ var show=snap.failureRaw>=0?'':'none';
+ E.checks[5].style.display=show;E.failDivider.style.display=show;
+ setCheck(5,-1,'원본 값 '+snap.failureRaw+' · 의미 미확인');
+}
+
+/* ---------- test controls ---------- */
+function syncControls(){
+ var a=document.activeElement;
+ if(a!==$('cMin'))$('cMin').value=V.minC;
+ if(a!==$('cMax'))$('cMax').value=V.maxC;
+ $('cInd').value=String(V.indicator);
+ syncErr();
+}
+function syncErr(){$('bErr').setAttribute('aria-pressed',V.failNext?'true':'false');}
+function num(el,fallback,lo,hi){var n=parseInt(el.value,10);return isNaN(n)?fallback:Math.max(lo,Math.min(hi,n));}
+function changed(forcePoll){
+ if(!started)return;
+ cRefresh(T);if(forcePoll)poll();
+ evaluateSchedule();snap=cSnapshot(T);updateViews();
+}
+$('cMin').addEventListener('input',function(){V.minC=num(this,V.minC,-30,55);if(V.maxC<V.minC){V.maxC=V.minC;$('cMax').value=V.maxC;}changed(true);});
+$('cMax').addEventListener('input',function(){V.maxC=num(this,V.maxC,-30,60);changed(true);});
+$('cOut').addEventListener('change',function(){V.outside=this.value===''?null:parseInt(this.value,10);changed(true);});
+$('cTemp').addEventListener('change',function(){V.tempOk=this.value==='1';changed(true);});
+$('cReady').addEventListener('change',function(){V.ready=parseInt(this.value,10);changed(false);});
+$('cEnabled').addEventListener('change',function(){V.enabled=parseInt(this.value,10);changed(false);});
+$('cInd').addEventListener('change',function(){V.indicator=parseInt(this.value,10);V.offAt=-1;changed(false);});
+$('cFw').addEventListener('change',function(){V.fw=this.value==='1';changed(true);});
+$('cFail').addEventListener('change',function(){V.failureRaw=parseInt(this.value,10);changed(false);});
+$('cNight').addEventListener('change',function(){carNight=this.value==='1';applyAppearance();});
+$('cClock').addEventListener('change',function(){twentyFour=this.value==='24';rebuildPage();});
+$('cAuto').addEventListener('change',function(){V.auto=this.checked;});
+$('bOn').addEventListener('click',function(){V.indicator=1;V.offAt=-1;syncControls();changed(false);});
+$('bOff').addEventListener('click',function(){V.indicator=0;V.offAt=-1;V.pendingSince=-1;syncControls();changed(false);});
+$('bErr').addEventListener('click',function(){V.failNext=!V.failNext;syncErr();});
+$('bKnobL').addEventListener('click',function(){knobTurn(-1);});
+$('bKnobR').addEventListener('click',function(){knobTurn(1);});
+$('bKnobE').addEventListener('click',function(){knobPress();});
+
+var speed=1,acc=0;
+function step(){T+=1000;vehicleStep();serviceTick();}
+function skip(n){for(var i=0;i<n;i++)step();updateViews();syncControls();}
+$('cSpeed').addEventListener('change',function(){speed=parseInt(this.value,10)||1;});
+$('bSkip1').addEventListener('click',function(){skip(60);});
+$('bSkip10').addEventListener('click',function(){skip(600);});
+setInterval(function(){
+ acc+=100*speed;var n=0;
+ while(acc>=1000){acc-=1000;step();n++;}
+ if(n){updateViews();syncControls();}
+},100);
+
+applyPalette();showPage('BATTERY');
+window.addEventListener('load',function(){fit();updateViews();});
+})();
+</script>
+</body></html>
