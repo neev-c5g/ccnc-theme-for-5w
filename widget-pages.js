@@ -3,7 +3,7 @@
   const panel = document.querySelector('.split-preview');
   const root = panel.shadowRoot;
   const widget = root.querySelector('#widget');
-  form.querySelector('.widget-fields').insertAdjacentHTML('afterbegin','<label>위젯 <select name="widget"><option value="clock">시계</option><option value="taxi">택시미터기</option><option value="warmer">열선 / 통풍</option><option value="voice">음성 답변</option><option value="weather">날씨</option><option value="calendar">일정</option><option value="drivemode">주행 모드</option><option value="ev">주행 가능 거리</option><option value="seat">시트 위치</option><option value="sports">스포츠</option><option value="compass">나침반</option><option value="frame">디지털 액자</option><option selected value="media">미디어</option></select></label>');
+  form.querySelector('.widget-fields').insertAdjacentHTML('afterbegin','<label>위젯 <select name="widget"><option value="clock">시계</option><option value="taxi">택시미터기</option><option value="warmer">열선 / 통풍</option><option value="voice">음성 답변</option><option value="weather">날씨</option><option value="calendar">일정</option><option value="ev">주행 가능 거리</option><option value="power">전력 소비량</option><option value="sports">스포츠</option><option value="compass">나침반</option><option value="frame">디지털 액자</option><option selected value="media">미디어</option></select></label>');
   root.querySelector('style').textContent += `
     #widget::after{display:none}.demoPage[hidden],#widget>[hidden]{display:none!important}
     .demoPage{height:100%;box-sizing:border-box;padding:32px;display:flex;flex-direction:column;justify-content:center}
@@ -54,7 +54,8 @@
   `;
   // 순정 분할 위젯 데이터를 읽어 만든 페이지(실차 1.0.14). 순정 6개는 차에서 데이터가 처음 올 때 한 번만 켜지고,
   // 나침반은 발견될 때 한 번 켜짐. 내용 배치는 앱 StockCards / widget_stock_card.xml과 같음(값은 예시).
-  const stockIds=['weather','calendar','drivemode','ev','seat','sports','frame'];
+  // 차에 실제로 있는 순정 위젯만(앱 매니페스트 기준, 1.2.x): 날씨·일정·주행 가능 거리·전력 소비량·스포츠·디지털 액자
+  const stockIds=['weather','calendar','ev','power','sports','frame'];
   const allPages=['clock','taxi','media','warmer','voice',...stockIds,'compass'];
   // 디지털 액자(1.2.1): 마이현대 앱에서 올린 사진을 한 장씩, 왼쪽·오른쪽 절반을 눌러 넘김. 사진이 없으면 순정 안내 문구.
   const framePictures=['./split-assets/nature-art.png','./split-assets/city-sunset.svg','./split-assets/glass-tide.svg'];let frameIndex=0;
@@ -88,10 +89,11 @@
   const manager=document.createElement('section');
   manager.className='control-card widget-manager';
   form.after(manager);
-  const names={clock:'시계',taxi:'택시미터기',media:'미디어',warmer:'열선 / 통풍',voice:'음성 답변',weather:'날씨',calendar:'일정',drivemode:'주행 모드',ev:'주행 가능 거리',seat:'시트 위치',sports:'스포츠',compass:'나침반',frame:'디지털 액자',sdkclock:'시계 예제 (SDK 앱)'};
+  const names={clock:'시계',taxi:'택시미터기',media:'미디어',warmer:'열선 / 통풍',voice:'음성 답변',weather:'날씨',calendar:'일정',ev:'주행 가능 거리',power:'전력 소비량',sports:'스포츠',compass:'나침반',frame:'디지털 액자',sdkclock:'시계 예제 (SDK 앱)'};
   // StockCards.java와 같은 항목 구성. 빈 값이면 앱처럼 안내 문장만 보임.
   const weekday=d=>'일월화수목금토'[d.getDay()]+'요일';
   const cards={
+    power:()=>({title:'전력 소비량',big:'2.4',unit:'kW 사용 중',sub:'',rows:[['구동','1.3 kW · 54%'],['공조','0.7 kW · 29%'],['전장품','0.3 kW · 13%'],['배터리 관리','0.1 kW · 4%']],foot:'방금 받음',empty:'차에서 전력 소비 정보를 아직 받지 못했어요.'}),
     weather:()=>({title:'날씨',big:'3',unit:'°C',sub:'맑음',rows:[['위치','서울 강남구'],['최고 / 최저','6° / -2°'],['강수 확률','10%'],['습도','45%'],['미세 / 초미세먼지','보통 / 좋음']],foot:'16:00 기준',empty:'블루링크 날씨 정보를 아직 받지 못했어요.'}),
     calendar:()=>{const d=new Date();return {title:'일정',big:(d.getMonth()+1)+'월 '+d.getDate()+'일',sub:weekday(d),rows:[['팀 회의','10:00'],['실차 시험','14:00'],['저녁 약속 · 양재','19:00']],foot:'외 1개 일정',empty:'연동된 일정이 없어요.'};},
     drivemode:()=>({title:'주행 모드',big:'ECO',sub:'연비를 우선해 부드럽게 달려요.',rows:[],foot:'방금 받음'}),
