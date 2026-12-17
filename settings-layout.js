@@ -100,7 +100,7 @@
   form.after(style, notice);
 
   // tabs
-  const mine = [['style', '스타일', style], ['notice', '알림 · 전화', notice]];
+  const mine = [['style', '스타일', style], ['notice', '알림 · 카플레이', notice]];
   const stock = [...tabList.querySelectorAll('button')];
   const display = tabList.querySelector('#tab-display');
   tabList.querySelector('#tab-climate').textContent = '공조바';
