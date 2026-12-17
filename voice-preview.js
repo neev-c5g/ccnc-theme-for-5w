@@ -68,12 +68,19 @@
     step();
   });
   // 분할 위젯·알림 배너 스타일(ui-style): 창 모서리·색. 실차는 분할화면 설정 '스타일'.
-  const uiLabel=document.createElement('label');uiLabel.textContent='분할·알림 스타일 ';
+  const uiLabel=document.createElement('label');uiLabel.textContent='분할 위젯 스타일 ';
   const ui=document.createElement('select');ui.setAttribute('aria-label','스타일');
   ui.innerHTML='<option value="ccnc">ccNC</option><option value="pleos">Pleos</option>';
   ui.value=localStorage.getItem('ccnc-simulator-ui-style')||'pleos';
   const applyUi=()=>{screen.classList.toggle('style-pleos',ui.value==='pleos');localStorage.setItem('ccnc-simulator-ui-style',ui.value);};
   ui.addEventListener('change',applyUi);applyUi();uiLabel.append(ui);
+  // 알림 스타일(notice-style, 분리 2026-12-17): 알림 배너·전화 배너·공기청정 알림의 색과 모서리. 처음엔 분할 위젯 스타일에서 가져옴.
+  const noticeLabel=document.createElement('label');noticeLabel.textContent='알림 스타일 ';
+  const noticeStyle=document.createElement('select');noticeStyle.setAttribute('aria-label','알림 스타일');
+  noticeStyle.innerHTML='<option value="ccnc">ccNC</option><option value="pleos">Pleos</option>';
+  noticeStyle.value=localStorage.getItem('ccnc-simulator-notice-style')||ui.value;
+  const applyNotice=()=>{screen.classList.toggle('notice-pleos',noticeStyle.value==='pleos');localStorage.setItem('ccnc-simulator-notice-style',noticeStyle.value);};
+  noticeStyle.addEventListener('change',applyNotice);applyNotice();noticeLabel.append(noticeStyle);
   // 음성인식 스타일(voice-style, 분리 2026-12-16): 기본 Pleos, 처음엔 예전 공용 값에서 가져옴
   const styleLabel=document.createElement('label');styleLabel.textContent='음성인식 스타일 ';
   const style=document.createElement('select');style.setAttribute('aria-label','음성인식 스타일');
@@ -98,5 +105,5 @@
   const applyMode=()=>{localStorage.setItem('ccnc-simulator-ui-mode',mode.value);const t=document.querySelector('#theme');const light=screen.classList.contains('light');
     if(t)t.disabled=false;if((mode.value==='black'&&light)||(mode.value==='white'&&!light))t?.click();if(t)t.disabled=mode.value!=='auto';};
   mode.addEventListener('change',applyMode);setTimeout(applyMode,0);modeLabel.append(mode);
-  controls.append(button,talk,uiLabel,styleLabel,drawerLabel,modeLabel);screen.append(overlay);
+  controls.append(button,talk,uiLabel,noticeLabel,styleLabel,drawerLabel,modeLabel);screen.append(overlay);
 })();

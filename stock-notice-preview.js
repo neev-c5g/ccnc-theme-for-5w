@@ -165,7 +165,8 @@
     const g = geometry();
     const light = screen.classList.contains('light');
     region.style.cssText = `left:${g.left * g.scale}px;top:${g.top * g.scale}px;width:${g.width}px;height:${g.height}px;transform:scale(${g.scale});`
-      + (screen.classList.contains('style-pleos')
+      + (screen.classList.contains('notice-pleos') ? '--ui-corner:24px;' : '--ui-corner:10px;')
+      + (screen.classList.contains('notice-pleos')
         // Pleos 확정 색(사용자 사진, 2026-12-16): 카드 + 1px 테두리
         ? (light ? '--sn-mono:#141414;--sn-bg:#f0f0f3;--sn-ink:#141414;--sn-sub:#656468;--sn-accent:#35a8ed;--sn-on:#fff;--sn-edge:#e4e4e8'
                  : '--sn-mono:#f4f5f8;--sn-bg:#313236;--sn-ink:#f4f5f8;--sn-sub:#9e9fa4;--sn-accent:#35a8ed;--sn-on:#fff;--sn-edge:#444549')

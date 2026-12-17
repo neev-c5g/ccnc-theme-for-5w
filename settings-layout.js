@@ -9,7 +9,7 @@
   const heading = dialog?.querySelector('.settings-heading');
   const source = text => [...document.querySelectorAll('.test-toolbar label')]
     .find(label => label.textContent.trim().startsWith(text))?.querySelector('select');
-  const sources = { split: source('분할·알림 스타일'), drawer: source('앱서랍 스타일'), voice: source('음성인식 스타일'), mode: source('화면 모드') };
+  const sources = { split: source('분할 위젯 스타일'), notice: source('알림 스타일'), drawer: source('앱서랍 스타일'), voice: source('음성인식 스타일'), mode: source('화면 모드') };
   const ready = dialog && tabList && form && deck && heading && tabList.querySelector('#tab-climate') && Object.values(sources).every(Boolean);
   if (!ready) { if (tries < 60) setTimeout(() => init(tries + 1), 100); return; }
   if (dialog.dataset.layout) return;
@@ -50,7 +50,7 @@
   const sub = text => { const h = document.createElement('h3'); h.textContent = text; return h; };
 
   const style = section('settings-style', '스타일');
-  style.append(proxy('분할 위젯 · 알림 스타일', sources.split), proxy('앱 서랍 스타일', sources.drawer), proxy('음성인식 스타일', sources.voice));
+  style.append(proxy('분할 위젯 스타일', sources.split), proxy('알림 스타일', sources.notice), proxy('앱 서랍 스타일', sources.drawer), proxy('음성인식 스타일', sources.voice));
   style.append(sub('화면 모드와 배경색'), proxy('화면 모드', sources.mode));
   const palette = form.querySelector('fieldset.palette-options');
   if (palette) {

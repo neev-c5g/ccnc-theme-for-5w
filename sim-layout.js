@@ -14,7 +14,7 @@
   const notices = toolbar.querySelector('.control-group[aria-label="알림 배너"]');
   const plan = [
     ['앱 설정', '차 안의 설정 앱을 그대로 열어 봅니다.', [byId('split-settings-app'), byId('theme-settings-app'), ...(switches ? [...switches.children] : [])]],
-    ['화면 · 스타일', '', [byId('theme'), label('화면 모드'), label('분할·알림 스타일'), label('음성인식 스타일'), label('앱서랍 스타일')]],
+    ['화면 · 스타일', '', [byId('theme'), label('화면 모드'), label('분할 위젯 스타일'), label('알림 스타일'), label('음성인식 스타일'), label('앱서랍 스타일')]],
     ['지도 · 길안내', '', [byId('guide'), byId('length'), byId('next'), byId('pointPreview'), label('지도 버튼'), byId('routePreview')]],
     ['화면 띄우기', '', [byId('volumePreview'), button('분할 위젯'), byId('callPreview'), button('음성인식에 말하기'), controls.find(el => el.tagName === 'BUTTON' && text(el) === '음성인식'), label('미디어 소스')]],
     ['공조', '', [button('공조바'), byId('warmerPreview'), label('열선 / 통풍 표시'), label('공기질 등급')]],

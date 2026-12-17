@@ -3,7 +3,7 @@
   const panel = document.querySelector('.split-preview');
   const root = panel.shadowRoot;
   const widget = root.querySelector('#widget');
-  form.querySelector('.widget-fields').insertAdjacentHTML('afterbegin','<label>위젯 <select name="widget"><option value="clock">시계</option><option value="taxi">택시미터기</option><option value="warmer">열선 / 통풍</option><option value="voice">음성 답변</option><option value="weather">날씨</option><option value="calendar">일정</option><option value="drivemode">주행 모드</option><option value="ev">주행 가능 거리</option><option value="seat">시트 위치</option><option value="sports">스포츠</option><option value="compass">나침반</option><option selected value="media">미디어</option></select></label>');
+  form.querySelector('.widget-fields').insertAdjacentHTML('afterbegin','<label>위젯 <select name="widget"><option value="clock">시계</option><option value="taxi">택시미터기</option><option value="warmer">열선 / 통풍</option><option value="voice">음성 답변</option><option value="weather">날씨</option><option value="calendar">일정</option><option value="drivemode">주행 모드</option><option value="ev">주행 가능 거리</option><option value="seat">시트 위치</option><option value="sports">스포츠</option><option value="compass">나침반</option><option value="frame">디지털 액자</option><option selected value="media">미디어</option></select></label>');
   root.querySelector('style').textContent += `
     #widget::after{display:none}.demoPage[hidden],#widget>[hidden]{display:none!important}
     .demoPage{height:100%;box-sizing:border-box;padding:32px;display:flex;flex-direction:column;justify-content:center}
@@ -31,6 +31,8 @@
     .warm-seats button{width:70%;justify-self:center;min-height:76px;border:0;border-radius:10px;background:#50616d;color:#f5f6f4;font-size:30px;transition:transform .1s,filter .1s;touch-action:manipulation}
     .warm-seats button:active{transform:scale(.96);filter:brightness(.8)}.warm-seats .wheel{grid-column:1/-1;justify-self:center;width:35%}
     .warm-seats [data-seat="1"] svg,.warm-seats [data-seat="3"] svg{transform:scaleX(-1)}.warm-seats svg{width:42px;height:42px;vertical-align:middle}.warm-seats .steps{display:inline-flex;flex-direction:column-reverse;gap:3px;margin-left:15px;vertical-align:middle}.warm-seats i{width:16px;height:5px;background:#82919a;border-radius:2px}.warm-seats .wheel[aria-pressed=true] i,.warm-seats i.on{background:#ffbc88}.warm-seats .cool i.on{background:#8ee2fa}.warm-seats [aria-pressed=true]{color:#ffbc88}.warm-seats .cool[aria-pressed=true]{color:#8ee2fa}
+    .demoPage.frame{padding:0;justify-content:center}.demoPage.frame img{width:100%;height:100%;object-fit:cover;display:block}
+    .fr-empty{padding:40px;text-align:center;font-size:20px;line-height:1.7;opacity:.85}
     /* 1.2.1: the buttons follow the mode and the style, as on the car */
     :host([night]:not([pleos])) .warm-seats button{background:#354651}
     :host([pleos]) .warm-seats button{background:#f0f0f3;color:#1b1e22;border:1px solid #e4e4e8;border-radius:24px}
@@ -52,8 +54,10 @@
   `;
   // 순정 분할 위젯 데이터를 읽어 만든 페이지(실차 1.0.14). 순정 6개는 차에서 데이터가 처음 올 때 한 번만 켜지고,
   // 나침반은 발견될 때 한 번 켜짐. 내용 배치는 앱 StockCards / widget_stock_card.xml과 같음(값은 예시).
-  const stockIds=['weather','calendar','drivemode','ev','seat','sports'];
+  const stockIds=['weather','calendar','drivemode','ev','seat','sports','frame'];
   const allPages=['clock','taxi','media','warmer','voice',...stockIds,'compass'];
+  // 디지털 액자(1.2.1): 마이현대 앱에서 올린 사진을 한 장씩, 왼쪽·오른쪽 절반을 눌러 넘김. 사진이 없으면 순정 안내 문구.
+  const framePictures=['./split-assets/nature-art.png','./split-assets/city-sunset.svg','./split-assets/glass-tide.svg'];let frameIndex=0;
   const stockStore='ccnc-stock-received',stockAuto='ccnc-stock-auto-enabled';
   const readList=key=>{try{const v=JSON.parse(localStorage.getItem(key));return Array.isArray(v)?v:[];}catch{return [];}};
   let stockReceived=readList(stockStore);
@@ -84,7 +88,7 @@
   const manager=document.createElement('section');
   manager.className='control-card widget-manager';
   form.after(manager);
-  const names={clock:'시계',taxi:'택시미터기',media:'미디어',warmer:'열선 / 통풍',voice:'음성 답변',weather:'날씨',calendar:'일정',drivemode:'주행 모드',ev:'주행 가능 거리',seat:'시트 위치',sports:'스포츠',compass:'나침반',sdkclock:'시계 예제 (SDK 앱)'};
+  const names={clock:'시계',taxi:'택시미터기',media:'미디어',warmer:'열선 / 통풍',voice:'음성 답변',weather:'날씨',calendar:'일정',drivemode:'주행 모드',ev:'주행 가능 거리',seat:'시트 위치',sports:'스포츠',compass:'나침반',frame:'디지털 액자',sdkclock:'시계 예제 (SDK 앱)'};
   // StockCards.java와 같은 항목 구성. 빈 값이면 앱처럼 안내 문장만 보임.
   const weekday=d=>'일월화수목금토'[d.getDay()]+'요일';
   const cards={
@@ -183,6 +187,13 @@
     const prev=widget.dataset.page;widget.dataset.page=id;
     for(const el of [widget.querySelector('.source'),widget.querySelector('.now')])el.hidden=id!=='media';
     page.hidden=id==='media';page.className='demoPage '+id+(cards[id]?' card':'');page.innerHTML=cards[id]?cardHtml(id):content[id]||'';
+    if(id==='frame'){
+      if(!stockReceived.includes('frame'))page.innerHTML='<div class="fr-empty">휴대폰의 마이현대 앱에서 이미지 업로드 후<br>디지털 액자 설정에서 업데이트 하십시오.</div>';
+      else{
+        const show=()=>{page.innerHTML='<img alt="디지털 액자 사진" src="'+framePictures[frameIndex%framePictures.length]+'">';};
+        show();page.onclick=e=>{if(widget.dataset.page!=='frame')return;const r=page.getBoundingClientRect();frameIndex=(frameIndex+(e.clientX<r.left+r.width/2?framePictures.length-1:1))%framePictures.length;show();};
+      }
+    }
     if(id==='sdkclock'){
       // 예제 앱(examples/clock)이 구독 메시지의 ui_style·corner_radius를 읽어 보여 주는 모습
       const pleos=document.querySelector('.screen')?.classList.contains('style-pleos');

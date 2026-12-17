@@ -254,10 +254,15 @@ header:has(.simulation-note){display:block}.simulation-note{margin:4px 0 0;font-
 
 /* 공조바가 열리면 하단바 카플레이·AA 아이콘을 숨기고(실제 테마와 같음), 제목·아티스트는 왼쪽으로 붙임 */.screen.has-shortcut-rail .track .projection-mark{display:none}.screen.has-shortcut-rail .track:has(.projection-mark){padding-left:.75cqw}
 /* Pleos 확정 색 — 공기청정 순정 알림 */
-.screen.style-pleos>.air-clean-notice{background:#313236;color:#f4f5f8;box-shadow:inset 0 0 0 1px #444549}.screen.style-pleos>.air-clean-notice svg{fill:#35a8ed}
-.screen.style-pleos.light>.air-clean-notice{background:#f0f0f3;color:#141414;box-shadow:inset 0 0 0 1px #e4e4e8}.screen.style-pleos.light>.air-clean-notice svg{fill:#35a8ed}
+.screen.notice-pleos>.air-clean-notice{background:#313236;color:#f4f5f8;box-shadow:inset 0 0 0 1px #444549}.screen.notice-pleos>.air-clean-notice svg{fill:#35a8ed}
+.screen.notice-pleos.light>.air-clean-notice{background:#f0f0f3;color:#141414;box-shadow:inset 0 0 0 1px #e4e4e8}.screen.notice-pleos.light>.air-clean-notice svg{fill:#35a8ed}
 /* WAM: 열선 켜짐 주황, 통풍만 파랑, 꺼짐 회색 — 실차 ClimateRail과 같은 막대 */
 .side-shortcuts>button[aria-label^="WAM"]{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.35cqw}
 .side-shortcuts>button[aria-label^="WAM"]::after{content:"";display:block;flex:none;width:1.5cqw;height:.16cqw;border-radius:.1cqw;background:#545c60}
 .side-shortcuts>button[aria-label^="WAM"][data-state="heat"]::after{background:#ffb181}
 .side-shortcuts>button[aria-label^="WAM"][data-state="cool"]::after{background:#87d4ef}
+
+/* 알림 스타일 분리(2026-12-17): 알림 모서리는 알림 스타일을 따름 */
+.screen>.air-clean-notice{--ui-r:.520833cqw;--ui-r-small:.520833cqw}.screen.notice-pleos>.air-clean-notice{--ui-r:1.25cqw;--ui-r-small:.729167cqw}
+/* 분할 위젯 모서리는 분할 위젯 스타일을 따름(음성인식 스타일과 분리) */
+.screen .split-preview{--ui-corner:10px}.screen.style-pleos .split-preview{--ui-corner:24px}
