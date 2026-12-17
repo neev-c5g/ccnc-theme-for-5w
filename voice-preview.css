@@ -1,0 +1,167 @@
+/* Simulated voice overlay: the underlying screen and its input remain intact. */
+.screen > .voice-preview {
+  position:absolute;
+  inset:0;
+  z-index:30;
+  pointer-events:none;
+  color:#f6f7f7;
+  background:linear-gradient(to bottom,rgba(5,12,17,.86) 0%,rgba(5,12,17,.56) 13%,rgba(5,12,17,0) 32%);
+  font-family:"Vehicle HD",sans-serif;
+}
+.screen > .voice-preview[hidden] { display:none; }
+.voice-preview .voice-wave {
+  position:absolute;
+  top:4.4%;
+  left:50%;
+  transform:translateX(-50%);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:.28cqw;
+  height:1.1cqw;
+}
+.voice-preview .voice-wave i {
+  display:block;
+  width:.38cqw;
+  height:.38cqw;
+  border-radius:.075cqw;
+  background:currentColor;
+  animation:voice-wave 1s ease-in-out infinite;
+}
+.voice-preview .voice-wave i:nth-child(2) { animation-delay:.12s; }
+.voice-preview .voice-wave i:nth-child(3) { animation-delay:.24s; }
+.voice-preview .voice-wave i:nth-child(4) { animation-delay:.36s; }
+.voice-preview .voice-text {
+  position:absolute;
+  top:12%;
+  left:12%;
+  right:12%;
+  text-align:center;
+  font-size:1.55cqw;
+  font-weight:400;
+  line-height:1.25;
+  text-shadow:0 1px 2px #0009;
+}
+@keyframes voice-wave { 0%,100% {transform:translateY(0)} 50% {transform:translateY(-.38cqw)} }
+@media (prefers-reduced-motion:reduce) { .voice-preview .voice-wave i { animation:none; } }
+
+.voice-preview .voice-text b { font-weight:400; color:#8fd3ff; }
+.light .voice-preview .voice-text b { color:#8fd3ff; }
+.voice-preview .voice-text.heard { color:#fff; font-size:1.75cqw; }
+/* 1.0.9 실차와 같은 크기(1920×720 기준): 흰 네모 점 16px, 흰 말풍선 안 짙은 글자 34px */
+.screen > .voice-preview { background:none; }
+.voice-preview .voice-wave { top:3.3%; gap:.52cqw; height:2cqw; }
+.voice-preview .voice-wave i { width:.83cqw; height:.83cqw; border-radius:.16cqw; background:#fff; animation-name:voice-wave-big; }
+@keyframes voice-wave-big { 0%,100% {transform:translateY(0)} 50% {transform:translateY(-.52cqw)} }
+.voice-preview .voice-text { top:10.3%; left:50%; right:auto; transform:translateX(-50%); max-width:32.3cqw; width:max-content;
+  padding:.73cqw 1.56cqw .83cqw; border-radius:1.15cqw; background:#fffffff7; color:#33393d; font-size:1.77cqw; text-shadow:none; }
+.voice-preview .voice-text:empty { visibility:hidden; }
+.voice-preview .voice-text b, .light .voice-preview .voice-text b { color:#0a78c2; }
+.voice-preview .voice-text.heard { color:#33393d; font-size:1.77cqw; }
+/* 블랙/화이트 모드별 ccNC 배너 색, 모서리 12px */
+.voice-preview .voice-text { border-radius:var(--ui-corner,10px); background:#34445af7; color:#f1f5f7; }
+.voice-preview .voice-text.heard { color:#f1f5f7; }
+.voice-preview .voice-text b { color:#80ceef; }
+.light .voice-preview .voice-text, .light .voice-preview .voice-text.heard { background:#d9e3e4f7; color:#24343a; }
+.light .voice-preview .voice-text b { color:#08799c; }
+.light .voice-preview .voice-wave i { background:#24343a; }
+/* 정정: 블랙 모드도 사진처럼 약간 흰 말풍선 */
+.voice-preview .voice-text, .voice-preview .voice-text.heard { background:#f4f7f8eb; color:#33393d; }
+.voice-preview .voice-text b { color:#08799c; }
+.light .voice-preview .voice-text, .light .voice-preview .voice-text.heard { background:#d9e3e4f7; color:#24343a; }
+/* 말하는 중(받아쓰기): 순정처럼 연한 하늘색 말풍선 */
+.voice-preview .voice-text.heard { background:#dcf0f9f2; color:#33393d; }
+.light .voice-preview .voice-text.heard { background:#c6e4f0f7; color:#24343a; }
+/* 음성인식 중 화면 전체 반투명 어둡게(1.0.10) */
+.screen > .voice-preview { background:#050c1166; }
+/* 스타일 선택: ccNC(10px·말풍선) / Pleos(24px·위쪽 청록 알약, 배경 어둡게 안 함) */
+.screen { --ui-corner:10px; }
+.screen.voice-pleos { --ui-corner:24px; }
+.screen.voice-pleos > .voice-preview { background:none; pointer-events:none; }
+.voice-pleos .voice-preview .voice-wave { display:none; }
+.voice-pleos .voice-preview .voice-text,
+.voice-pleos .voice-preview .voice-text.heard,
+.voice-pleos.light .voice-preview .voice-text,
+.voice-pleos.light .voice-preview .voice-text.heard {
+  top:1.4%; max-width:28cqw; padding:.5cqw 1.3cqw; border-radius:999px; font-size:1.05cqw; line-height:1.3;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  background:linear-gradient(90deg,#3ad1c4,#28b7d8); color:#fff; text-shadow:none;
+  box-shadow:0 0 1.2cqw #39d3d0aa, 0 0 2.6cqw #39c9e066;
+}
+.voice-pleos .voice-preview .voice-text b, .voice-pleos.light .voice-preview .voice-text b { color:#fff; font-weight:600; }
+/* Pleos: 화면 위에서 파란빛 그라데이션이 내려옴 */
+.screen.voice-pleos > .voice-preview { background:linear-gradient(180deg,#2fb8e0a6 0%,#36c6d859 9%,#36c6d81f 20%,transparent 32%); }
+.screen.voice-pleos > .voice-preview { background:
+  radial-gradient(ellipse 34% 30% at 50% 0%,#3fd6e8cc 0%,#36c0e066 45%,transparent 100%),
+  linear-gradient(180deg,#2a9fe08c 0%,#2fb2dc40 14%,#36c6d814 30%,transparent 42%); }
+.screen.voice-pleos > .voice-preview { background:
+  radial-gradient(ellipse 38% 36% at 50% 0%,#49d8f0f2 0%,#36c0e08c 45%,transparent 100%),
+  linear-gradient(180deg,#2a9fe0bf 0%,#2fb2dc59 16%,#36c6d81a 34%,transparent 50%); }
+/* ccNC: 위쪽은 검정 그라데이션, 아래로 갈수록 기존 반투명 어둡게로 이어짐 */
+.screen:not(.voice-pleos) > .voice-preview { background:linear-gradient(180deg,#000000e6 0%,#020507b3 18%,#050c1180 38%,#050c1166 60%); }
+/* 정정(사용자 사진대로): ccNC는 화면 전체를 어둡게 하지 않고 위쪽만 검정 그라데이션 */
+.screen:not(.voice-pleos) > .voice-preview { background:linear-gradient(180deg,#000000b3 0%,#00000073 12%,#00000033 24%,transparent 36%); }
+/* Pleos 알약 글씨 키움(1920 기준 약 32px) */
+.voice-pleos .voice-preview .voice-text,
+.voice-pleos .voice-preview .voice-text.heard,
+.voice-pleos.light .voice-preview .voice-text,
+.voice-pleos.light .voice-preview .voice-text.heard { font-size:1.65cqw; padding:.62cqw 1.9cqw .7cqw; max-width:38cqw; top:1.2%; }
+/* Pleos 정정(사용자 사진 2026-12-16): 듣는 중 = 위 가운데 보라빛만 작게, 알약 없음.
+   말하면 = 파란빛이 위쪽으로 넓게 퍼지고, 파랑→보라 알약에 받아쓴 문장. */
+.screen.voice-pleos > .voice-preview { background:
+  radial-gradient(ellipse 15% 13% at 50% 0%,#d070f0e6 0%,#9a6cf08c 45%,transparent 100%); transition:background .4s; }
+.screen.voice-pleos > .voice-preview:has(.voice-text.heard) { background:
+  radial-gradient(ellipse 30% 24% at 50% 0%,#5a6cf5f2 0%,#4a63f08c 45%,transparent 100%),
+  linear-gradient(180deg,#3d5cf08c 0%,#4a63f02e 12%,transparent 24%); }
+.voice-pleos .voice-preview .voice-text:not(.heard) { visibility:hidden; }
+.voice-pleos .voice-preview .voice-text.heard, .voice-pleos.light .voice-preview .voice-text.heard {
+  background:linear-gradient(90deg,#5b8af2,#8a6cf0); box-shadow:0 0 1.2cqw #6a6cf099; }
+/* Pleos 3단계: 인식 끝나고 실행 = 청록 알약과 청록빛 */
+.screen.voice-pleos > .voice-preview.done { background:
+  radial-gradient(ellipse 30% 24% at 50% 0%,#3fd6c8e6 0%,#36c0b88c 45%,transparent 100%),
+  linear-gradient(180deg,#2fc4b88c 0%,#36c0b82e 12%,transparent 24%); }
+.voice-pleos .voice-preview.done .voice-text { visibility:visible; background:linear-gradient(90deg,#34c29e,#2aa9a6); box-shadow:0 0 1.2cqw #2fc4b899; }
+/* 정정(사용자 2026-12-16): 위쪽 전체에 빛을 넣지 않고 가운데 그 자리만. 말소리 크기(--lvl 0~1)에 따라 커졌다 작아짐 */
+.screen.voice-pleos > .voice-preview { transition:none; }
+.screen.voice-pleos > .voice-preview:has(.voice-text.heard) { background:
+  radial-gradient(ellipse calc(15% + var(--lvl,0) * 13%) calc(13% + var(--lvl,0) * 11%) at 50% 0%,#5a6cf5f2 0%,#4a63f08c 45%,transparent 100%); }
+.screen.voice-pleos > .voice-preview.done { background:
+  radial-gradient(ellipse 18% 15% at 50% 0%,#3fd6c8e6 0%,#36c0b88c 45%,transparent 100%); }
+/* ccNC 순정 움직임(사용자 사진 2026-12-16): 점은 처음 한 번만 출렁이고 일자로 멈춤, 말할 때만 막대처럼 위아래로 늘어남.
+   말풍선은 위에서 흐릿하게 내려오며 나타남. 옆으로 미끄러지던 것은 버그라 transition을 끔. */
+.voice-preview .voice-text { transition:none; }
+.voice-preview .voice-wave i { animation:none; transform:none; transition:height .12s ease-out; }
+.voice-preview .voice-wave.intro i { animation:voice-wave-big .9s ease-in-out 1; animation-delay:calc(var(--i,0) * .12s); }
+.voice-preview .voice-wave i:nth-child(1){--i:0}.voice-preview .voice-wave i:nth-child(2){--i:1}.voice-preview .voice-wave i:nth-child(3){--i:2}.voice-preview .voice-wave i:nth-child(4){--i:3}
+.voice-preview .voice-wave { align-items:center; }
+.voice-preview .voice-text.enter { animation:voice-drop .32s ease-out 1; }
+@keyframes voice-drop { from { transform:translate(-50%,-2.2cqw); opacity:0; filter:blur(.25cqw); } to { transform:translate(-50%,0); opacity:1; filter:none; } }
+/* Pleos 알약: 조금 아래로(위 여백 약 30px), 글씨 32→29px */
+.voice-pleos .voice-preview .voice-text,
+.voice-pleos .voice-preview .voice-text.heard,
+.voice-pleos.light .voice-preview .voice-text,
+.voice-pleos.light .voice-preview .voice-text.heard { top:4.2%; font-size:1.5cqw; padding:.57cqw 1.75cqw .64cqw; }
+/* 실차에서 Pleos 글씨가 너무 작음(2026-12-16) → 38px */
+.voice-pleos .voice-preview .voice-text,
+.voice-pleos .voice-preview .voice-text.heard,
+.voice-pleos.light .voice-preview .voice-text,
+.voice-pleos.light .voice-preview .voice-text.heard { font-size:1.98cqw; padding:.68cqw 2.19cqw .73cqw; }
+/* 실차 정정(2026-12-16): 빛이 네모로 잘리고 너무 진했음 → 앱과 같은 넓고 옅은 타원, 끝까지 부드럽게 사라짐 */
+.screen.voice-pleos > .voice-preview { background:
+  radial-gradient(ellipse 28% 38% at 50% 0%,#b070f08c 0%,#9a6cf047 33%,#9a6cf014 66%,transparent 100%); }
+.screen.voice-pleos > .voice-preview:has(.voice-text.heard) { background:
+  radial-gradient(ellipse calc(30% + var(--lvl,0) * 6%) calc(40% + var(--lvl,0) * 7%) at 50% 0%,#5a7cf59e 0%,#4a63f052 33%,#4a63f018 66%,transparent 100%); }
+.screen.voice-pleos > .voice-preview.done { background:
+  radial-gradient(ellipse 34% 46% at 50% 0%,#3fd6c899 0%,#36c0b84d 33%,#36c0b814 66%,transparent 100%); }
+/* 사용자 2026-12-16: ccNC·Pleos 글씨 같은 크기 36px(1.875cqw), 같은 굵기 */
+.voice-preview .voice-text, .voice-preview .voice-text.heard,
+.light .voice-preview .voice-text.heard,
+.voice-pleos .voice-preview .voice-text, .voice-pleos .voice-preview .voice-text.heard,
+.voice-pleos.light .voice-preview .voice-text, .voice-pleos.light .voice-preview .voice-text.heard { font-size:1.875cqw; }
+.voice-pleos .voice-preview .voice-text.heard, .voice-pleos.light .voice-preview .voice-text.heard { padding:.63cqw 2.08cqw .68cqw; }
+.voice-pleos .voice-preview .voice-text b, .voice-pleos.light .voice-preview .voice-text b { font-weight:400; }
+/* 사용자 2026-12-16: 35px로 확정(1.823cqw) */
+.voice-preview .voice-text, .voice-preview .voice-text.heard,
+.light .voice-preview .voice-text.heard,
+.voice-pleos .voice-preview .voice-text, .voice-pleos .voice-preview .voice-text.heard,
+.voice-pleos.light .voice-preview .voice-text, .voice-pleos.light .voice-preview .voice-text.heard { font-size:1.823cqw; }

@@ -1,0 +1,29 @@
+#warmerLayer:not([hidden]){position:absolute;inset:0;z-index:20;display:grid;place-items:center;background:#0009}
+.climate-dialog{--surface:#26343e;--key:#354651;--line:#566773;--ink:#f3f5f4;--sub:#c5ced1;--heat:#ffbc88;--cool:#8ee2fa;width:62%;box-sizing:border-box;border-radius:1.35cqw;background:var(--surface);color:var(--ink);padding:1.2cqw 1.6cqw .85cqw;font:400 1.38cqw "Vehicle HD",sans-serif;box-shadow:0 .5cqw 2.2cqw #0004}
+.light .climate-dialog{--surface:var(--off-surface);--key:#50616d;--line:#85949e;--ink:#f5f6f4;--sub:#d5dce0;--heat:#ffca9c;--cool:#a1ebff}
+#warmerTitle{margin:0 0 .9cqw;text-align:center;font:inherit;font-size:1.8cqw}
+.climate-body{display:grid;grid-template-columns:1fr 1fr;border-block:1px solid var(--line);padding:.9cqw 0}
+.seat-zone{text-align:center;padding:0 .9cqw}.seat-zone+.seat-zone{border-left:1px solid var(--line)}
+.seat-zone h3{margin:0 0 .7cqw;font:inherit;font-size:1.25cqw}.seat-pair{display:flex;gap:.7cqw}.climate-seat{flex:1;min-width:0;display:grid;gap:.45cqw}.climate-seat>span{color:var(--sub);font-size:1.15cqw}
+.climate-dialog button{font:inherit;background:var(--key);color:var(--ink);border:0;border-radius:.5cqw;padding:.55cqw}
+.climate-step{display:flex;align-items:center;justify-content:center;gap:.58cqw;min-height:3.8cqw}.climate-step svg{width:2cqw;height:2cqw}.steps{display:inline-flex;flex-direction:column-reverse;gap:.17cqw}.steps i{width:.85cqw;height:.28cqw;border-radius:.12cqw;background:var(--line)}.steps i.on{background:currentColor}.climate-step[data-level]:not([data-level="0"]){color:var(--heat)}.climate-step.cool:not([data-level="0"]){color:var(--cool)}
+.wheel-heat{display:inline-flex;align-items:center;justify-content:center;gap:.55cqw;min-width:12cqw;min-height:3.2cqw;margin-top:.65cqw}.wheel-heat svg{width:2cqw;height:2cqw;flex:none}.climate-dialog .wheel-heat[aria-pressed=true]{color:var(--heat)}#warmerConfirm{display:block;margin:.75cqw auto 0;min-width:38%;min-height:3.2cqw;background:var(--key)}.climate-dialog button:focus-visible{outline:2px solid currentColor}
+
+.seat-zone:first-child{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:.7cqw;row-gap:.45cqw}
+.seat-zone:first-child h3{grid-column:span 2;margin-bottom:.25cqw}
+.seat-zone:first-child .seat-pair,.seat-zone:first-child .climate-seat{display:contents}
+.seat-zone:first-child .climate-seat>span{grid-row:2}
+.seat-zone:first-child .heat{grid-row:3}
+.seat-zone:first-child .wheel-heat{grid-row:4;grid-column:1/-1;justify-self:center;margin:0}
+.seat-zone:first-child .cool{grid-row:5}
+.climate-body .climate-step,.climate-body .wheel-heat{box-sizing:border-box;width:9.5cqw;max-width:100%;min-width:0;min-height:4.5cqw;justify-self:center}
+
+.wheel-heat[aria-pressed=true] .steps i{background:#ffbc88}
+.climate-dialog button{touch-action:manipulation;transition:transform 130ms ease-out,box-shadow 130ms ease-out,filter 130ms ease-out}
+.climate-dialog button:active{transform:translateY(.1cqw) scale(.96);filter:brightness(.87);box-shadow:inset 0 .18cqw .42cqw #0006;transition-duration:75ms}
+@media(prefers-reduced-motion:reduce){.climate-dialog button{transition:none}.climate-dialog button:active{transform:none}}
+
+.climate-dialog[hidden],.stock-warmer[hidden]{display:none!important}
+.stock-warmer{width:50.625%;height:86.25%;background:url('./stock-warmer.png') center center / 100% 100% no-repeat;border-radius:.7cqw;cursor:pointer}
+
+.climate-seat:nth-child(2) .climate-step svg{transform:scaleX(-1)}

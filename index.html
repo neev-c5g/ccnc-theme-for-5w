@@ -1,0 +1,425 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>New Generation Theme for 5W 시뮬레이션</title>
+<style>
+@font-face{font-family:"Vehicle HD";src:local("Hyundai Sans Head"),local("Apple SD Gothic Neo");font-style:normal;font-weight:400;font-display:swap}
+*{box-sizing:border-box}body{margin:0;background:#10191e;color:#edf3ef;font:16px system-ui,sans-serif;padding:5vw}header,main{max-width:1600px;margin:auto}header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:22px}h1{font-size:clamp(20px,2vw,32px);margin:0}button{font:inherit;color:inherit;cursor:pointer}nav button{background:#25343a;border:1px solid #496169;border-radius:8px;padding:9px 13px}main{container-type:inline-size}.screen{position:relative;aspect-ratio:8/3;border-radius:14px;overflow:hidden;background:var(--land);--land:#23363d;--block:#31474c;--road:#56686b;--river:#29556b;--ink:#f2f7f4;--bar:#263940;color:var(--ink)}.light{--land:#e1e4db;--block:#d1d7cc;--road:#f7f8f1;--river:#96bac8;--ink:#1f3538;--bar:#edf1e9}canvas{width:100%;height:100%;display:block}.clock,.turn{position:absolute;background:var(--bar);padding:.6cqw 1cqw;border-radius:.7cqw;font-weight:650}.clock{top:4%;right:2%;font-size:1.8cqw}.turn{right:2%;top:26%;font-size:2.4cqw}.turn small,footer small{display:block;font-size:.95cqw;opacity:.75}footer{height:11.8055556%;position:absolute;inset:auto 0 0;display:flex;align-items:center;background:var(--bar);font-size:1.5cqw;gap:.9cqw;padding:0 1.1cqw}footer button{border:0;background:transparent;font-size:1.8cqw;padding:.4cqw}.info{min-width:17cqw;text-align:center;font-variant-numeric:tabular-nums;font-weight:650}.place{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:1.25cqw}.media{width:25%;height:100%;display:flex;align-items:center;gap:1cqw;border-left:1px solid #80979755}.art{height:100%;aspect-ratio:1;display:grid;place-items:center;color:white;background:linear-gradient(145deg,#134461,#ed956b);font-size:2cqw}.media b{font-size:1.25cqw}p{color:#aabbbd;font-size:14px} [hidden]{display:none!important}
+.screen{isolation:isolate;background:#14191d}.screen::before{content:"";position:absolute;z-index:-1;pointer-events:none}.screen canvas,.screen .clock,.screen .turn{display:none}footer{background:var(--bar)}.place{background:#788c911c;padding:.45cqw 1cqw;border-radius:2cqw}.media{width:33.33%}
+.search-key{position:absolute;inset:0 auto auto 0;width:6%;height:14.5%;background:#24313a;color:white;border:0;border-radius:0 0 1cqw 0;display:grid;place-items:center}
+.lens{width:1.8cqw;height:1.8cqw;border:.17cqw solid currentColor;border-radius:50%;position:relative}.lens:after{content:"";position:absolute;width:.95cqw;height:.18cqw;background:currentColor;right:-.72cqw;bottom:-.36cqw;transform:rotate(45deg)}
+footer{gap:0;padding:0;background:var(--bar)}footer .navkey{width:7%;height:100%;font-size:2.3cqw}.info{min-width:18%;font-size:1.38cqw}.place{border-radius:.4cqw;margin-right:1cqw}.media{width:26%}
+.sheet{position:absolute;inset:0 0 11.8055556%;background:var(--bar);padding:3cqw;color:var(--ink);z-index:2}.sheet h2{margin:0 0 2cqw}.sheet button,.sheet input{padding:.6em .9em;font:inherit;border-radius:.5em;border:1px solid #77858b}.sheet button{background:var(--bar);color:inherit}.sheet input{width:min(60%,35em)}
+
+footer{--bar:#26343e;background:linear-gradient(105deg,#263744,#293039 64%,#242e37);box-shadow:inset 0 1px #ffffff1c;color:#f4f5ec}
+.light footer{background:linear-gradient(105deg,#e1e8e9,#ced9dc);color:#23363d}
+footer .navkey{width:7.35%;display:grid;place-items:center}
+footer button svg{width:1.75cqw;height:1.75cqw}
+#cancel{width:3.15cqw;height:3.15cqw;border-radius:50%;background:#728c9c42;display:grid;place-items:center;padding:0;margin:0 .8cqw}
+.info{min-width:0;width:14.5cqw;white-space:nowrap;font-size:1.48cqw;font-weight:650;text-align:center}
+.place{border-radius:0;background:transparent;border-left:1px solid #81919c80;padding:.1cqw 1.3cqw;margin:0}
+.media{width:25%;font-size:1.2cqw}.art{background:linear-gradient(135deg,#647f85,#354450);font-size:1.55cqw}
+.search-key{inset:.55% auto auto .25%;height:13.5%;width:5.25%;border-radius:.65cqw;background:#25313c}
+
+footer .navkey{width:8%;flex:none}
+.free .place{margin:0 2.4% 0 2%;padding:.48cqw 1.4cqw;border:0;border-radius:1.15cqw;background:#101d2670;font-size:1.48cqw}
+.light.free .place{background:#374751;color:#f5f6f4}
+.light.free footer{background:#50616d;color:#f5f6f4}
+.media{position:relative;width:24.5%;flex:none;gap:0;border:0}
+.track{flex:1;min-width:0;height:100%;position:relative;display:flex;flex-direction:column;justify-content:center;padding-inline:.75cqw;box-sizing:border-box}
+.track::before{content:"";position:absolute;inset:0 0 auto;height:max(1px,.14cqw);background:#f1c384;transform-origin:left;animation:playhead 240s linear -168s infinite}
+@keyframes playhead{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media(prefers-reduced-motion:reduce){.track::before{animation:none;transform:scaleX(.7)}}
+.art{flex:none;background:radial-gradient(ellipse at 15% 90%,#153742,transparent 65%),linear-gradient(145deg,#263c56,#4a8380 46%,#d3b683 48%,#3c5368 78%);color:transparent}
+.media b{font-size:1.42cqw;font-weight:550}.media small{font-size:1.18cqw}
+
+.route-strip{display:flex;align-items:center;min-width:0;flex:1;height:89%;margin:0 2.1% 0 3.2%;padding:0 .2cqw;background:#1c2934;border-radius:999px;overflow:hidden;color:#f1f4f3}
+.light .route-strip{background:#394854}.screen.light footer{background:#50616d;color:#f5f6f4}
+.route-strip .place,.free .route-strip .place{margin:0;padding:0 1.15cqw;border-radius:0;background:transparent;color:inherit}
+.route-strip .place{border-left:1px solid #91a2ac66;padding-left:1.35cqw}.free .route-strip .place{border-left:0;padding-left:2.2cqw}
+.route-strip #cancel{height:92%;width:auto;aspect-ratio:1;flex:none;margin:0 .45cqw 0 0}.route-strip .info{width:16.4cqw;flex:none}
+
+.screen.light .search-key{background:#e7e9ea;color:#263238}.screen:not(.light) .search-key{background:#303941;color:white}.search-key:disabled{opacity:1;cursor:default}.search-glyph{width:2.6cqw;height:2.6cqw;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;transform:translate(-.04cqw,-.04cqw)}
+footer{height:11.8055556%;font-family:"Vehicle HD","Hyundai Sans Head Office","Hyundai Sans Text", "Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+.route-strip{margin-right:2.53125%}
+.route-strip .info{font-size:1.62cqw;font-weight:400;font-variant-numeric:tabular-nums}
+.info .unit{font-size:.74em;font-weight:400}
+.route-strip .place{font-size:1.45cqw;font-weight:400}
+.track b,.track small{font-weight:400;line-height:1.22}
+.track b{font-size:1.49cqw}.track small{font-size:1.32cqw}
+.battery-icon{width:.64em;height:1.1em;vertical-align:-.15em;margin-right:.28em}.route-strip .place{display:flex;align-items:center;gap:1cqw;min-width:0;flex:1;overflow:hidden;line-height:1.12}.place-icon{width:1.65cqw;height:1.68cqw;flex:none}.place-name{overflow:hidden;white-space:nowrap;min-width:0;flex:1}.place-name span{display:inline-block}.mapping{max-width:1600px;margin:12px auto;color:#dfe8e7}.mapping summary{cursor:pointer}.mapping label{display:inline-block;margin:.6em}.mapping select{font:inherit;padding:.3em}#appList{margin-bottom:1em}#rightApp[hidden]{display:none}#rightApp{flex:none;height:92%;aspect-ratio:1;display:grid;place-items:center;border-radius:50%;background:#728c9c42;padding:0;margin-left:.45cqw}.media.paused .track::before{animation-play-state:paused}.media.paused .art{box-shadow:inset 0 0 0 10cqw #0005}.media.paused .art::after{content:"";width:.45cqw;height:1.4cqw;border-inline:.32cqw solid white}.screen{touch-action:pan-y}.point-actions{height:100%;flex:1;min-width:0;display:flex;align-items:center;gap:.83cqw;margin:0 2.1cqw 0 3.2cqw}.point-actions button{min-width:0;flex:1;height:min(87%,3.86cqw);background:#394854;color:#f4f6f7;border-radius:var(--ui-r);font-size:1.3cqw;padding:0}.point-actions button:first-child{background:#107492}.screen:not(.light) .point-actions button{background:#2b394a}.screen:not(.light) .point-actions button:first-child{background:#107492}.point-actions[hidden],.route-strip[hidden]{display:none!important} .place[aria-label^="현재 위치"] .place-name{position:relative;top:.104167cqw}
+.media b,.media small{font-weight:400}
+.volume-preview{position:absolute;z-index:3;bottom:0;left:27.03125%;width:45.9375%;height:11.8055556%;border-radius:var(--ui-r) var(--ui-r) 0 0;background:#24282d;color:#f1f5f8;display:flex;align-items:center;pointer-events:none;font:400 1.594cqw "Vehicle HD",sans-serif}.volume-preview[hidden]{display:none}.volume-preview span,.volume-preview svg,.volume-preview strong,.volume-preview i{position:absolute}.volume-preview span{left:14%}.volume-preview svg{left:26.5%;height:38%;width:3.7%;fill:currentColor}.volume-preview strong{left:31.5%;color:#63d6f6}.volume-preview i{left:37.5%;right:14%;height:.276cqw;border-radius:1cqw;background:linear-gradient(to right,#63d6f6 40%,#72869a 40%)}.light .volume-preview{background:#45545f;color:#f1f5f8}.light .volume-preview strong{color:#8edcf4}.light .volume-preview i{background:linear-gradient(to right,#8edcf4 40%,#82929a 40%)}
+.screen{--footer-height:11.8055556%;--map-frame:url(guidance.png)}
+.screen.free{--map-frame:url(map.png)}
+.screen::before{inset:0;background:var(--map-frame) center top/100% 101.2% no-repeat}
+.screen.light::before,.screen.light>.panel-map-fill,.screen.light>.clock,.screen.light::after{filter:invert(1) hue-rotate(180deg) saturate(.8) contrast(.92)}
+.screen:has(>.split-preview:not([hidden]))>.clock,.screen:has(>.split-preview:not([hidden]))::after{content:"";display:block;position:absolute;inset:0;padding:0;border:0;border-radius:0;background:var(--map-frame) center/100% 100% no-repeat;pointer-events:none;clip-path:inset(0 43% 89% 43%)}
+.screen:has(>.split-preview:not([hidden]))>.clock{z-index:0;transform:translateX(-16.666667%);font-size:0}
+.screen:has(>.split-preview:not([hidden]))::after{z-index:-1;background-position:center bottom;background-size:100% 112.4%}
+.panel-map-fill{display:none;position:absolute;pointer-events:none;inset:0 0 var(--footer-height) auto;width:33.333333%;z-index:-1;transform:scaleX(-1);background:var(--map-frame) 54.54545% 55%/375% 130% no-repeat}
+.screen:not(.free):has(>.split-preview:not([hidden]))>.panel-map-fill{display:block}
+.screen > footer,.screen > .volume-preview{height:var(--footer-height);bottom:0}
+
+.track:has(.projection-mark:not([hidden])){padding-left:3.75cqw}
+.track .projection-mark{position:absolute;left:.825cqw;top:50%;transform:translateY(-50%);width:2.40625cqw;height:2.40625cqw;background:#e2e7ec;mask:var(--projection-icon) center/contain no-repeat}
+.light .track .projection-mark{background:#394348}
+.screen.media-off .track::before,.screen.media-off .track small,.screen.media-off .art::after{display:none}
+.screen.media-off .art{background:#20272b;box-shadow:none;position:relative}
+.screen.light{--off-surface:#45545f}
+.screen.media-off.light .art{background:var(--off-surface)}
+.screen.media-off.light .track{background:#5d707d}
+.screen.media-off .art::before{content:"";position:absolute;inset:0;background:#e4edf1;mask:url(./split-assets/media-off.svg) center/contain no-repeat}
+.screen.media-off.light .art::before{background:#d5dce0}
+.screen footer{touch-action:none}
+
+.sheet.apps-sheet{inset:50% auto auto 50%;transform:translate(-50%,-56%);width:48cqw;max-height:70%;overflow:auto;border-radius:var(--ui-r);background:#202a32;color:#eff4f4;padding:1.5cqw 2cqw;box-shadow:0 .5cqw 2cqw #0008;font-family:"Vehicle HD",sans-serif}
+.screen>.apps-dim{position:absolute;inset:0;z-index:10;background:#0009}.screen>.apps-dim[hidden]{display:none}.screen>.sheet.apps-sheet{z-index:11}
+.light .sheet.apps-sheet{background:#45545f;color:#f5f6f4}
+.sheet.apps-sheet h2{font-size:2cqw;font-weight:400;margin:0;padding:0 0 1.2cqw;border-bottom:1px solid #94a3aa66}
+.sheet.apps-sheet #appList{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1.2cqw .5cqw;margin:1.4cqw 0 0;max-height:17cqw;overflow-y:auto;overscroll-behavior:contain}
+.sheet.apps-sheet #appList button{min-width:0;padding:.4cqw;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:.7cqw;font-size:1.3cqw}
+.sheet.apps-sheet #appList button::before{display:grid;place-items:center;width:4.5cqw;height:4.5cqw;border-radius:1cqw;background:#50616d;font-size:2.4cqw;color:#fff}
+.sheet.apps-sheet #appList button[data-app="미디어"]::before{content:'♫'}
+.sheet.apps-sheet #appList button[data-app="설정"]::before{content:'⚙'}
+.sheet.apps-sheet #mapReturn{position:absolute;right:1.5cqw;top:1.1cqw;border:0;background:#50616d;font-size:1.1cqw}
+/* ccNC/Pleos 스타일(테마 1.0.7): 창 10px · 24px, 작은 요소 10px · 14px (1920px 화면 기준) */
+.screen{--ui-r:.520833cqw;--ui-r-small:.520833cqw}.screen.style-pleos{--ui-r:1.25cqw;--ui-r-small:.729167cqw}
+.style-pleos>.apps-dim{background:#0007}
+.drawer-pleos .sheet.apps-sheet{width:46.9cqw;padding:1.35cqw 1.9cqw .9cqw;background:linear-gradient(#545a6fe6,#3d4152e6);border:1px solid #ffffff40;box-shadow:0 .8cqw 2.4cqw #0007;color:#f3f4f8}
+.drawer-pleos.light .sheet.apps-sheet{background:linear-gradient(#f0f1f6ee,#dfe2eaee);border-color:#ffffff55;color:#20262e}
+.drawer-pleos .sheet.apps-sheet h2{display:none}
+.drawer-pleos.light .sheet.apps-sheet h2{border-color:#202a3333}
+.drawer-pleos .sheet.apps-sheet{overflow:hidden}
+/* Pleos: 화면 맨 아래에서 올라오는 바텀시트 서랍(테마 1.0.9) */
+.drawer-pleos .sheet.apps-sheet{top:auto;bottom:0;transform:translateX(-50%);border-bottom-left-radius:0;border-bottom-right-radius:0;border-bottom:0;z-index:6;animation:drawer-rise .24s cubic-bezier(.2,.8,.2,1)}
+@keyframes drawer-rise{from{transform:translate(-50%,100%)}to{transform:translateX(-50%)}}
+/* Pleos 볼륨창: 32px(테마 1.0.9) */
+.style-pleos .volume-preview{border-radius:1.6667cqw 1.6667cqw 0 0}
+.drawer-pleos .sheet.apps-sheet .drawer-dots:has(i:only-child),.drawer-pleos .sheet.apps-sheet .drawer-dots:empty{display:none}
+.drawer-pleos .sheet.apps-sheet #appList{grid-template-columns:none;grid-auto-columns:calc(100% / 5);grid-template-rows:repeat(2,7.8cqw);gap:0;margin:.3cqw 0 0;height:15.6cqw;max-height:none;align-content:start;overflow:hidden;scrollbar-width:none}
+.drawer-pleos .sheet.apps-sheet #appList button[style*="--pleos-icon"]::before{content:"";background:var(--pleos-icon) center/100% 100%}
+.sheet.apps-sheet #appList button[data-demo]{display:none}.drawer-pleos .sheet.apps-sheet #appList button[data-demo]{display:flex}
+.drawer-dots{display:flex;justify-content:center;gap:.5cqw;height:1.5cqw;align-items:center}.drawer-dots:empty{display:none}
+.drawer-dots i{width:.42cqw;height:.42cqw;border-radius:1cqw;background:currentColor;opacity:.35}.drawer-dots i.on{width:1.3cqw;opacity:.95}
+.drawer-pleos .sheet.apps-sheet #appList button{height:7.8cqw;padding:.52cqw .2cqw 0;gap:.42cqw;font-size:.99cqw;line-height:1.1;border-radius:var(--ui-r-small);color:inherit}
+.drawer-pleos .sheet.apps-sheet #appList button:active{background:#ffffff22}
+.drawer-pleos .sheet.apps-sheet #appList button::before{width:3.96cqw;height:3.96cqw;border-radius:var(--ui-r-small);background:linear-gradient(#7a8798,#5a6676);font-size:2cqw}
+.drawer-pleos .sheet.apps-sheet #mapReturn{display:none}
+.sheet.apps-sheet .drawer-done{position:absolute;right:1.6cqw;bottom:.45cqw;border:0;border-radius:var(--ui-r-small);background:#ffffff22;color:inherit;font-size:1.04cqw;padding:.3cqw 1.2cqw}
+.sheet.apps-sheet .drawer-done[hidden],.sheet:not(.apps-sheet) .drawer-done{display:none}
+.drawer-pleos .sheet.apps-sheet.drawer-editing #appList button{outline:1px solid #ffffff33;outline-offset:-1px}
+.sheet.apps-sheet #appList button.drawer-held{opacity:.25}
+.sheet.apps-sheet #appList{position:relative}
+.sheet.apps-sheet #appList button.drawer-ghost{position:absolute;z-index:99;pointer-events:none;transform:translate(-50%,-50%) scale(1.15);opacity:.95;filter:drop-shadow(0 .5cqw 1cqw #0008)}
+.theme-ui-rows{display:flex;gap:1em;flex-wrap:wrap;margin:0 0 .8em}
+/* Pleos 블랙·화이트 팔레트(테마 1.0.7 UiStyle과 같은 값) */
+.drawer-pleos .sheet.apps-sheet{background:linear-gradient(#313236,#131417);border-color:#444549;color:#f4f5f8}
+.drawer-pleos.light .sheet.apps-sheet{background:linear-gradient(#ffffff,#f0f0f3);border-color:#e4e4e8;color:#141414}
+.drawer-pleos .sheet.apps-sheet #appList button:active{background:#55575f}
+.drawer-pleos.light .sheet.apps-sheet #appList button:active{background:#cfd0d2}
+.drawer-pleos .sheet.apps-sheet.drawer-editing #appList button{outline-color:#444549}
+.drawer-pleos.light .sheet.apps-sheet.drawer-editing #appList button{outline-color:#e4e4e8}
+.drawer-pleos .drawer-dots i{background:#5a5c64;opacity:1}.drawer-pleos .drawer-dots i.on{background:#f4f5f8}
+.drawer-pleos.light .drawer-dots i{background:#cfd0d2}.drawer-pleos.light .drawer-dots i.on{background:#141414}
+.drawer-pleos .sheet.apps-sheet .drawer-done{background:#44464e}.drawer-pleos.light .sheet.apps-sheet .drawer-done{background:#e4e4e8}
+.style-pleos .volume-preview{background:#313236;color:#f4f5f8}
+.style-pleos .volume-preview i{background:linear-gradient(to right,#35a8ed 40%,#5a5c64 40%)}
+.style-pleos.light .volume-preview{background:#f0f0f3;color:#141414}
+.style-pleos.light .volume-preview i{background:linear-gradient(to right,#35a8ed 40%,#cfd0d2 40%)}
+.style-pleos:not(.light) .search-key{background:#44464e;color:#f4f5f8}
+.style-pleos.light .search-key{background:#e4e4e8;color:#141414}
+.drawer-pleos .sheet.apps-sheet #appList{touch-action:none;user-select:none}
+
+.screen.has-shortcut-rail{--panel-rail:76px;--screen-rail:3.9583333%}
+.screen.has-shortcut-rail:not(.rail-above-footer)>footer>.media{width:calc(24.5% - var(--screen-rail));margin-right:var(--screen-rail)}
+.screen>#warmerLayer{box-sizing:border-box;padding-right:var(--screen-rail,0px)}
+.screen.split-visible>#warmerLayer{padding-right:calc(100% - var(--panel-left,66.67%))}
+.screen.split-visible .climate-dialog{width:min(62cqw,94%)}
+.screen.split-visible .stock-warmer{width:50.625cqw;max-width:94%}
+
+.screen>.side-shortcuts{position:absolute;inset:0 0 0 auto;width:var(--screen-rail);z-index:2;display:flex;flex-direction:column;align-items:stretch;justify-content:center;background:#000;color:#f4f5f5}
+.screen.rail-above-footer>.side-shortcuts{bottom:var(--footer-height,11.8055556%)}
+.screen>.side-shortcuts{width:3.9583333%;touch-action:none}
+.screen>.side-shortcuts[hidden]{display:none}
+.side-shortcuts button{width:100%;height:4.58cqw;display:grid;place-items:center;background:transparent;color:inherit;border:0;border-radius:0;padding:0;-webkit-tap-highlight-color:transparent}
+.side-shortcuts button:active{background:transparent}.side-shortcuts button:disabled{opacity:.35}
+.side-shortcuts svg{width:1.85cqw;height:1.85cqw;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.side-shortcuts .climate-adjust{display:grid;justify-items:center;margin-bottom:.6cqw}
+.side-shortcuts .climate-adjust button{height:2.2cqw}
+.side-shortcuts .climate-adjust svg{width:1.08cqw;height:1.08cqw}
+.side-shortcuts .climate-adjust output{font:400 1.22cqw "Vehicle HD",sans-serif;color:#f6f6f6}
+.side-shortcuts .climate-adjust output{display:inline-flex;align-items:center;gap:.22cqw}
+.side-shortcuts .climate-adjust .airflow-icon{width:1.35cqw;height:1.35cqw}
+.side-shortcuts .climate-adjust.temperature button:first-child{color:#ec9693}
+.side-shortcuts .climate-adjust.temperature button:last-child{color:#9ebef0}
+.side-shortcuts>[hidden]{display:none!important}
+
+.screen>.side-shortcuts{padding-block:.75cqw;justify-content:space-evenly;gap:.35cqw}
+.side-shortcuts>button{height:2.35cqw;flex-shrink:0}
+.side-shortcuts .climate-adjust{margin:0}
+.side-shortcuts .climate-adjust button{height:1.65cqw}
+ .side-shortcuts{--seat-heat-color:#ffb181}
+.rail-seat{position:relative;display:flex;flex-direction:column;align-items:stretch;text-align:center;flex-shrink:0}
+.rail-seat strong{font:400 .84cqw/1.1 "Vehicle HD",sans-serif;color:#c3ccd0}
+.rail-seat .temperature output{font-variant-numeric:tabular-nums;font-size:1.34cqw}
+.seat-rocker{margin-top:.15cqw}
+.seat-rocker button{height:1.35cqw}.seat-rocker button svg{height:.87cqw;width:.87cqw}
+.seat-rocker output{display:flex;justify-content:center;align-items:center;gap:.25cqw}
+.seat-rocker output svg{width:1.45cqw;height:1.45cqw}
+.seat-rocker[data-mode=heat]:not([data-level="0"]) button:first-child,.seat-rocker[data-mode=heat]:not([data-level="0"]) output{color:var(--seat-heat-color)}
+.seat-rocker[data-mode=cool] button:last-child,.seat-rocker[data-mode=cool] output{color:#87d4ef}
+.side-shortcuts button.rail-sync,.side-shortcuts button[aria-label^="WAM"]{height:2.35cqw;font:400 1.06cqw/1 "Vehicle HD",sans-serif;letter-spacing:.03em}
+.rail-seat [data-mode=heat][aria-pressed=true]{color:var(--seat-heat-color)}
+.rail-seat [data-mode=cool][aria-pressed=true]{color:#87d4ef}
+.rail-level{display:flex;flex-direction:column-reverse;gap:.12cqw}
+.rail-level i{width:.44cqw;height:.17cqw;background:#50565b}
+.rail-seat [data-mode=heat] i.on{background:var(--seat-heat-color)}
+.rail-seat [data-mode=cool] i.on{background:#87d4ef}
+.shortcut-editor{margin-top:12px}.shortcut-editor>div>div{display:flex;gap:8px;align-items:center;padding:5px 0}
+.shortcut-editor label{flex:1}.shortcut-editor button{background:#283841;border:1px solid #4a5d67;border-radius:6px;min-width:34px}.shortcut-editor button:disabled{opacity:.35}
+.side-shortcuts [aria-pressed=true]{color:#9ce5dd}
+.route-proposal{position:absolute;inset:2% auto auto 1%;width:39%;max-height:78%;overflow:auto;box-sizing:border-box;padding:1.3cqw 1.8cqw;background:#192332;color:#ebedf0;border-radius:.8cqw;z-index:7;font-size:1.4cqw}.route-proposal h2{margin:0 0 1cqw;font-size:1.8cqw}.route-proposal label,.route-proposal button{display:block;text-align:left;padding:.8cqw 0}.route-proposal button{width:100%;background:none;color:inherit;border-radius:0;border-top:1px solid #62707b}.route-proposal button[aria-pressed=true]{color:#54c8e2}.cancel-notice{position:absolute;inset:0;display:grid;place-items:center;background:#0009;z-index:9999}.cancel-notice span{padding:1.6cqw 3cqw;border-radius:.5cqw;background:#27333f;color:white;font-size:1.65cqw}.route-proposal[hidden],.cancel-notice[hidden]{display:none}
+/* Navigation keys remain simulation-only; their press tint follows foreground contrast. */
+.screen footer .navkey,.screen footer .route-strip #cancel,.screen footer .route-strip #rightApp,.screen footer .point-actions button{position:relative}
+.screen footer .navkey::before,.screen footer .route-strip #cancel::before,.screen footer .route-strip #rightApp::before,.screen footer .point-actions button::before{content:"";position:absolute;pointer-events:none;background:currentColor;opacity:0}
+.screen footer .navkey::before{width:min(3.54cqw,90%);aspect-ratio:1;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:50%}
+.screen footer .route-strip #cancel::before,.screen footer .route-strip #rightApp::before{inset:0;border-radius:50%}
+.screen footer .point-actions button::before{inset:0;border-radius:var(--ui-r)}
+.screen footer .route-strip #cancel,.screen footer .route-strip #rightApp{background:var(--route-circle,#485969);color:var(--route-circle-ink,#fff)}
+.screen footer .navkey::before{background:var(--route-nav-press,#000)}
+.screen footer .route-strip #cancel::before,.screen footer .route-strip #rightApp::before{background:var(--route-circle-press,#000)}
+.screen footer .point-actions button::before{background:#000}
+.screen footer .navkey:active::before,.screen footer .route-strip #cancel:active::before,.screen footer .route-strip #rightApp:active::before,.screen footer .point-actions button:active::before{opacity:.27}
+.screen footer .point-actions button:disabled{opacity:.42;cursor:default}
+</style><link rel="stylesheet" href="./test-controls.css?v=wam1"><link rel="stylesheet" href="./warmer-preview.css?v=seat-facing"><link rel="stylesheet" href="./voice-preview.css?v=split3"><header><h1>New Generation Theme for 5W 시뮬레이션</h1><p class="simulation-note">시뮬레이션은 실제 동작 환경과 100% 동일하지 않습니다.</p><nav class="project-links" aria-label="프로젝트 안내">
+<a href="https://github.com/neev-c5g/new-gen-theme-for-5w/issues" target="_blank" rel="noopener">피드백 전송하기</a>
+<a href="https://github.com/neev-c5g/new-gen-theme-for-5w/releases/latest" target="_blank" rel="noopener">설치하기</a>
+<a class="sponsor-link" href="https://fairy.hada.io/@new-gen-theme-for-5w" target="_blank" rel="noopener">후원하기</a></nav></header><nav class="test-toolbar" aria-label="시뮬레이션 조작"><div class="control-group" role="group" aria-label="지도 상태"><b>지도 상태</b><button id="guide"></button><button id="theme"></button><button id="length" aria-pressed="true">긴 지명</button></div><div class="control-group" role="group" aria-label="동작 테스트"><b>동작 테스트</b><label>공기질 등급 <select id="test-air-grade"></select></label><button id="next">도착 정보 전환</button><button id="pointPreview">지도 스크롤</button><label>지도 버튼 <select id="pointCount"><option value="4">4개</option><option value="3">3개</option></select></label><button id="routePreview" aria-pressed="false">경로 선택</button><button id="volumePreview">볼륨창 보기</button><button type="button" id="warmerPreview" aria-pressed="false" aria-controls="warmerLayer">열선 / 통풍</button><button type="button" id="callPreview" aria-pressed="false">전화 화면</button></div></nav><main><div class="screen"><canvas width="1920" height="720"></canvas><div class="panel-map-fill" aria-hidden="true"></div><div class="clock">10:30 AM</div><div class="turn">↱　260 m<small>　　세종대로 방향</small></div><button class="search-key" aria-label="통합검색" disabled><svg class="search-glyph" viewBox="0 0 32 32" aria-hidden="true"><circle cx="13.6" cy="13.6" r="9"/><path d="M20 20 27.4 27.4"/></svg></button>
+<div id="warmerLayer" hidden><section class="climate-dialog" role="dialog" aria-labelledby="warmerTitle">
+<h2 id="warmerTitle">열선/통풍</h2>
+<div class="climate-body"><div class="seat-zone"><h3>앞좌석</h3><div class="seat-pair" data-seats="운전석,동승석"></div><button class="wheel-heat" aria-label="핸들 열선" type="button" aria-pressed="false"><svg aria-hidden="true" style="background:currentColor;mask:url(./split-assets/hvac-wheel.png?v=pleos1) center/contain no-repeat"></svg><span class="steps" aria-hidden="true"><i></i></span></button></div>
+<div class="seat-zone"><h3>뒷좌석</h3><div class="seat-pair" data-seats="왼쪽,오른쪽"></div></div></div>
+<button id="warmerConfirm">확인</button></section></div>
+<section class="sheet" hidden><h2></h2><input type="search" aria-label="목적지 검색" placeholder="장소 또는 주소 입력"><div id="appList" hidden><button data-app="미디어">미디어</button> <button data-app="설정">분할화면 커스텀</button> <button data-app="테마">ccNC 테마 설정</button></div><button id="mapReturn">지도로 돌아가기</button></section>
+<section class="route-proposal" hidden><h2>경로 제안</h2><label><input type="checkbox"> 충전소 포함</label><button aria-pressed="true">추천 경로</button><button aria-pressed="false">빠른 경로</button><button aria-pressed="false">경제 경로</button></section><div class="cancel-notice" role="status" hidden><span>경로가 취소되었습니다.</span></div><footer><button class="navkey" id="back" type="button" aria-disabled="true" aria-label="뒤로"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 7 12l8 7"/></svg></button><button class="navkey" id="home" type="button" aria-disabled="true" aria-label="홈"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 9-7 9 7v9H3z"/></svg></button><button class="navkey" id="menu" type="button" aria-disabled="true" aria-label="메뉴"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><div class="route-strip"><button id="cancel" aria-label="경로 취소"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button><span class="info"></span><span class="place"><svg class="place-icon flag" viewBox="0 0 28 30" aria-hidden="true"><defs><pattern id="checks" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(6)"><rect width="6" height="6" fill="currentColor"/><path d="M0 0h3v3H0zm3 3h3v3H3z" fill="#42535f"/></pattern></defs><path d="M3 3v25" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M6 4c6-5 12 5 19 0v13c-7 5-13-5-19 0z" fill="url(#checks)" stroke="currentColor" stroke-width="1.3"/></svg><svg class="place-icon position" viewBox="0 0 28 30" aria-hidden="true"><path fill="currentColor" d="M14 2 26 27l-12-5.4L2 27z"/></svg><span class="place-name"></span></span><button id="rightApp" hidden></button></div><div class="media"><span class="art" aria-hidden="true"></span><div class="track"><span class="projection-mark" role="img" hidden></span><b>Media Off</b><small></small></div></div></footer></div><p>Apps에서 ccNC 테마 설정을 열 수 있습니다.</p></main><section class="control-deck" aria-label="위젯 및 버튼 설정"><form id="split-controls" class="control-card"><h2>분할 위젯</h2><label class="option-row master-switch">커스텀 분할화면 사용<input type="checkbox" role="switch" name="panelActive" checked></label><div class="fields"><div class="widget-fields"></div><label>미디어 소스 <select name="source"><option value="bluetooth">블루투스 오디오</option><option value="carplay">Apple CarPlay</option><option value="android_auto">Android Auto</option><option value="genie">지니뮤직</option><option value="melon">멜론</option><option value="fm">FM 라디오</option><option value="nature">자연의 소리</option><option value="off" selected>미디어 OFF</option></select></label></div><div class="switches"><input type="checkbox" name="openPanel" checked hidden><label><input type="checkbox" name="rounded" checked> 둥근 모서리</label><label><input type="checkbox" name="bottom"> 패널로 하단바 가리기</label></div></form><details class="mapping"><summary>추가 설정</summary><label class="option-row">우측 원형 버튼 추가<input type="checkbox" id="style" role="switch"></label><label class="option-row" id="targetLabel">버튼 동작<select id="target"><option>Apps</option><option value="설정">Setting</option><option value="미디어">미디어 재생/일시정지</option><option value="app">선택 App 바로가기</option></select></label><label class="option-row" id="shortcutLabel">바로가기 앱<select id="shortcut"><option value="split">분할화면 커스텀</option><option value="taxi">택시미터기</option></select></label></details></section>
+<script>
+const el=s=>document.querySelector(s),screenEl=el('.screen'),ctx=el('canvas').getContext('2d');let guiding=true,battery=false,longNames=true,timer;
+const volumePreview=document.createElement('div');
+volumePreview.className='volume-preview';volumePreview.hidden=true;
+volumePreview.innerHTML='<span>미디어</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 9h4l5-4v14l-5-4H2z"/><path d="M14 8q5 4 0 8m2-11q8 7 0 14" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><strong>18</strong><i></i>';
+screenEl.appendChild(volumePreview);
+let volumeTimeout;
+function setVolumePreview(open){
+ clearTimeout(volumeTimeout);
+ volumePreview.hidden=!open;
+ el('#volumePreview').setAttribute('aria-pressed',String(open));
+ if(open)volumeTimeout=setTimeout(()=>setVolumePreview(false),2000);
+}
+el('#volumePreview').onclick=()=>setVolumePreview(volumePreview.hidden);
+function scrollPlace(){
+ const box=el('.place-name'), text=box.firstElementChild;
+ if(!text)return;
+ const overflow=Math.max(0,text.offsetWidth-box.clientWidth);
+ if(text.dataset.overflow===String(overflow))return;
+ text.dataset.overflow=String(overflow);
+ for(const animation of text.getAnimations())animation.cancel();
+ if(overflow>0){
+   const travel=Math.min(6500,Math.max(1,Math.round(overflow*28*1920/screenEl.clientWidth)));
+   const duration=600+travel+1200;
+   const end='translateX(-'+overflow+'px)';
+   text.animate([{transform:'translateX(0)',offset:0},{transform:'translateX(0)',offset:600/duration},
+     {transform:end,offset:(600+travel)/duration},{transform:end,offset:1}],{duration,iterations:Infinity});
+ }
+}
+new ResizeObserver(scrollPlace).observe(el('.place-name'));
+function updatePlace(){
+ const atDestination=guiding&&!battery;
+ el('.flag').style.display=atDestination?'block':'none';
+ el('.position').style.display=atDestination?'none':'block';
+ const name=el('.place-name');
+ const value=atDestination
+   ? '서울역'
+   : (longNames?'서울특별시 중구 세종대로 숭례문 방면':'중구 세종대로');
+ if(name.textContent!==value || !name.firstElementChild){
+   const text=document.createElement('span');
+   text.textContent=value;
+   name.replaceChildren(text);
+ }
+ requestAnimationFrame(scrollPlace);
+ el('.place').setAttribute('aria-label',(atDestination?'목적지 ':'현재 위치 ')+el('.place-name').textContent);
+}
+function draw(){screenEl.classList.toggle("free",!guiding);updatePlace();el('.turn').hidden=el('.info').hidden=el('#cancel').hidden=!guiding;el('#next').disabled=!guiding;el('.info').innerHTML=battery?'<svg class="battery-icon" viewBox="0 0 14 24" aria-label="도착 예상 배터리" role="img"><rect x="2" y="4" width="10" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path fill="currentColor" d="M5 1h4v2H5z"/><rect x="4" y="10.48" width="6" height="9.52" rx=".7" fill="currentColor"/></svg>68<span class="unit">%</span> 14<span class="unit">분</span>':'4.1<span class="unit"> km</span> 10:44<span class="unit"> AM</span>';el('#guide').textContent=guiding?'길안내 종료':'길안내 시작';el('#guide').setAttribute('aria-pressed',String(guiding));const light=screenEl.classList.contains('light');el('#theme').textContent=light?'라이트 모드':'블랙 모드';el('#theme').setAttribute('aria-pressed',String(light))}
+function advanceArrival(){
+ if (!guiding) return;
+ battery = !battery;
+ draw();
+}
+function schedule(){
+ clearInterval(timer);
+ if (guiding) timer = setInterval(advanceArrival, 10000);
+}
+el('#length').onclick=()=>{
+ longNames=!longNames;
+ el('#length').textContent='긴 지명';
+ el('#length').setAttribute('aria-pressed',String(longNames));
+ draw();schedule();
+};
+document.fonts.ready.then(scrollPlace);
+el('#guide').onclick=()=>{guiding=!guiding;battery=false;draw();schedule()};el('#theme').onclick=()=>{screenEl.classList.toggle('light');draw()};el('#next').onclick=()=>{advanceArrival();schedule()};draw();schedule();
+
+let activePanel = "";
+const appsDim=document.createElement('div');
+appsDim.className='apps-dim';appsDim.hidden=true;screenEl.append(appsDim);
+appsDim.addEventListener('click',()=>showPanel(''));
+function showPanel(name){
+ closePoint();
+ activePanel = name;
+ appsDim.hidden=name!=='Apps';
+ const panel=el('.sheet'), input=panel.querySelector('input');
+ panel.classList.toggle('apps-sheet',name==='Apps');panel.hidden=!name;el('#appList').hidden=name!=='Apps';
+ panel.querySelector('h2').textContent=name;el('#mapReturn').textContent=name==='Apps'?'닫기':'지도로 돌아가기';
+ input.hidden=name!=='통합검색';
+ if(!input.hidden)input.focus();
+}
+const modeSelect=el('#style'), targetSelect=el('#target'), slot=el('#back');
+const backIcon=slot.innerHTML;
+const paths={'Apps':'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z','미디어':'M8 4l12 8-12 8z','설정':'M3 6h18M3 12h18M3 18h18M8 3v6M16 9v6M10 15v6'};
+let playing=true;
+function applySlot(){
+ const right=modeSelect.checked, stock=!right, name=targetSelect.value;
+ el('#shortcutLabel').hidden=!right||name!=='app';
+ el('#targetLabel').hidden=stock;
+ const media=name==='미디어';
+ const label=name==='app'?el('#shortcut').selectedOptions[0].text+' 열기':media?(playing?'일시정지':'재생'):name+' 열기';
+ const path=media&&playing?'M8 5v14M16 5v14':paths[name];
+ const icon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="'+path+'"/></svg>';
+ slot.innerHTML=backIcon;
+ const extra=el('#rightApp');
+ extra.hidden=!right;
+ extra.innerHTML=name==='app'?'<img alt="" src="./split-assets/shortcut-'+el('#shortcut').value+'.png">':icon;
+ extra.setAttribute('aria-label',label);
+ requestAnimationFrame(scrollPlace);
+ slot.setAttribute('aria-label',(stock||right)?'뒤로가기':label);
+}
+try{
+ const saved=JSON.parse(localStorage.getItem('ccnc-back-button'));
+ if(saved&&['stock','right'].includes(saved.mode)&&(Object.hasOwn(paths,saved.target)||saved.target==='app')){modeSelect.checked=saved.mode==='right';targetSelect.value=saved.target;if(['split','taxi'].includes(saved.app))el('#shortcut').value=saved.app}
+}catch{}
+el('#shortcut').onchange=modeSelect.onchange=targetSelect.onchange=()=>{
+ applySlot();
+ try{localStorage.setItem('ccnc-back-button',JSON.stringify({mode:modeSelect.checked?'right':'stock',target:targetSelect.value,app:el('#shortcut').value}))}catch{}
+};
+applySlot();
+const actionRow=document.createElement('div');
+actionRow.className='point-actions';
+actionRow.hidden=true;
+el('.route-strip').after(actionRow);
+let returnToMap, pointReadyTimer, startPoint;
+function closePoint(){
+ clearTimeout(returnToMap);
+ clearTimeout(pointReadyTimer);
+ el('.route-proposal').hidden=true;
+ el('#routePreview').setAttribute('aria-pressed','false');
+ actionRow.hidden=true;
+ el('#pointPreview').setAttribute('aria-pressed','false');
+ el('.route-strip').hidden=false;
+}
+function showRouteOptions(){
+ closePoint();
+ el('.route-proposal').hidden=false;
+ el('#routePreview').setAttribute('aria-pressed','true');
+ el('.route-strip').hidden=true;
+ actionRow.hidden=false;
+ actionRow.replaceChildren(...['안내 시작','경로 탐색 옵션','경유지 추가'].map((name,index)=>{
+   const button=document.createElement('button');
+   button.textContent=index===0?'▲ '+name:name;
+   button.onclick=()=>{
+     if(index===0){guiding=true;battery=false;closePoint();draw();schedule();}
+     else showPanel(name);
+   };
+   return button;
+ }));
+}
+function showPoint(){
+ closePoint();
+ const names=el('#pointCount').value==='3'?['목적지 설정','위치 저장','주변 검색']:['목적지 설정','경유지 추가','위치 저장','주변 검색'];
+ actionRow.replaceChildren(...names.map(name=>{
+   const button=document.createElement('button');
+   button.textContent=name;
+   button.disabled=true;
+   const screens={'목적지 설정':'경로 미리보기','경유지 추가':'경유지 편집','위치 저장':'저장 위치 편집','주변 검색':'주변 검색 카테고리'};
+   button.onclick=()=>name==='목적지 설정'?showRouteOptions():showPanel(screens[name]);
+   return button;
+ }));
+ // Stock navigation first disables the controls while the location resolves.
+ // Without an active route, adding a waypoint stays unavailable.
+ pointReadyTimer=setTimeout(()=>{
+   if(actionRow.hidden)return;
+   for(const button of actionRow.querySelectorAll('button'))
+     button.disabled=button.textContent==='경유지 추가'&&!guiding;
+ },1200);
+ el('.route-strip').hidden=true;
+ actionRow.hidden=false;
+ el('#pointPreview').setAttribute('aria-pressed','true');
+ clearTimeout(returnToMap);
+ returnToMap=setTimeout(closePoint,18000);
+}
+screenEl.addEventListener('pointerdown',event=>{
+ startPoint=warmerLayer.hidden && !activePanel && !event.target.closest('footer,button,.sheet')?[event.clientX,event.clientY]:null;
+});
+screenEl.addEventListener('pointerup',event=>{
+ if(startPoint && Math.hypot(event.clientX-startPoint[0],event.clientY-startPoint[1])>12)showPoint();
+ startPoint=null;
+});
+screenEl.addEventListener('pointercancel',()=>{startPoint=null});
+el('#guide').addEventListener('click',()=>{if(!actionRow.hidden)showPoint()});
+el('#routePreview').onclick=()=>{if(!el('.route-proposal').hidden){closePoint();return;}showPanel('');showRouteOptions();};
+ el('.route-proposal').onclick=e=>{if(e.target.tagName==='BUTTON')for(const btn of el('.route-proposal').querySelectorAll('button'))btn.setAttribute('aria-pressed',String(btn===e.target));};
+el('#pointPreview').onclick=()=>{if(el('#pointPreview').getAttribute('aria-pressed')==='true'){closePoint();return}showPanel('');showPoint()};
+el('#pointCount').onchange=()=>{if(el('#pointPreview').getAttribute('aria-pressed')==='true')showPoint()};
+function toggleMediaPlayback(){
+ if(screenEl.classList.contains('media-off'))return;
+ playing=!playing;
+ el('.media').classList.toggle('paused',!playing);
+ applySlot();
+}
+function runTarget(){
+ if(targetSelect.value==='미디어')toggleMediaPlayback();
+ else if(targetSelect.value==='설정')openVehicleSettings(true);
+ else if(targetSelect.value==='app'){if(el('#shortcut').value==='split')openVehicleSettings();else showPanel('택시미터기')}
+ else showPanel(targetSelect.value);
+}
+el('#rightApp').onclick=runTarget;
+el('#appList').onclick=e=>{if(['설정','테마'].includes(e.target.dataset.app)){showPanel('');openVehicleSettings(e.target.dataset.app==='테마')}else if(e.target.dataset.app)showPanel(e.target.dataset.app)};
+el('#cancel').onclick=()=>{if(guiding){showPanel('');el('#guide').click();const notice=el('.cancel-notice');notice.hidden=false;setTimeout(()=>{notice.hidden=true;},2000)}};
+el('#mapReturn').onclick=()=>showPanel('');
+const warmerLayer=el('#warmerLayer'), warmerButton=el('#warmerPreview');
+function setWarmer(open){
+ warmerLayer.hidden=!open;
+ warmerButton.setAttribute('aria-pressed',String(open));
+ if(open)el('#warmerConfirm').focus();else warmerButton.focus();
+}
+warmerButton.onclick=()=>setWarmer(warmerLayer.hidden);
+el('#warmerConfirm').onclick=()=>setWarmer(false);
+warmerLayer.onclick=e=>{if(e.target===warmerLayer)setWarmer(false)};
+document.addEventListener('keydown',event=>{if(event.key==='Escape'){if(!warmerLayer.hidden)setWarmer(false);else showPanel('')}});
+let warmerStart=null;
+const footer=screenEl.querySelector('footer');
+footer.addEventListener('pointerdown',e=>{
+ warmerStart=null;
+ if(!e.isPrimary || e.button!==0 || !warmerLayer.hidden || activePanel)return;
+ const r=screenEl.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+ if(x>=.4 && x<=.6 && y>=.95)warmerStart={id:e.pointerId,x:e.clientX,y:e.clientY,t:e.timeStamp,h:r.height};
+});
+footer.addEventListener('pointercancel',()=>{warmerStart=null});
+window.addEventListener('pointerup',e=>{
+ const s=warmerStart;warmerStart=null;
+ if(!s || e.pointerId!==s.id)return;
+ const up=s.y-e.clientY,dt=e.timeStamp-s.t;
+ if(dt>=40 && dt<=1200 && up>=s.h*.1 && Math.abs(e.clientX-s.x)<=up*.6){
+   startPoint=null;setWarmer(true);
+ }
+});
+const preview=new URLSearchParams(location.search).get('buttons');
+if(preview==='guide'||preview==='free'){
+ guiding=preview==='guide';battery=false;draw();schedule();
+}
+</script><script src="./split-panel.js?v=pleos3"></script><script src="./app-drawer-preview.js?v=14"></script><script src="./theme-ui-settings.js?v=split3x"></script><script src="./widget-pages.js?v=stock1"></script><script src="./warmer-preview.js?v=quick1"></script><script src="./settings-preview.js?v=connection9"></script><script src="./palette-settings.js?v=custom-theme"></script><script src="./vehicle-settings.js?v=theme-preview-only"></script><script src="./voice-preview.js?v=answer1"></script><script src="./stock-notice-preview.js?v=20"></script></html>
