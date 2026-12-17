@@ -88,6 +88,38 @@
     const place = () => { edge.style.top = screen.offsetTop + 'px'; edge.style.height = screen.offsetHeight + 'px'; edge.style.left = (screen.offsetLeft + screen.offsetWidth) + 'px'; };
     place(); new ResizeObserver(place).observe(screen); window.addEventListener('resize', place);
   }
+  // 자동 시연(2026-12-17): 25초 동안 아무 입력이 없으면 5초마다 기능을 하나씩 보여 줌. 화면이나 버튼을 누르면 바로 멈춤.
+  // 저장되는 설정(모드·스타일 등)은 건드리지 않고, 잠깐 떴다 사라지는 것만 실행함.
+  if (screen) {
+    const badge = document.createElement('div');
+    badge.className = 'demo-badge'; badge.hidden = true;
+    badge.textContent = '자동 시연 중 · 화면이나 버튼을 누르면 멈춥니다';
+    (document.querySelector('.swipe-row') || screen).after(badge);
+    const pressed = el => el && el.getAttribute('aria-pressed') === 'true';
+    const toggleOn = id => () => { const b = byId(id); if (!b) return null; if (!pressed(b)) b.click(); return () => { if (pressed(b)) b.click(); }; };
+    const demo = [
+      () => { const sel = document.querySelector('#split-controls [name=widget]'); if (!sel) return null;
+        const options = [...sel.options].filter(o => !o.disabled && o.value !== 'voice' && o.value !== sel.value); if (!options.length) return null;
+        sel.value = options[Math.floor(Math.random() * options.length)].value; sel.dispatchEvent(new Event('change', { bubbles: true })); return null; },
+      () => { const list = notices ? [...notices.querySelectorAll('button')].filter(b => b.textContent !== '전화 수신') : []; if (!list.length) return null;
+        list[Math.floor(Math.random() * list.length)].click(); return null; },
+      () => { const b = byId('volumePreview'); if (b) b.click(); return null; },
+      toggleOn('warmerPreview'), toggleOn('callPreview'), toggleOn('pointPreview'), toggleOn('routePreview'),
+      () => { if (typeof showPanel !== 'function') return null; showPanel('Apps'); return () => showPanel(''); },
+    ];
+    let lastInput = Date.now(), lastRun = 0, undo = null, lastIndex = -1, running = false;
+    const stop = () => { lastInput = Date.now(); if (!running) return; running = false; badge.hidden = true; if (undo) { try { undo(); } catch {} undo = null; } };
+    for (const type of ['pointerdown', 'keydown', 'wheel', 'touchstart']) document.addEventListener(type, e => { if (e.isTrusted) stop(); }, { capture: true, passive: true });
+    setInterval(() => {
+      const now = Date.now();
+      if (document.hidden || document.querySelector('dialog[open]')) { stop(); return; }
+      if (now - lastInput < 25000 || now - lastRun < 5000) return;
+      if (undo) { try { undo(); } catch {} undo = null; }
+      let index = Math.floor(Math.random() * demo.length); if (index === lastIndex) index = (index + 1) % demo.length;
+      lastIndex = index; lastRun = now; running = true; badge.hidden = false;
+      try { undo = demo[index]() || null; } catch { undo = null; }
+    }, 1000);
+  }
   const style = document.createElement('style');
   style.textContent = `
   .test-toolbar{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;align-items:start;margin-top:16px}
@@ -103,6 +135,8 @@
   .swipe-row{display:flex;justify-content:center;max-width:1600px;margin:6px auto 0}
   .swipe-row button{min-height:34px;padding:4px 18px;font:inherit;font-size:13px;background:#233039;color:#edf3f5;border:1px solid #41515b;border-radius:0 0 12px 12px;border-top:0}
   .swipe-row button:hover{background:#31434c}
+  .demo-badge{max-width:1600px;margin:8px auto 0;text-align:center;font-size:12px;color:#9fb0b6}
+  .demo-badge[hidden]{display:none}
   .edge-tabs{position:absolute;width:34px;pointer-events:none}
   .edge-tabs button{position:absolute;left:0;width:34px;padding:10px 0;pointer-events:auto;writing-mode:vertical-rl;font:inherit;font-size:12px;letter-spacing:.04em;background:#233039;color:#edf3f5;border:1px solid #41515b;border-left:0;border-radius:0 12px 12px 0;white-space:nowrap}
   .edge-tabs button:hover{background:#31434c}
