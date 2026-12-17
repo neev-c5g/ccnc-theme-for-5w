@@ -35,7 +35,7 @@ public final class ClimateCard extends LinearLayout {
         body.setOrientation(VERTICAL);
         body.setGravity(Gravity.CENTER);body.setPadding(36,0,36,0);
         addView(body, new LayoutParams(-1, 0, 1));
-        int background = light?0xff50616d:0xff354651;
+        int background = tileColor(surface,light);
         addNames(body, "운전석", "동승석");
         addRow(body, context, actions, background, 0, 2);
         LinearLayout wheelRow = row(context);
@@ -117,6 +117,19 @@ public final class ClimateCard extends LinearLayout {
         wheel.invalidate();
     }
 
+    /**
+     * 2026-12-17: the tiles were always ccNC slate, also on the white Pleos panel (dark slate buttons on white).
+     * They follow the panel colour now: a pale panel gets pale tiles with dark symbols, the neutral dark
+     * Pleos panel gets neutral dark tiles, a ccNC palette keeps the slate.
+     */
+    static boolean pale(int color){return android.graphics.Color.red(color)*299+android.graphics.Color.green(color)*587+android.graphics.Color.blue(color)*114>145000;}
+    static int tileColor(int surface,boolean light){
+        int r=android.graphics.Color.red(surface),g=android.graphics.Color.green(surface),b=android.graphics.Color.blue(surface);
+        if(pale(surface))return android.graphics.Color.rgb(Math.max(0,r-15),Math.max(0,g-15),Math.max(0,b-12));
+        boolean neutral=Math.max(r,Math.max(g,b))-Math.min(r,Math.min(g,b))<=8;
+        if(neutral && r<48)return 0xff313236;
+        return light?0xff50616d:0xff354651;
+    }
     private static final class Tile extends View {
         final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);final int background;final boolean heat,wheel;
         int level,steps=3;boolean on,faceRight;
@@ -144,9 +157,10 @@ public final class ClimateCard extends LinearLayout {
         }
         @Override protected void onDraw(Canvas canvas){
             super.onDraw(canvas);float w=getWidth(),h=getHeight();
-            paint.setStyle(Paint.Style.FILL);paint.setColor(isPressed()?0xff283840:background);
+            boolean paleTile=pale(background);
+            paint.setStyle(Paint.Style.FILL);paint.setColor(isPressed()?(paleTile?0xffd9dade:0xff283840):background);
             canvas.drawRoundRect(new RectF(0,0,w,h),h*.12f,h*.12f,paint);
-            int ink=(wheel?on:level>0)?(heat?0xffffbc88:0xff8ee2fa):0xfff3f5f4;
+            int ink=(wheel?on:level>0)?(heat?(paleTile?0xffe46a1f:0xffffbc88):(paleTile?0xff1795c4:0xff8ee2fa)):(paleTile?0xff1b1e22:0xfff3f5f4);
             paint.setColor(ink);paint.setAlpha(isEnabled()?255:100);paint.setStyle(Paint.Style.STROKE);
             paint.setStrokeWidth(Math.max(2,h*.045f));paint.setStrokeCap(Paint.Cap.ROUND);
             float x=w*.40f,y=h*.5f,r=21;
@@ -157,7 +171,7 @@ public final class ClimateCard extends LinearLayout {
             paint.setStyle(Paint.Style.FILL);
             int count=wheel?1:steps;
             int active=wheel?(on?1:0):level;
-            for(int i=0;i<count;i++){paint.setColor(i<active?ink:0xff82919a);paint.setAlpha(isEnabled()?255:100);float p=y+(count-1)*4-i*8;canvas.drawRoundRect(new RectF(x+r+15,p-2.5f,x+r+31,p+2.5f),h*.035f,h*.035f,paint);}
+            for(int i=0;i<count;i++){paint.setColor(i<active?ink:(paleTile?0xffb4b8bf:0xff82919a));paint.setAlpha(isEnabled()?255:100);float p=y+(count-1)*4-i*8;canvas.drawRoundRect(new RectF(x+r+15,p-2.5f,x+r+31,p+2.5f),h*.035f,h*.035f,paint);}
         }
     }
     static final class ClimateArtwork {
