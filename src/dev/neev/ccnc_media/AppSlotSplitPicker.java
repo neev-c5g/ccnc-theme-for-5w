@@ -16,11 +16,11 @@ final class AppSlotSplitPicker {
   Handler ui=new Handler(Looper.getMainLooper());
   long deadline=SystemClock.elapsedRealtime()+1800;
   final boolean[] finished={false}, shown={false};
-  Runnable fallback=()->{if(!finished[0]&&!shown[0]){finished[0]=true;android.util.Log.i("CcncAppsPicker","split picker unavailable; using navigation window");local.run();}};
+  Runnable fallback=()->{if(!finished[0]&&!shown[0]){finished[0]=true;local.run();}};
   ResultReceiver reply=new ResultReceiver(ui){
    @Override protected void onReceiveResult(int code,Bundle data){
     if(finished[0])return;
-    if(code==1){shown[0]=true;ui.removeCallbacks(fallback);android.util.Log.i("CcncAppsPicker","split picker displayed");return;}
+    if(code==1){shown[0]=true;ui.removeCallbacks(fallback);return;}
     if(code==0){fallback.run();return;}
     finished[0]=true;ui.removeCallbacks(fallback);
     if(code==2&&data!=null)listener.finished(data.getInt("index",-1));
@@ -36,7 +36,7 @@ final class AppSlotSplitPicker {
     Bundle state=owner.getContentResolver().call(Uri.parse("content://kr.blackr.customsplit.config"),"apps_picker_host",null,null);
     ResultReceiver host=state==null?null:(ResultReceiver)state.getParcelable("host");
     if(host!=null&&SystemClock.elapsedRealtime()<deadline){host.send(1,request);return;}
-   }catch(RuntimeException failure){android.util.Log.w("CcncAppsPicker","split picker lookup failed",failure);}
+   }catch(RuntimeException ignored){}
    ui.post(fallback);
   },"ccnc-apps-picker").start();
  }

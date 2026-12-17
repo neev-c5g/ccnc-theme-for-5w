@@ -1,1 +1,0 @@
-package android.content.pm; public class PackageManager { public static class NameNotFoundException extends Exception {} public static class ApplicationInfo { public int uid=1000;} public ApplicationInfo getApplicationInfo(String s,int flags)throws NameNotFoundException{return new ApplicationInfo();} }

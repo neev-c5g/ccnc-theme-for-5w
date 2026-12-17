@@ -110,7 +110,8 @@ public final class UiStyle {
     public static float radius() { return radius(null); }
     /** Volume window: a little rounder than the other panels in Pleos (32 px), ccNC unchanged. */
     public static final float PLEOS_VOLUME_RADIUS = 32f;
-    public static float volumeRadius() { return pleos(null) ? PLEOS_VOLUME_RADIUS : CCNC_RADIUS; }
+    /** 사용자 2026-12-16: 32 px was too round; the volume window uses the ccNC 10 px in every style. */
+    public static float volumeRadius() { return CCNC_RADIUS; }
     public static float smallRadius() { return smallRadius(null); }
 
     private static Context application() {

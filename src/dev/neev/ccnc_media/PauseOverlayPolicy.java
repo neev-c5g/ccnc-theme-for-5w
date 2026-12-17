@@ -3,7 +3,6 @@ package dev.neev.ccnc_media;
 /** Unknown or placeholder titles do not prove playback has paused. */
 final class PauseOverlayPolicy {
  private PauseOverlayPolicy(){}
- static boolean isPartialCarPlayState(int mode,int state){return mode==115 && state==-1;}
  static boolean hasTrack(CharSequence text){
   if(text==null)return false;
   String title=text.toString().trim();

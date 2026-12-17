@@ -29,6 +29,7 @@ HMG-API 1.0.2 이상이 필요합니다.
 ## 소스 구성
 
 - `src`, `stubs`, `settings-app`, `shortcuts`, `package`, `tools`, `tests`: 테마 부분.
+- `tools/style-release`: 배포된 테마 1.0.5 패키지 위에 스타일·앱 서랍·설정 앱 변경을 덧붙여 테마 부분을 만드는 빌드 스크립트.
 - `split/`: 분할화면 위젯 부분(`app`, `hook`, `sdk`, `examples`, `tests`)과 두 부분을 하나로 합치는 `split/merge/build-merged.sh`.
 - 외부 앱에서 분할화면 위젯을 만드는 방법은 [위젯 SDK 안내](split/docs/addon-sdk.md)를 참고하세요.
 

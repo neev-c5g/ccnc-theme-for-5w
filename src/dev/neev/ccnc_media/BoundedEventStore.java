@@ -6,7 +6,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.nio.charset.Charset;
 
-/** Two bounded log segments. Legacy diagnostics are moved, never discarded. */
+/** Diagnostic logging is turned off: no log directory or file is created. The class keeps the installed DEX ABI. */
 public final class BoundedEventStore implements Closeable {
     private static final int MAX_TEXT_BYTES=1024;
     public static final int SEGMENT_BYTES=32768;
@@ -26,49 +26,17 @@ public final class BoundedEventStore implements Closeable {
         OSD_HOOK_READY,OSD_HOOK_UNAVAILABLE,OSD_DECISION,NAV_LOG_PROBE
     }
 
+    /** Always refuses, so the installed logger's worker stops before touching the disk. */
     public BoundedEventStore(File directory) throws IOException {
-        if(directory==null)throw new IOException("missing directory");
-        migrateLegacy(directory);
-        if((!directory.isDirectory()&&!directory.mkdirs())||!directory.isDirectory())
-            throw new IOException("log directory unavailable");
-        dir=directory;
-        segments[0]=new File(dir,"segment0.log");segments[1]=new File(dir,"segment1.log");
-        for(File file:segments)if(file.exists()&&(!file.isFile()||file.length()>SEGMENT_BYTES))
-            throw new IOException("invalid existing log");
-        active=segments[1].lastModified()>segments[0].lastModified()?1:0;
+        throw new IOException("diagnostic logging disabled");
     }
 
-    /** Same-parent atomic rename preserves old diagnostics without overwriting new ones. */
-    private static void migrateLegacy(File destination) throws IOException {
-        if(!"neev-ccnc_media-prototype".equals(destination.getName()))return;
-        File parent=destination.getParentFile();if(parent==null)return;
-        File legacy=new File(parent,"ev6-ccnc_media-prototype"); // read-only compatibility alias
-        if(!legacy.exists())return;
-        if(!legacy.isDirectory())throw new IOException("legacy log is not a directory");
-        if(!destination.exists()){
-            if(!legacy.renameTo(destination))throw new IOException("legacy log move failed");
-            return;
-        }
-        if(!destination.isDirectory())throw new IOException("log destination is not a directory");
-        for(int i=1;i<=1000;i++){
-            File archive=new File(destination,"previous-"+i);
-            if(archive.exists())continue;
-            if(!legacy.renameTo(archive))throw new IOException("legacy log archive failed");
-            return;
-        }
-        throw new IOException("too many previous log directories");
-    }
+    /** Kept for the installed DEX ABI; nothing is moved any more. */
+    private static void migrateLegacy(File destination) throws IOException {}
 
+    /** Never writes. Kept for the installed logger's ABI. */
     public void append(Event event,String text) throws IOException {
-        if(closed||event==null)throw new IOException("log unavailable");
-        String clean=clean(text);
-        byte[] bytes=(System.currentTimeMillis()+" "+event.name()+(clean.length()==0?"":" "+clean)+"\n").getBytes(UTF8);
-        if(bytes.length>SEGMENT_BYTES)throw new IOException("record too large");
-        if(segments[active].length()+bytes.length>SEGMENT_BYTES){
-            active=1-active;new FileOutputStream(segments[active],false).close();
-        }
-        FileOutputStream stream=new FileOutputStream(segments[active],true);
-        try{stream.write(bytes);}finally{stream.close();}
+        throw new IOException("diagnostic logging disabled");
     }
 
     private static String clean(String text){

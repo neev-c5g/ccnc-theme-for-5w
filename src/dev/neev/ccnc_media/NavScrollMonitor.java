@@ -21,8 +21,8 @@ final class NavScrollMonitor {
     if(scrollEvent!=null)Diagnostic.set("scroll",scrollEvent.booleanValue()?"active":"inactive");
     if(scene==null && guide!=null && line.contains("checkOverviewWhileStop session(Front) activity(Mainview)"))scene=Boolean.FALSE;
     if(!closed&&(sceneEvent!=null||scrollEvent!=null||guide!=null)) {
-      MapPointActions.observe(NavScrollMonitor.this,Boolean.TRUE.equals(scene) || (Boolean.FALSE.equals(scene)&&Boolean.TRUE.equals(scroll)),Boolean.TRUE.equals(scene));
-      if(MapPointActions.current()!=null||MapPointActions.isPointPreparing())sink.changed(Boolean.FALSE);else if(Boolean.TRUE.equals(scene))sink.changed(Boolean.TRUE);else if(Boolean.FALSE.equals(scene))sink.changed(scroll);else sink.changed(null);
+      MapPointActions.observe(NavScrollMonitor.this,Boolean.FALSE.equals(scene)&&Boolean.TRUE.equals(scroll));
+      if(MapPointActions.current()!=null)sink.changed(Boolean.FALSE);else if(Boolean.TRUE.equals(scene))sink.changed(Boolean.TRUE);else if(Boolean.FALSE.equals(scene))sink.changed(scroll);else sink.changed(null);
       if(guide!=null)sink.guidance(guide);
     }
    }

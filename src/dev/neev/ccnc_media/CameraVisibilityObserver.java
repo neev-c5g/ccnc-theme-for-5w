@@ -123,7 +123,9 @@ final class CameraVisibilityObserver {
         event.putExtra("known",state!=CameraVisibilityPolicy.UNKNOWN);
         if(state!=CameraVisibilityPolicy.UNKNOWN)event.putExtra("visible",state==CameraVisibilityPolicy.VISIBLE);
         event.putExtra("time",SystemClock.elapsedRealtime());event.putExtra("session",session);event.putExtra("sequence",++sequence);
-        try{context.sendBroadcast(event,PERMISSION);}catch(RuntimeException | LinkageError ignored){}
+        // The camera app runs as system. A plain sendBroadcast there makes Android log a
+        // "without a qualified user" warning on every heartbeat, so name the user.
+        try{context.sendBroadcastAsUser(event,android.os.Process.myUserHandle(),PERMISSION);}catch(RuntimeException | LinkageError ignored){}
     }
     private CameraVisibilityObserver(){}
 }

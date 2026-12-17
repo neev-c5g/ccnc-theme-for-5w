@@ -14,18 +14,8 @@ final class MapPointActions {
     private static final int FIRST_Y = 653, HEIGHT = 43;
     private static volatile NavScrollMonitor owner;
     private static volatile Row row;
-    private static boolean routeScreen;
-    private static final MapButtonPending pending=new MapButtonPending(1200);
-    interface Listener { void onPointStateChanged(); }
-    private static java.lang.ref.WeakReference<Listener> listener=new java.lang.ref.WeakReference<Listener>(null);
     private static boolean installed;
     private static final android.os.Handler ui = new android.os.Handler(android.os.Looper.getMainLooper());
-    private static final Runnable pendingExpire = new Runnable(){public void run(){
-        synchronized(MapPointActions.class){
-            if(owner==null || row!=null || routeScreen || pending.active(SystemClock.uptimeMillis()))return;
-            pending.clear();owner.recognized(false);notifyListener();
-        }
-    }};
     private static final Runnable expire = new Runnable() {
         public void run(){
             synchronized(MapPointActions.class){
@@ -33,7 +23,7 @@ final class MapPointActions {
                 if(r==null || owner==null)return;
                 long remaining=1200-(SystemClock.uptimeMillis()-r.time);
                 if(remaining>0){ui.postDelayed(this,remaining);return;}
-                row=null;owner.recognized(false);notifyListener();
+                row=null;owner.recognized(false);
             }
         }
     };
@@ -43,41 +33,17 @@ final class MapPointActions {
     static final class Row {
         final int width, count;
         final long time;
-        boolean route;
         final int[] xs, ys;
-        final boolean[] enabled;
         Row(int width,int count,long time) {
             this.width=width; this.count=count; this.time=time;
-            xs=new int[count]; ys=new int[count]; enabled=new boolean[count];
+            xs=new int[count]; ys=new int[count];
         }
-        int label(int slot){if(route)return 4+slot;return count==3 && slot>0 ? slot+1 : slot;}
-        boolean enabledForLabel(int label){
-            for(int slot=0;slot<count;slot++)if(label(slot)==label)return enabled[slot];
-            return false;
-        }
+        int label(int slot){return count==3 && slot>0 ? slot+1 : slot;}
     }
 
     static synchronized void observe(NavScrollMonitor monitor, boolean enabled) {
-        observe(monitor,enabled,false);
-    }
-    static synchronized void observe(NavScrollMonitor monitor, boolean enabled, boolean route){
-        if(enabled){
-            if(owner!=monitor || routeScreen!=route){
-                row=null;pending.clear();ui.removeCallbacks(pendingExpire);
-                if(!route){pending.start(SystemClock.uptimeMillis());ui.postDelayed(pendingExpire,1200);}
-                notifyListener();
-            }
-            routeScreen=route; owner=monitor;
-        } else if(owner==monitor){
-            owner=null;row=null;pending.clear();ui.removeCallbacks(pendingExpire);notifyListener();
-        }
-    }
-    static synchronized boolean isPointPreparing(){return owner!=null&&!routeScreen&&row==null&&pending.active(SystemClock.uptimeMillis());}
-    static synchronized void setListener(Listener value){listener=new java.lang.ref.WeakReference<Listener>(value);}
-    static synchronized void clearListener(Listener value){if(listener.get()==value)listener.clear();}
-    private static void notifyListener(){
-        final Listener target=listener.get();
-        if(target!=null)ui.post(()->{synchronized(MapPointActions.class){if(listener.get()!=target)return;}target.onPointStateChanged();});
+        if(enabled){if(owner!=monitor)row=null; owner=monitor;}
+        else if(owner==monitor){owner=null;row=null;}
     }
     static synchronized void install(ClassLoader loader) {
         if(installed)return;
@@ -100,39 +66,15 @@ final class MapPointActions {
         if(pixels==null)pixels=ByteBuffer.allocateDirect(1920*HEIGHT*4);
         pixels.clear();
         GLES20.glReadPixels(0,720-FIRST_Y-HEIGHT,width,HEIGHT,GLES20.GL_RGBA,GLES20.GL_UNSIGNED_BYTE,pixels);
-        Row found=routeScreen ? findRoute(width,width,now) : find(width,width,now);
-        if(routeScreen && found==null && width==1920)found=findRoute(width,1280,now);
-        if(!routeScreen && found==null && width==1920)found=find(width,1280,now);
-        boolean changed=(row==null)!=(found==null) || (found!=null && row!=null && (row.count!=found.count || row.route!=found.route));
-        boolean stateChanged=changed || (found!=null&&row!=null&&!java.util.Arrays.equals(found.enabled,row.enabled));
+        Row found=find(width,width,now);
+        if(found==null && width==1920)found=find(width,1280,now);
+        boolean changed=(row==null)!=(found==null) || (found!=null && row!=null && row.count!=found.count);
         row=found;
-        if(found!=null){pending.clear();ui.removeCallbacks(pendingExpire);}
         if(changed){
             ui.removeCallbacks(expire);
             if(found!=null)ui.postDelayed(expire,1200);
-            if(found!=null || !isPointPreparing())monitor.recognized(found!=null);
+            monitor.recognized(found!=null);
         }
-        if(stateChanged)notifyListener();
-    }
-    // Only replace a row whose labels AND stock foreground match the captured appearance.
-    // Other palettes and disabled/ambiguous rows stay native, including their hit testing.
-    private static Row findRoute(int stride,int width,long now){
-        Row result=new Row(width,3,now);
-        result.route=true;
-        for(int slot=0;slot<3;slot++){
-            int centre=(2*slot+1)*width/6, matches=0;
-            byte[] pairs=MapLabelSamples.ROUTE[slot];
-            for(int i=0;i<pairs.length;i+=4){
-                int x=centre+pairs[i],y=674+pairs[i+1];
-                int ink=value(stride,x,y), bg=value(stride,x+pairs[i+2],y+pairs[i+3]);
-                if(Math.abs(ink-57)<=6 && bg-ink>=135)matches++;
-            }
-            if(matches<42)return null;
-            result.xs[slot]=centre;
-            result.ys[slot]=674;
-            result.enabled[slot]=true;
-        }
-        return result;
     }
     private static Row find(int stride,int width,long now){
         for(int count=4;count>=3;count--){
@@ -153,24 +95,7 @@ final class MapPointActions {
                 }
                 if(best<39){valid=false;break;}
             }
-            if(valid){
-                // Unknown/intermediate appearances are never guessed: returning
-                // null releases the custom bar so the stock controls remain usable.
-                for(int slot=0;slot<count;slot++){
-                    int ink=0,bg=0,pos=0,neg=0,n=0;
-                    byte[] pairs=MapLabelSamples.PAIRS[candidate.label(slot)];
-                    for(int i=0;i<pairs.length;i+=4){
-                        int x=candidate.xs[slot]+pairs[i],y=candidate.ys[slot]+pairs[i+1];
-                        int a=value(stride,x,y),b=value(stride,x+pairs[i+2],y+pairs[i+3]);
-                        ink+=a;bg+=b;if(a-b>=7)pos++;else if(b-a>=7)neg++;n++;
-                    }
-                    if(n==0)return null;
-                    int state=MapButtonVisualState.classify(ink/n,bg/n,pos,neg,n);
-                    if(state==MapButtonVisualState.UNKNOWN)return null;
-                    candidate.enabled[slot]=state==MapButtonVisualState.ENABLED;
-                }
-                return candidate;
-            }
+            if(valid)return candidate;
         }
         return null;
     }
@@ -182,7 +107,6 @@ final class MapPointActions {
         Row r=current();
         if(r==null || !a.hasWindowFocus() || a.isFinishing() || SystemClock.uptimeMillis()-r.time>1200)return;
         for(int slot=0;slot<r.count;slot++)if(r.label(slot)==label){
-            if(!r.enabled[slot])return;
             long t=SystemClock.uptimeMillis();
             final int x=r.xs[slot], y=r.ys[slot];
             MotionEvent down=MotionEvent.obtain(t,t,MotionEvent.ACTION_DOWN,x,y,0);
@@ -192,9 +116,7 @@ final class MapPointActions {
             ui.postDelayed(()->{
                 Row current=current();
                 boolean valid=a.hasWindowFocus() && !a.isFinishing() && current!=null
-                        && current.width==r.width && current.count==r.count && current.route==r.route
-                        && current.enabledForLabel(label)
-                        && SystemClock.uptimeMillis()-current.time<=1200;
+                        && current.width==r.width && current.count==r.count;
                 MotionEvent end=MotionEvent.obtain(t,SystemClock.uptimeMillis(),
                         valid?MotionEvent.ACTION_UP:MotionEvent.ACTION_CANCEL,x,y,0);
                 end.setSource(android.view.InputDevice.SOURCE_TOUCHSCREEN);

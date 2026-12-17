@@ -47,8 +47,6 @@ public final class BottomMediaView extends LinearLayout {
     private final Handler mediaHandler = new Handler();
     private final TransientNotice notice=new TransientNotice(this,mediaHandler);
     private Boolean lightTheme;
-    private boolean fiveW;
-    private int customBackground;
     private boolean projectionFallback;
     private boolean touchFeedback;
     private final Runnable clearTouchFeedback=new Runnable(){public void run(){touchFeedback=false;invalidate();}};
@@ -56,6 +54,8 @@ public final class BottomMediaView extends LinearLayout {
     private final AppSlot appSlot;
     private final RouteBarView routeBar;
     private final RouteFeed routeFeed;
+    private boolean longPressed;
+    private final Runnable openSettings = new Runnable(){public void run(){if(pointer!=-1&&!moved){longPressed=true;touchFeedback=false;invalidate();appSlot.showSettings();}}};
     private final Runnable guideListener = new Runnable() { public void run() { mediaHandler.post(new Runnable() { public void run() { if (guideButton != null) { guideButton.setVisibility(View.GONE);Diagnostic.set("guide","hidden"); } } }); } };
     private static final String NATURE_PACKAGE = "com.hkmc.av.app.naturesound";
     private static final String NATURE_UPDATE = "com.hkmc.nature_sound.widgetupdate";
@@ -90,9 +90,6 @@ public final class BottomMediaView extends LinearLayout {
         try {String name=i.getStringExtra("title");byte[] image=i.getByteArrayExtra("image");if(name==null||name.length()>256||image==null||image.length==0||image.length>524288)return;pendingGenieTitle=name;pendingGenieArt=image;applyGenieArtwork();}catch(RuntimeException ignored){}
     }};
     private final Runnable mediaPoll = new Runnable() { public void run() {
-        int inset=getWidth()==1920?CustomSplitBarState.railInset():0;
-        if(getPaddingRight()!=inset)setPadding(0,0,inset,0);
-        sourceBadge.setMode(currentMode,Boolean.TRUE.equals(avOff) || CustomSplitBarState.railShown());
         updateTheme();
         updateAvOff();
         int mode = AndroidRealMode.read(getContext().getClassLoader());
@@ -244,19 +241,14 @@ public final class BottomMediaView extends LinearLayout {
     private void updateTheme() {
         int mode=getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
         boolean light=ThemeMode.isLight(mode);
-        boolean selected=AppSlot.fiveW(getContext(),light);
-        int custom=AppSlot.customColor(getContext(),light);
-        if(lightTheme!=null && lightTheme.booleanValue()==light && selected==fiveW && custom==customBackground)return;
-        customBackground=custom;
-        fiveW=selected;
+        if(lightTheme!=null && lightTheme.booleanValue()==light)return;
         lightTheme=Boolean.valueOf(light);
         Diagnostic.set("theme",light ? "light" : "dark");
-        int barBackground=custom!=0?custom:fiveW ? (light?0xfff5f2f0:0xff353638) : (light ? LIGHT_BAR_COLOR : 0xff26343e);
-        setBackgroundColor(barBackground);
-        routeBar.theme(light,fiveW,custom);
-        sourceBadge.setLight(light,barBackground);
-        title.setTextColor(custom!=0?AppSlot.ink(custom):fiveW&&light?0xff212b2e:0xfff5f6f4);
-        artist.setTextColor(custom!=0?AppSlot.ink(custom):fiveW&&light?0xff384449:LIGHT_SECONDARY_TEXT);
+        setBackgroundColor(light ? LIGHT_BAR_COLOR : 0xff26343e);
+        routeBar.theme(light);
+        sourceBadge.setLight(light);
+        title.setTextColor(0xfff5f6f4);
+        artist.setTextColor(LIGHT_SECONDARY_TEXT);
         artwork.setBackgroundColor(light ? 0xffccd0d3 : 0xff333537);
         if(guideButton!=null)guideButton.invalidate();
         appSlot.refresh();
@@ -310,7 +302,7 @@ public final class BottomMediaView extends LinearLayout {
     private void showOff() {
         sourceBadge.setVisibility(View.GONE);
         artworkGeneration++; projectionFallback=false; artwork.setScaleType(ImageView.ScaleType.FIT_XY);
-        artwork.setImageDrawable(new OffIcon(Boolean.TRUE.equals(lightTheme),fiveW));
+        artwork.setImageDrawable(new OffIcon(Boolean.TRUE.equals(lightTheme)));
         title.setText("Media Off"); artist.setText(""); artist.setVisibility(View.GONE);
         progress=-1f; notice.reset(); invalidate();
     }
@@ -321,7 +313,7 @@ public final class BottomMediaView extends LinearLayout {
         private final android.graphics.Path triangle = new android.graphics.Path();
         private final android.graphics.Path autoMark = new android.graphics.Path();
         private boolean androidAuto;
-        private int tint,carPlayTint;
+        private int tint;
 
         private CarPlayBadge(Context context, boolean light) {
             super(context);
@@ -333,7 +325,7 @@ public final class BottomMediaView extends LinearLayout {
             autoMark.lineTo(.23f,.32f);autoMark.lineTo(0,-.08f);autoMark.lineTo(-.23f,.32f);autoMark.close();
             autoMark.moveTo(-.16f,.36f);autoMark.lineTo(0,.08f);autoMark.lineTo(.16f,.36f);autoMark.lineTo(0,.27f);autoMark.close();
             setContentDescription("Apple CarPlay");
-            setLight(light,light?0xffe4e6e8:0xff333537);
+            setLight(light);
         }
 
         static CarPlayBadge addTo(LinearLayout row, boolean light) {
@@ -342,11 +334,8 @@ public final class BottomMediaView extends LinearLayout {
             return badge;
         }
 
-    void setLight(boolean light,int background) {
-            // Both projection marks must remain legible for user-selected
-            // backgrounds as well as the stock light and dark palettes.
-            carPlayTint=RouteButtonPalette.ink(background);
-            tint=carPlayTint;
+        void setLight(boolean light) {
+            tint = light ? 0xff394348 : 0xffe2e7ec;
             invalidate();
         }
 
@@ -375,7 +364,7 @@ public final class BottomMediaView extends LinearLayout {
             int save = canvas.save();
             canvas.translate(getWidth() * .59f, getHeight() * .5f);
             canvas.scale(size, size);
-            paint.setColor(androidAuto?tint:carPlayTint);
+            paint.setColor(tint);
             paint.setStyle(Paint.Style.STROKE);
             if(androidAuto){
                 paint.setStyle(Paint.Style.FILL);canvas.drawPath(autoMark,paint);
@@ -391,11 +380,10 @@ public final class BottomMediaView extends LinearLayout {
 
     private static final class OffIcon extends Drawable {
         private final boolean light; private final Paint pen = new Paint(3);
-        private final boolean fiveW;
-        OffIcon(boolean light,boolean fiveW){this.light=light;this.fiveW=fiveW;}
+        OffIcon(boolean light){this.light=light;}
         public void draw(Canvas c){android.graphics.Rect r=getBounds();float s=Math.min(r.width(),r.height());float x=r.exactCenterX(),y=r.exactCenterY();
-            pen.setStyle(Paint.Style.FILL);pen.setColor(fiveW?(light?0xffe1deda:0xff292a2b):(light?0xff45545f:0xff20272b));c.drawRect(r,pen);
-            pen.setColor(fiveW&&light?0xff212b2e:light?LIGHT_SECONDARY_TEXT:0xffe4edf1);pen.setStyle(Paint.Style.STROKE);pen.setStrokeWidth(Math.max(2,s*.035f));
+            pen.setStyle(Paint.Style.FILL);pen.setColor(light?0xff45545f:0xff20272b);c.drawRect(r,pen);
+            pen.setColor(light?LIGHT_SECONDARY_TEXT:0xffe4edf1);pen.setStyle(Paint.Style.STROKE);pen.setStrokeWidth(Math.max(2,s*.035f));
             c.drawRoundRect(new android.graphics.RectF(x-s*.23f,y-s*.25f,x+s*.23f,y+s*.25f),s*.035f,s*.035f,pen);
             android.graphics.Path p=new android.graphics.Path();p.moveTo(x-s*.07f,y-s*.13f);p.lineTo(x+s*.13f,y);p.lineTo(x-s*.07f,y+s*.13f);p.close();c.drawPath(p,pen);pen.setStyle(Paint.Style.FILL);
         }
@@ -538,7 +526,7 @@ public final class BottomMediaView extends LinearLayout {
     @Override // android.view.ViewGroup, android.view.View
     protected void dispatchDraw(Canvas canvas) {
         if (Boolean.TRUE.equals(avOff) && Boolean.TRUE.equals(lightTheme)) {
-            progressPaint.setColor(customBackground!=0?customBackground:fiveW?0xfff5f2f0:0xff5d707d);
+            progressPaint.setColor(0xff5d707d);
             canvas.drawRect(artwork.getRight(), 0, getWidth(), getHeight(), progressPaint);
         }
         super.dispatchDraw(canvas);
@@ -563,17 +551,16 @@ public final class BottomMediaView extends LinearLayout {
         }
         boolean slotVisible=false;
         float musicStart=routeBar.getRight();
-        float musicEnd=slotVisible&&appSlot.onRight()?appSlot.getLeft():getWidth()-getPaddingRight();
+        float musicEnd=slotVisible&&appSlot.onRight()?appSlot.getLeft():getWidth();
         float progressStart=artwork.getRight(),progressEnd=musicEnd;
         if(this.progressEnabled && this.progress >= 0.0f && progressEnd>progressStart){
             this.progressPaint.setColor(Boolean.TRUE.equals(lightTheme)?0x663f484b:1728053247);
             canvas.drawRect(progressStart,0,progressEnd,3,this.progressPaint);
-            this.progressPaint.setColor(appSlot.progressColor());
+            this.progressPaint.setColor(0xffffd99c);
             canvas.drawRect(progressStart,0,progressStart+(progressEnd-progressStart)*this.progress,3,this.progressPaint);
         }
         if(touchFeedback){this.progressPaint.setColor(Boolean.TRUE.equals(lightTheme)?0x26293438:0x40ffffff);canvas.drawRect(musicStart,0,musicEnd,getHeight(),this.progressPaint);}
-        if(getPaddingRight()>0){progressPaint.setColor(0xff000000);canvas.drawRect(musicEnd,0,getWidth(),getHeight(),progressPaint);}
-        if(isModalDimmed()){this.progressPaint.setStyle(Paint.Style.FILL);this.progressPaint.setColor(0x99000000);canvas.drawRect(0,0,getWidth(),getHeight(),this.progressPaint);}
+        if(modalDimmed){this.progressPaint.setStyle(Paint.Style.FILL);this.progressPaint.setColor(0x99000000);canvas.drawRect(0,0,getWidth(),getHeight(),this.progressPaint);}
     }
 
     public void setControls(Controls controls) {
@@ -589,7 +576,7 @@ public final class BottomMediaView extends LinearLayout {
     }
 
 
-    boolean isModalDimmed(){return modalDimmed || StockMapButtons.popupShowing();}
+    boolean isModalDimmed(){return modalDimmed;}
     private long focusCheckDeadline;
     private final Runnable warmerFocusCheck=new Runnable(){
         public void run(){
@@ -618,7 +605,6 @@ public final class BottomMediaView extends LinearLayout {
     }
     @Override protected void onAttachedToWindow() {
         super.onAttachedToWindow();
-        appSlot.startSettings();
         WarmerBar.track(this);
         routeFeed.start();
         if(getContext() instanceof Activity){Activity a=(Activity)getContext();View decor=a.getWindow().getDecorView();mapFocusObserver=decor.getViewTreeObserver();if(mapFocusObserver.isAlive())mapFocusObserver.addOnWindowFocusChangeListener(mapFocusListener);modalDimmed=!a.hasWindowFocus();invalidate();}
@@ -642,6 +628,7 @@ public final class BottomMediaView extends LinearLayout {
         if(mapFocusObserver!=null&&mapFocusObserver.isAlive())mapFocusObserver.removeOnWindowFocusChangeListener(mapFocusListener);mapFocusObserver=null;modalDimmed=false;
         GuidanceProxy.unlisten(guideListener);
         notice.reset();
+        mediaHandler.removeCallbacks(openSettings);
         mediaHandler.removeCallbacks(mediaPoll);
         mediaHandler.removeCallbacks(projectionArtworkRefresh);
         mediaHandler.removeCallbacks(clearTouchFeedback);touchFeedback=false;
@@ -651,7 +638,6 @@ public final class BottomMediaView extends LinearLayout {
         artworkGeneration++;
         if (artExecutor != null) { artExecutor.shutdownNow(); artExecutor = null; }
         mediaHandler.removeCallbacks(warmerFocusCheck);
-        appSlot.stopSettings();
         WarmerBar.untrack(this);
         routeFeed.stop();
         super.onDetachedFromWindow();
@@ -659,7 +645,7 @@ public final class BottomMediaView extends LinearLayout {
     private void clearLive() {
         notice.reset();
         artworkGeneration++; pendingGenieArt=null; pendingGenieTitle=null; pendingRadioArt=null;liveRadioFrequency=Float.NaN;pendingRadioFrequency=Float.NaN;liveTitle = null; liveArtist = null; livePosition = -1; liveDuration = -1;
-        sourceBadge.setMode(currentMode,Boolean.TRUE.equals(avOff) || CustomSplitBarState.railShown());
+        sourceBadge.setMode(currentMode,Boolean.TRUE.equals(avOff));
         showArtwork(null); progress = -1f; invalidate();
         if (Boolean.TRUE.equals(avOff)) showOff(); else if (currentMode != 54) { title.setText(currentMode == 115 ? "타이틀 정보 없음" : "재생 정보 없음"); artist.setText(currentMode == 115 ? "아티스트 정보 없음" : ""); }
     }
@@ -692,7 +678,7 @@ public final class BottomMediaView extends LinearLayout {
                     int state = intent.getIntExtra("playstate", -1);
                     if (state == 1) updatePlaying(Boolean.TRUE);
                     else if (state == 0 || (currentMode == 115 && state == 2)) updatePlaying(Boolean.FALSE);
-                    else if (!PauseOverlayPolicy.isPartialCarPlayState(currentMode,state)) updatePlaying(null);
+                    else updatePlaying(null);
                 }
                 String titleKey = currentMode == 129 ? "title" : "filename";
                 if (intent.hasExtra(titleKey)) {
@@ -797,20 +783,17 @@ public final class BottomMediaView extends LinearLayout {
     @Override protected void onVisibilityChanged(View changedView,int visibility){super.onVisibilityChanged(changedView,visibility);if(notice!=null&&visibility==View.VISIBLE&&isShown())notice.ownerShown();}
 
     @Override public boolean onTouchEvent(MotionEvent event) {
-        // Route buttons and their capsule are not part of the media target.
-        // Only an actual media-area touch may tint or control that area.
-        if(event.getActionMasked()==MotionEvent.ACTION_DOWN &&
-                (event.getX()<routeBar.getRight() || event.getX()>=getWidth()-getPaddingRight()))return false;
         switch (event.getActionMasked()) {
         case MotionEvent.ACTION_DOWN:
-            mediaHandler.removeCallbacks(clearTouchFeedback);touchFeedback=true;invalidate();pointer = event.getPointerId(0); downX = event.getX(); downY = event.getY(); downTime = event.getEventTime(); moved = false; return true;
+            mediaHandler.removeCallbacks(clearTouchFeedback);mediaHandler.removeCallbacks(openSettings);touchFeedback=true;invalidate();pointer = event.getPointerId(0); downX = event.getX(); downY = event.getY(); downTime = event.getEventTime(); moved = false;longPressed=false;mediaHandler.postDelayed(openSettings,ViewConfiguration.getLongPressTimeout()); return true;
         case MotionEvent.ACTION_MOVE:
-            if (Math.abs(event.getX() - downX) > ViewConfiguration.get(getContext()).getScaledTouchSlop() || Math.abs(event.getY() - downY) > ViewConfiguration.get(getContext()).getScaledTouchSlop()) { moved = true;touchFeedback=false;invalidate(); }
+            if (Math.abs(event.getX() - downX) > ViewConfiguration.get(getContext()).getScaledTouchSlop() || Math.abs(event.getY() - downY) > ViewConfiguration.get(getContext()).getScaledTouchSlop()) { moved = true;mediaHandler.removeCallbacks(openSettings);touchFeedback=false;invalidate(); }
             return true;
-        case MotionEvent.ACTION_POINTER_DOWN: pointer = -1;touchFeedback=false;invalidate(); return true;
-        case MotionEvent.ACTION_CANCEL: pointer = -1;touchFeedback=false;invalidate(); return true;
+        case MotionEvent.ACTION_POINTER_DOWN: pointer = -1;mediaHandler.removeCallbacks(openSettings);touchFeedback=false;invalidate(); return true;
+        case MotionEvent.ACTION_CANCEL: pointer = -1;mediaHandler.removeCallbacks(openSettings);touchFeedback=false;invalidate(); return true;
         case MotionEvent.ACTION_UP:
-            if (pointer == event.getPointerId(0)) {
+            mediaHandler.removeCallbacks(openSettings);
+            if (!longPressed && pointer == event.getPointerId(0)) {
                 float dx = event.getX() - downX, dy = event.getY() - downY;
                 float threshold = Math.max(dp(48), ViewConfiguration.get(getContext()).getScaledTouchSlop() * 2);
                 if (Math.abs(dx) >= threshold && Math.abs(dx) > Math.abs(dy) * 1.5f && controls != null) {

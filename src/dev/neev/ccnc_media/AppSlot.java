@@ -87,70 +87,64 @@ final class AppSlot extends android.widget.FrameLayout {
   else new StockBtControlBridge().togglePlayback();
   return;
  }AppSlot slot=new AppSlot(a);if("apps".equals(m))slot.showApps(false);else if("favorite".equals(m))slot.launch(p==null?"":p.getString(SWIPE_FAVORITE,""));}
- static String paletteKey(boolean light){return light?"palette-light":"palette-dark";}
- static boolean fiveW(Context context,boolean light){
-  return context.getSharedPreferences(PREFS,Context.MODE_PRIVATE).getBoolean(paletteKey(light),false);
- }
- static int customColor(Context c,boolean light){
-  return c.getSharedPreferences(PREFS,0).getInt(paletteKey(light)+"-rgb",0);
- }
- static int parseCustom(String value){
-  if(value==null||value.length()!=7||value.charAt(0)!='#')return 0;
-  try{return Color.parseColor(value);}catch(IllegalArgumentException invalid){return 0;}
- }
- static int inset(int color){return Color.rgb(Math.round(Color.red(color)*.84f),Math.round(Color.green(color)*.84f),Math.round(Color.blue(color)*.84f));}
- static int ink(int color){
-  double l=0;double[] weights={.2126,.7152,.0722};
-  for(int i=0;i<3;i++){double v=(color>>(16-8*i)&255)/255.;l+=weights[i]*(v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4));}
-  return l>.179?0xff121619:Color.WHITE;
- }
- private static final android.net.Uri SETTINGS_URI=android.net.Uri.parse("content://dev.neev.ccnc.settings/options");
- private final android.database.ContentObserver settingsObserver=new android.database.ContentObserver(new android.os.Handler(android.os.Looper.getMainLooper())){
-  @Override public void onChange(boolean self){syncSettings();}
- };
- private boolean observing;
- void startSettings(){
-  if(!"com.mnsoft.navi".equals(getContext().getPackageName()))return;
+ void showSettings(){final Activity a=activity();if(a==null||a.isFinishing())return;final String m=mode();
   try{
-   getContext().getContentResolver().registerContentObserver(SETTINGS_URI,false,settingsObserver);
-   observing=true;syncSettings();
+   AlertDialog.Builder builder=dialogBuilder(a);Context themed=builder.getContext();
+   LinearLayout content=new LinearLayout(themed);content.setOrientation(LinearLayout.VERTICAL);content.setPadding(32,12,32,12);
+   addRouteSettings(content,themed);
+   String[] labels={"사용 안 함","Apps","특정 앱","미디어 재생·일시정지","열선 / 통풍"};
+   final SharedPreferences swipe=swipePrefs(a);TextView swipeTitle=new TextView(themed);swipeTitle.setTextColor(dialogTextColor());swipeTitle.setText("하단 중앙 스와이프");content.addView(swipeTitle);
+   final android.widget.RadioGroup gestures=new android.widget.RadioGroup(themed);for(int i=0;i<labels.length;i++){android.widget.RadioButton b=new android.widget.RadioButton(themed);b.setTextColor(radioTextColors());b.setId(300+i);b.setText(labels[i]);gestures.addView(b);}content.addView(gestures);
+   String sm=swipe==null?"warm":swipe.getString(SWIPE_MODE,"warm");gestures.check("apps".equals(sm)?301:"favorite".equals(sm)?302:"control".equals(sm)?303:"warm".equals(sm)?304:300);
+   android.widget.ScrollView scroll=new android.widget.ScrollView(themed);scroll.addView(content);
+   final AlertDialog dialog=builder.setTitle("추가 설정").setView(scroll).setNegativeButton("닫기",null).create();
+   gestures.setOnCheckedChangeListener(new android.widget.RadioGroup.OnCheckedChangeListener(){public void onCheckedChanged(android.widget.RadioGroup g,int id){if(swipe==null)return;dialog.dismiss();if(id==302){showApps(true,true);return;}swipe.edit().putString(SWIPE_MODE,id==301?"apps":id==303?"control":id==304?"warm":"none").commit();}});
+   dialog.show();
+   final android.view.Window window=dialog.getWindow();
+   if(window!=null){
+     android.util.DisplayMetrics display=new android.util.DisplayMetrics();
+     a.getWindowManager().getDefaultDisplay().getRealMetrics(display);
+     int maxHeight=display.heightPixels-170;
+     if(maxHeight>0){window.setGravity(Gravity.CENTER);window.setLayout(window.getAttributes().width,maxHeight);}
+   }
   }catch(RuntimeException ignored){}
  }
- void stopSettings(){
-  if(observing){getContext().getContentResolver().unregisterContentObserver(settingsObserver);observing=false;}
- }
- private void syncSettings(){
-  try{
-   SharedPreferences swipe=swipePrefs(getContext());
-   android.os.Bundle seed=new android.os.Bundle();
-   for(String key:new String[]{"palette-light","palette-dark"})seed.putString(key,prefs.getBoolean(key,false)?"5w":"ccnc");
-   seed.putString(ROUTE_STYLE,prefs.getString(ROUTE_STYLE,"STOCK"));
-   seed.putString(ROUTE_TARGET,routeTarget());
-   if(swipe!=null){seed.putString("mode",swipe.getString("mode","warm"));seed.putString("favorite",swipe.getString("favorite",""));}
-   android.os.Bundle out=getContext().getContentResolver().call(SETTINGS_URI,"sync",null,seed);
-   if(out==null)return;
-   SharedPreferences.Editor edit=prefs.edit();
-   for(String key:new String[]{"palette-light","palette-dark"})edit.putBoolean(key,"5w".equals(out.getString(key))).putInt(key+"-rgb",parseCustom(out.getString(key)));
-   for(String key:new String[]{ROUTE_STYLE,ROUTE_TARGET,"progress-color"})if(out.containsKey(key))edit.putString(key,out.getString(key));
-   edit.apply();
-   try{cachedProgressColor=Color.parseColor(prefs.getString("progress-color","#FFD99C"));}catch(IllegalArgumentException ignored){cachedProgressColor=0xffffd99c;}
-   if(swipe!=null&&out.containsKey("mode"))swipe.edit().putString("mode",out.getString("mode")).putString("favorite",out.getString("favorite","")).apply();
-   refresh();
-  }catch(RuntimeException ignored){}
- }
- private int cachedProgressColor=0xffffd99c;
- int progressColor(){return cachedProgressColor;}
- static String volumePalette(Context c,boolean light){
-  try{
-   android.os.Bundle b=c.getContentResolver().call(SETTINGS_URI,"palette",null,null);
-   return b==null?"ccnc":b.getString(paletteKey(light),"ccnc");
-  }catch(RuntimeException e){return "ccnc";}
- }
- void showSettings(){launch("dev.neev.ccnc.settings");}
  private static final String ROUTE_STYLE = "route_button_style", ROUTE_TARGET = "route_button_target";
  private static final String[] ROUTE_TARGETS = {"Apps", "미디어 재생·일시정지", "설정", "특정 앱"};
  RouteBarView.Placement routePlacement() {
-  return "RIGHT".equals(prefs.getString(ROUTE_STYLE,"STOCK")) ? RouteBarView.Placement.RIGHT : RouteBarView.Placement.STOCK;
+  try { return RouteBarView.Placement.valueOf(prefs.getString(ROUTE_STYLE, "STOCK")); }
+  catch (IllegalArgumentException ignored) { return RouteBarView.Placement.STOCK; }
+ }
+ private void addRouteSettings(LinearLayout content, Context themed) {
+  android.widget.Button open = new android.widget.Button(themed);
+  String[] titles={"기본 뒤로가기","뒤로가기 아이콘 유지 · 기능 변경","기능에 맞게 아이콘 변경","정보 칸 오른쪽에 원형 버튼 추가"};
+  open.setText("표시 방식　"+titles[routePlacement().ordinal()]);
+  if(routePlacement()!=RouteBarView.Placement.STOCK) open.append("\n실행 대상　"+routeTarget());
+  content.addView(open);
+  open.setOnClickListener(v -> {
+   String[] styles = {"기본 뒤로가기", "뒤로가기 아이콘 유지 · 기능 변경", "기능에 맞게 아이콘 변경", "정보 칸 오른쪽에 원형 버튼 추가"};
+   dialogBuilder(activity()).setTitle("표시 방식").setSingleChoiceItems(styles, routePlacement().ordinal(), (d, index) -> {
+    d.dismiss();
+    RouteBarView.Placement selected = RouteBarView.Placement.values()[index];
+    if (selected == RouteBarView.Placement.STOCK) {
+     prefs.edit().putString(ROUTE_STYLE, selected.name()).apply(); open.setText("표시 방식　"+titles[selected.ordinal()]);
+     return;
+    }
+    dialogBuilder(activity()).setTitle("실행 대상").setItems(ROUTE_TARGETS, (t, n) -> {
+     if (n == 3) {
+      List<Entry> entries = apps();
+      String[] labels = new String[entries.size()];
+      for (int j = 0; j < labels.length; j++) labels[j] = entries.get(j).label;
+      dialogBuilder(activity()).setTitle("특정 앱").setItems(labels, (a, j) ->
+       saveRouteAction(open,selected,entries.get(j).pkg,titles[index],entries.get(j).label)).setNegativeButton("취소", null).show();
+     } else saveRouteAction(open,selected,ROUTE_TARGETS[n],titles[index],ROUTE_TARGETS[n]);
+    }).setNegativeButton("취소", null).show();
+   }).setNegativeButton("닫기", null).show();
+  });
+ }
+ private void saveRouteAction(android.widget.Button open,RouteBarView.Placement style,String target,String title,String label) {
+  open.setText("표시 방식　"+title+"\n실행 대상　"+label);
+  prefs.edit().putString(ROUTE_STYLE, style.name()).putString(ROUTE_TARGET, target).apply();
  }
  String routeTarget() { return prefs.getString(ROUTE_TARGET, "Apps"); }
  void runRouteShortcut() {
@@ -191,9 +185,7 @@ final class AppSlot extends android.widget.FrameLayout {
    try{AppSlotSheet.show(a,null,isLight(),heading,labels,keys,selection);}
    catch(android.view.WindowManager.BadTokenException ignored){}
   };
-  int splitStatus=android.provider.Settings.System.getInt(a.getContentResolver(),"split_screen_status",-1);
-  if(splitStatus!=1){
-   android.util.Log.i("CcncAppsPicker","navigation picker used: split status="+splitStatus);
+  if(android.provider.Settings.System.getInt(a.getContentResolver(),"split_screen_status",0)!=1){
    local.run();return;
   }
   AppSlotSplitPicker.open(a,isLight(),heading,labels,keys,selection,local);

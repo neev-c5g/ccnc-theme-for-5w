@@ -53,8 +53,6 @@ public class Merge {
                 .replace("nowPlaying", "ccncMedia")
                 .replace("nowplaying", "ccnc_media")
                 .replace("now-playing", "ccnc_media")
-                // These are private theme IDs shared by the two processes that
-                // load this same DEX; rewrite definitions and uses together.
                 .replace("ev6_navi_probe.", "neev_navi_probe.")
                 .replace("ev6_media_probe.", "neev_media_probe.")
                 .replace("ev6_bt_osd.", "neev_bt_osd.")
@@ -114,14 +112,9 @@ public class Merge {
         DexPool pool = new DexPool(op);
         boolean release = args.length == 4 && "--release".equals(args[3]);
         ClassDef entry = null;
-        ClassDef handle = null;
         for (ClassDef cls : replacements.getClasses()) {
             if (release && cls.getType().equals("Ldev/neev/ccnc_media/UniversalEntry;")) {
                 entry = cls;
-                continue;
-            }
-            if (release && cls.getType().equals("Ldev/neev/edge/EdgeHandle$Handle;")) {
-                handle = cls;
                 continue;
             }
             replaced.add(cls.getType());
@@ -135,27 +128,6 @@ public class Merge {
                 updatedEntry = true;
                 continue;
             }
-            if (handle != null && type.equals(handle.getType())) {
-                // Preserve baseline synthetic accessors to the baseline outer class.
-                List<Method> virtual = new ArrayList<>();
-                int count = 0;
-                for (Method originalMethod : cls.getVirtualMethods()) {
-                    Method chosen = originalMethod;
-                    for (Method candidate : handle.getVirtualMethods()) {
-                        if (candidate.equals(originalMethod) && ("onDraw".equals(candidate.getName())
-                                || "showBar".equals(candidate.getName()))) {
-                            chosen = candidate;
-                            count++;
-                        }
-                    }
-                    virtual.add(chosen);
-                }
-                if (count != 2) throw new IllegalStateException("Unexpected release handle methods");
-                pool.internClass(new ImmutableClassDef(type,cls.getAccessFlags(),cls.getSuperclass(),
-                        cls.getInterfaces(),cls.getSourceFile(),cls.getAnnotations(),cls.getStaticFields(),
-                        cls.getInstanceFields(),cls.getDirectMethods(),virtual));
-                continue;
-            }
             int inner = type.indexOf('$');
             if (replaced.contains(type) || (inner >= 0 && replaced.contains(type.substring(0, inner) + ";"))) continue;
             pool.internClass(cls);
@@ -167,10 +139,7 @@ public class Merge {
         DexBackedDexFile check = DexFileFactory.loadDexFile(out, op);
         verifyBundledCalls(check);
         for (String value : check.getStringSection()) {
-            // The old directory name is used only to migrate/retain existing
-            // logs. It is never used for new storage or IPC.
-            if (!rename(value).equals(value) && !"ev6-ccnc_media-prototype".equals(value))
-                throw new IllegalStateException("Unmigrated media name: " + value);
+            if (!rename(value).equals(value) && !"ev6-ccnc_media-prototype".equals(value)) throw new IllegalStateException("Unmigrated media name: " + value);
         }
     }
 }

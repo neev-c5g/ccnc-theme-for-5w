@@ -1,1 +1,0 @@
-package android.content; import android.net.Uri;import android.os.Bundle; public class ContentResolver {public volatile android.os.ResultReceiver host;public Bundle call(Uri uri,String method,String arg,Bundle extras){Bundle b=new Bundle();b.putParcelable("host",host);return b;}}

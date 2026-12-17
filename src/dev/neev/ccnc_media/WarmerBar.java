@@ -22,7 +22,6 @@ final class WarmerBar {
     private static BottomMediaView original;
     private static float originalAlpha;
     static boolean isShowing(){return snapshot!=null;}
-    static void invalidateTracked(){BottomMediaView view=bar.get();if(view!=null)view.invalidate();}
     static void track(BottomMediaView v){bar=new WeakReference<>(v);}
     static void untrack(BottomMediaView v){if(bar.get()==v){clear();bar.clear();}}
     static ComponentName top(Activity a){

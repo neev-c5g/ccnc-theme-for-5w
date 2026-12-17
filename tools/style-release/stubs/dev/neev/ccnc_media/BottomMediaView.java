@@ -1,0 +1,1 @@
+package dev.neev.ccnc_media; class BottomMediaView { static final class CarPlayBadge { static String artist(String s){return s;} static CarPlayBadge addTo(android.widget.LinearLayout l,boolean light){return null;} } }
