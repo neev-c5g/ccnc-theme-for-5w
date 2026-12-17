@@ -57,12 +57,11 @@
     rowEl.className = 'swipe-row';
     const swipe = document.createElement('button');
     swipe.type = 'button'; swipe.id = 'swipeUp'; swipe.textContent = '▲ 아래에서 위로 밀기';
-    swipe.title = '하단바 가운데를 아래에서 위로 미는 동작 (열선 / 통풍 열기)';
+    swipe.title = '하단바 가운데를 아래에서 위로 미는 동작. 무엇이 열릴지는 설정의 하단바 탭 "하단 중앙 스와이프"에서 고릅니다.';
     swipe.onclick = () => {
+      if (typeof window.simSwipeAction === 'function') { window.simSwipeAction(); return; }
       const layer = document.querySelector('#warmerLayer');
-      if (layer && !layer.hidden) { setWarmer(false); return; }
-      if (typeof showPanel === 'function') showPanel('');
-      setWarmer(true);
+      setWarmer(layer ? layer.hidden : true);
     };
     rowEl.append(swipe);
     screen.after(rowEl);

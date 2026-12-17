@@ -266,3 +266,19 @@ header:has(.simulation-note){display:block}.simulation-note{margin:4px 0 0;font-
 .screen>.air-clean-notice{--ui-r:.520833cqw;--ui-r-small:.520833cqw}.screen.notice-pleos>.air-clean-notice{--ui-r:1.25cqw;--ui-r-small:.729167cqw}
 /* 분할 위젯 모서리는 분할 위젯 스타일을 따름(음성인식 스타일과 분리) */
 .screen .split-preview{--ui-corner:10px}.screen.style-pleos .split-preview{--ui-corner:24px}
+
+/* 목록 편집 개선(2026-12-17): 끌어서 옮기기 */
+.composition-list,.settings-body .shortcut-editor>.composition-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.composition-list .compose-hint{grid-column:1/-1;margin:0;font-size:12px;opacity:.75}
+.composition-list section{padding:6px;border:1px dashed var(--line);border-radius:10px;min-height:120px;align-self:stretch}
+.composition-list section.drop-zone{border-color:var(--accent,#7fd4c6);background:#7fd4c61a}
+.composition-list h4{margin:2px 4px 6px;font-size:13px}
+.composition-list section>div{gap:6px;padding:6px 8px;margin-bottom:4px;min-height:44px;border:1px solid var(--line);border-radius:8px;cursor:grab}
+.composition-list section>div.fixed{cursor:default}
+.composition-list section>div.dragging{opacity:.4}
+.composition-list section>div.drop-before{box-shadow:0 -3px 0 var(--accent,#7fd4c6)}
+.composition-list .compose-grip{font-style:normal;opacity:.55;font-size:16px;line-height:1}
+.composition-list button{min-width:2.4em;min-height:34px;padding:2px 8px}
+.composition-list button.compose-on{background:#1f5a4a;border-color:#55988d;color:#e6fff6}
+.composition-list button.compose-off{opacity:.85}
+@media(max-width:760px){.composition-list,.settings-body .shortcut-editor>.composition-list{grid-template-columns:1fr}}

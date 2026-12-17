@@ -121,6 +121,26 @@
   if (barPanel && barPreview) {
     const legend = barPanel.querySelector('fieldset.palette-options legend');
     if (legend) legend.textContent = '하단바 배경색';
+    // 하단 중앙 스와이프(차: 테마 설정의 "하단 중앙 스와이프", 값 none/apps/favorite/control/warm, 기본 열선·통풍)
+    const swipeKey = 'ccnc-simulator-center-swipe';
+    const swipeSelect = document.createElement('select');
+    swipeSelect.innerHTML = '<option value="none">사용 안 함</option><option value="apps">Apps</option><option value="favorite">특정 앱</option><option value="control">미디어 재생·일시정지</option><option value="warm">열선 / 통풍</option>';
+    try { swipeSelect.value = localStorage.getItem(swipeKey) || 'warm'; } catch { swipeSelect.value = 'warm'; }
+    if (!swipeSelect.value) swipeSelect.value = 'warm';
+    const swipeNames = { none: '사용 안 함', apps: 'Apps', favorite: '특정 앱', control: '미디어 재생·일시정지', warm: '열선 / 통풍' };
+    const swipeLabel = () => { const b = document.querySelector('#swipeUp'); if (b) b.textContent = '▲ 아래에서 위로 밀기 · ' + swipeNames[swipeSelect.value]; };
+    swipeSelect.onchange = () => { try { localStorage.setItem(swipeKey, swipeSelect.value); } catch {} swipeLabel(); };
+    window.simSwipeAction = () => {
+      const mode = swipeSelect.value;
+      const layer = document.querySelector('#warmerLayer');
+      if (mode === 'warm') { setWarmer(layer ? layer.hidden : true); return; }
+      if (layer && !layer.hidden) setWarmer(false);
+      if (mode === 'apps') showPanel('Apps');
+      else if (mode === 'favorite') showPanel('택시미터기');
+      else if (mode === 'control' && typeof toggleMediaPlayback === 'function') toggleMediaPlayback();
+    };
+    barPanel.querySelector('summary')?.after(row('하단 중앙 스와이프', swipeSelect)) || barPanel.prepend(row('하단 중앙 스와이프', swipeSelect));
+    setTimeout(swipeLabel, 0);
     const tab = document.createElement('button');
     tab.type = 'button'; tab.id = 'tab-bar'; tab.textContent = '하단바'; tab.className = 'sl-only';
     tab.setAttribute('role', 'tab'); tab.setAttribute('aria-selected', 'false');

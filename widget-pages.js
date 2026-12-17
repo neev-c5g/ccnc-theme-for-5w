@@ -121,22 +121,46 @@
   const sdkOption=()=>{if(!select.querySelector('option[value="sdkclock"]')){const o=document.createElement('option');o.value='sdkclock';o.textContent=names.sdkclock;select.append(o);}};
   if(sdkInstalled)sdkOption();
   function composeList(container,entries,usedTitle='사용 중'){
+    // 2026-12-17: 끌어서 순서를 바꾸고, 다른 칸으로 끌어 켜고 끔. 버튼(↑ ↓ 추가 빼기)도 그대로 쓸 수 있음.
     container.className='composition-list';container.replaceChildren();
+    const hint=document.createElement('p');hint.className='compose-hint';
+    hint.textContent='끌어서 순서를 바꾸거나 옆 칸으로 옮기세요. 버튼으로도 됩니다.';container.append(hint);
+    const used=entries.filter(item=>item.enabled);
+    const dropOn=(src,enabled,index)=>{
+      if(!src)return;
+      if(enabled){if(src.enabled)src.moveTo&&src.moveTo(index);else src.enableAt&&src.enableAt(index);}
+      else if(src.enabled&&src.toggle)src.toggle();
+    };
     for(const enabled of [false,true]){
       const section=document.createElement('section'),heading=document.createElement('h4');
       heading.textContent=enabled?usedTitle:'사용 안 함';section.append(heading);container.append(section);
+      section.dataset.zone=enabled?'on':'off';
+      section.addEventListener('dragover',e=>{e.preventDefault();section.classList.add('drop-zone')});
+      section.addEventListener('dragleave',e=>{if(!section.contains(e.relatedTarget))section.classList.remove('drop-zone')});
+      section.addEventListener('drop',e=>{e.preventDefault();section.classList.remove('drop-zone');
+        dropOn(entries.find(x=>x.id===e.dataTransfer.getData('text/plain')),enabled,used.length)});
       for(const entry of entries.filter(item=>item.enabled===enabled)){
-        const row=document.createElement('div'),name=document.createElement('span');
-        name.textContent=entry.name;row.append(name);section.append(row);
-        const action=(text,label,handler)=>{
-          const button=document.createElement('button');button.type='button';button.textContent=text;
+        const row=document.createElement('div'),grip=document.createElement('i'),name=document.createElement('span');
+        grip.className='compose-grip';grip.textContent='≡';grip.setAttribute('aria-hidden','true');
+        name.textContent=entry.name;row.append(grip,name);section.append(row);
+        const movable=enabled?Boolean(entry.moveTo||entry.toggle):Boolean(entry.enableAt||entry.toggle);
+        row.draggable=movable;row.classList.toggle('fixed',!movable);
+        row.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain',entry.id);e.dataTransfer.effectAllowed='move';row.classList.add('dragging')});
+        row.addEventListener('dragend',()=>{row.classList.remove('dragging');container.querySelectorAll('.drop-before,.drop-zone').forEach(el=>el.classList.remove('drop-before','drop-zone'))});
+        row.addEventListener('dragover',e=>{e.preventDefault();e.stopPropagation();if(enabled)row.classList.add('drop-before');else section.classList.add('drop-zone')});
+        row.addEventListener('dragleave',()=>row.classList.remove('drop-before'));
+        row.addEventListener('drop',e=>{e.preventDefault();e.stopPropagation();row.classList.remove('drop-before');section.classList.remove('drop-zone');
+          const src=entries.find(x=>x.id===e.dataTransfer.getData('text/plain'));
+          if(src&&src.id!==entry.id)dropOn(src,enabled,used.indexOf(entry));});
+        const action=(text,label,handler,cls)=>{
+          const button=document.createElement('button');button.type='button';button.textContent=text;if(cls)button.className=cls;
           button.setAttribute('aria-label',entry.name+' '+label);button.disabled=!handler;
           if(handler)button.onclick=()=>{handler();container.querySelector('[data-id="'+entry.id+'"] button:not(:disabled)')?.focus()};
           row.append(button);
         };
         row.dataset.id=entry.id;
         if(enabled){action('↑','위로',entry.up);action('↓','아래로',entry.down);}
-        action(entry.required?'필수':enabled?'끄기':'켜기',entry.required?'항상 사용':enabled?'끄기':'켜기',entry.toggle);
+        action(entry.required?'필수':enabled?'빼기':'＋ 추가',entry.required?'항상 사용':enabled?'끄기':'켜기',entry.toggle,enabled?'compose-off':'compose-on');
       }
     }
   }
@@ -165,7 +189,9 @@
     composeList(manager.lastElementChild,[...labels,...allPages.filter(id=>!labels.includes(id))].map(id=>{
       const i=labels.indexOf(id),enabled=i>=0;
       const move=delta=>change(()=>{[labels[i],labels[i+delta]]=[labels[i+delta],id]});
+      const place=to=>{const from=labels.indexOf(id);if(from>=0)labels.splice(from,1);labels.splice(from>=0&&to>from?to-1:to,0,id)};
       return {id,name:names[id],enabled,required:id==='clock',up:i>0&&move(-1),down:enabled&&i<labels.length-1&&move(1),
+        moveTo:enabled&&(to=>change(()=>place(to))()),enableAt:!enabled&&(to=>change(()=>place(to))()),
         toggle:id!=='clock'&&change(()=>{labels=enabled?labels.filter(k=>k!==id):[...labels,id]})};
     }));
     if(!labels.includes(select.value))select.value=labels[0]||'';
@@ -687,14 +713,17 @@
     const needed=active.reduce((sum,id)=>sum+roomyHeight(id),0)+Math.max(0,active.length-1)*6;
     display.classList.toggle('rail-dense',needed>(coversFooter?720:635)-32);
     const usedSlots=active.reduce((sum,id)=>sum+slotCost(id),0);
-    const change=fn=>()=>{fn();saveLayout();applyLayout()};
+    // 추천 배치에서 손대면 그 배치를 '내 구성'으로 가져와 바로 고침(예전엔 '내 구성'을 먼저 골라야 했음)
+    const change=fn=>()=>{if(preset.value!=='custom'){preset.value='custom';try{localStorage.setItem(presetKey,'custom')}catch{}}fn();saveLayout();applyLayout()};
     const entries=order.map(id=>{
       const [,name,element]=items.find(item=>item[0]===id);
       const enabled=!hidden.has(id),i=active.indexOf(id);
       element.hidden=!enabled;shortcuts.append(element);
       const move=delta=>change(()=>{const a=order.indexOf(id),b=order.indexOf(active[i+delta]);[order[a],order[b]]=[order[b],order[a]]});
-      const editable=preset.value==='custom';
+      const editable=true;
+      const place=to=>{const target=active.filter(k=>k!==id)[to>active.indexOf(id)&&active.includes(id)?to-1:to];order.splice(order.indexOf(id),1);order.splice(target===undefined?order.length:order.indexOf(target),0,id)};
       return {id,name:name+(slotCost(id)===2?' · 2칸':''),enabled,up:editable&&i>0&&move(-1),down:editable&&enabled&&i<active.length-1&&move(1),
+        moveTo:enabled&&(to=>change(()=>place(to))()),enableAt:!enabled&&usedSlots+slotCost(id)<=capacity()&&(to=>change(()=>{hidden.delete(id);place(to)})()),
         toggle:editable&&(enabled||usedSlots+slotCost(id)<=capacity())&&change(()=>enabled?hidden.add(id):hidden.delete(id))};
     });
     composeList(editor.querySelector(':scope > div'),entries,'사용 중 · '+usedSlots+'/'+capacity()+'칸');
