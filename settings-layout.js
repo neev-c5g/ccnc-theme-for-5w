@@ -1,0 +1,122 @@
+// Split settings app as on the car from 1.2.1: title, tabs and the on/off switch in one row,
+// five tabs (화면 / 스타일 / 알림 · 전화 / 위젯 / 공조바), one setting per line.
+(function init(tries) {
+  'use strict';
+  const dialog = document.querySelector('dialog.vehicle-settings');
+  const tabList = dialog?.querySelector('.settings-tabs');
+  const form = dialog?.querySelector('#split-controls');
+  const deck = dialog?.querySelector('.control-deck');
+  const heading = dialog?.querySelector('.settings-heading');
+  const source = text => [...document.querySelectorAll('.test-toolbar label')]
+    .find(label => label.textContent.trim().startsWith(text))?.querySelector('select');
+  const sources = { split: source('분할·알림 스타일'), drawer: source('앱서랍 스타일'), voice: source('음성인식 스타일'), mode: source('화면 모드') };
+  const ready = dialog && tabList && form && deck && heading && tabList.querySelector('#tab-climate') && Object.values(sources).every(Boolean);
+  if (!ready) { if (tries < 60) setTimeout(() => init(tries + 1), 100); return; }
+  if (dialog.dataset.layout) return;
+  dialog.dataset.layout = '5tabs';
+
+  // header: title · tabs · switch · close
+  const close = [...heading.querySelectorAll('button')].pop();
+  heading.querySelector('h2').after(tabList);
+  // The real switch stays in the form (other scripts read it there); the header shows a linked copy.
+  const master = form.querySelector('.master-switch');
+  const real = master?.querySelector('input');
+  if (real) {
+    master.hidden = true;
+    const copy = document.createElement('label');
+    copy.className = 'master-switch sl-only';
+    const box = document.createElement('input');
+    box.type = 'checkbox'; box.setAttribute('role', 'switch'); box.checked = real.checked;
+    box.onchange = () => { if (real.checked !== box.checked) real.click(); };
+    real.addEventListener('change', () => { box.checked = real.checked; });
+    copy.append('사용', box);
+    heading.insertBefore(copy, close);
+  }
+
+  const row = (label, control) => { const l = document.createElement('label'); l.className = 'option-row'; l.append(label, control); return l; };
+  const proxy = (label, from) => {
+    const select = document.createElement('select');
+    select.innerHTML = from.innerHTML; select.value = from.value;
+    select.onchange = () => { from.value = select.value; from.dispatchEvent(new Event('change', { bubbles: true })); };
+    from.addEventListener('change', () => { select.value = from.value; });
+    return row(label, select);
+  };
+  const section = (id, title) => {
+    const s = document.createElement('section');
+    s.id = id; s.className = 'control-card sl-only'; s.hidden = true; s.setAttribute('role', 'tabpanel');
+    const h = document.createElement('h3'); h.textContent = title; s.append(h);
+    return s;
+  };
+  const sub = text => { const h = document.createElement('h3'); h.textContent = text; return h; };
+
+  const style = section('settings-style', '스타일');
+  style.append(proxy('분할 위젯 · 알림 스타일', sources.split), proxy('앱 서랍 스타일', sources.drawer), proxy('음성인식 스타일', sources.voice));
+  style.append(sub('화면 모드와 배경색'), proxy('화면 모드', sources.mode));
+  const palette = form.querySelector('fieldset.palette-options');
+  if (palette) {
+    for (const control of palette.querySelectorAll('input,select')) control.setAttribute('form', 'split-controls');
+    style.append(palette);
+  }
+
+  const notice = section('settings-notice', '순정 알림 팝업');
+  const note = document.createElement('p');
+  note.textContent = '분할 패널을 고르면 순정 팝업 대신 오른쪽 카드로 보여 줍니다. 시뮬레이터에서는 아래 "알림 배너" 버튼으로 모양을 볼 수 있고, 이 탭의 선택은 표시만 됩니다.';
+  notice.append(note);
+  const choice = (label, off, on, chosen = 1) => {
+    const select = document.createElement('select');
+    select.innerHTML = `<option>${off}</option><option>${on}</option>`; select.selectedIndex = chosen;
+    return row(label, select);
+  };
+  for (const name of ['카플레이 알림', '지능형 공기 순환 알림', '운전자 위치 기억 알림', '빌트인 캠 알림', '음성인식 안내 알림', '블루투스 연결·해제 알림', '전화 안내 알림'])
+    notice.append(choice(name, '순정', '분할 패널'));
+  notice.append(sub('카플레이 · 전화'),
+    choice('카플레이 연결 시 화면', '그대로 두기', '카플레이로 이동', 0),
+    choice('카플레이 화면 위 분할 패널', '끄기', '오른쪽 손잡이로 열기'),
+    choice('전화 수신', '분할 화면 전체', '위쪽 배너 (받기·끊기)'));
+  form.after(style, notice);
+
+  // tabs
+  const mine = [['style', '스타일', style], ['notice', '알림 · 전화', notice]];
+  const stock = [...tabList.querySelectorAll('button')];
+  const display = tabList.querySelector('#tab-display');
+  tabList.querySelector('#tab-climate').textContent = '공조바';
+  let after = display;
+  for (const [id, label, panel] of mine) {
+    const tab = document.createElement('button');
+    tab.type = 'button'; tab.id = 'tab-' + id; tab.textContent = label; tab.className = 'sl-only';
+    tab.setAttribute('role', 'tab'); tab.setAttribute('aria-controls', panel.id); tab.setAttribute('aria-selected', 'false');
+    panel.setAttribute('aria-labelledby', tab.id);
+    tab.onclick = () => {
+      for (const other of stock) {
+        other.setAttribute('aria-selected', 'false');
+        const p = dialog.querySelector('#' + other.getAttribute('aria-controls')); if (p) p.hidden = true;
+      }
+      for (const [otherId, , otherPanel] of mine) {
+        const active = otherId === id;
+        tabList.querySelector('#tab-' + otherId).setAttribute('aria-selected', String(active));
+        otherPanel.hidden = !active;
+      }
+      dialog.querySelector('.settings-body').scrollTop = 0;
+    };
+    after.after(tab); after = tab;
+  }
+  for (const tab of stock) tab.addEventListener('click', () => {
+    for (const [id, , panel] of mine) { panel.hidden = true; tabList.querySelector('#tab-' + id).setAttribute('aria-selected', 'false'); }
+  }, true);
+
+  const css = document.createElement('style');
+  css.textContent = `
+  .vehicle-settings .settings-heading{gap:12px;padding:6px 14px}
+  .vehicle-settings .settings-heading h2{margin-right:6px;white-space:nowrap}
+  .vehicle-settings .settings-heading .settings-tabs{flex:1;border:0;padding:0;min-width:0}
+  .vehicle-settings .settings-heading .settings-tabs button{border:0;white-space:nowrap}
+  .vehicle-settings .settings-heading .master-switch{display:flex;align-items:center;border:0;min-height:0;padding:0;gap:8px;flex:none;font-size:14px}
+  .vehicle-settings #split-controls .master-switch[hidden]{display:none}
+  .vehicle-settings #split-controls>h2{display:none}
+  .vehicle-settings .sl-only h3{margin:10px 8px 2px;font-size:13px;color:var(--accent,#7fd4c6)}
+  .vehicle-settings .sl-only h3:first-child{margin-top:0}
+  .vehicle-settings .sl-only>p{margin:2px 8px 6px;font-size:12px;opacity:.75}
+  .vehicle-settings .sl-only[hidden],.vehicle-settings.theme-config .sl-only{display:none!important}
+  `;
+  document.head.append(css);
+})(0);
