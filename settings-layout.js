@@ -139,7 +139,9 @@
       else if (mode === 'favorite') showPanel('택시미터기');
       else if (mode === 'control' && typeof toggleMediaPlayback === 'function') toggleMediaPlayback();
     };
-    barPanel.querySelector('summary')?.after(row('하단 중앙 스와이프', swipeSelect)) || barPanel.prepend(row('하단 중앙 스와이프', swipeSelect));
+    const swipeRow = row('하단 중앙 스와이프', swipeSelect);
+    const summary = barPanel.querySelector('summary');
+    if (summary) summary.after(swipeRow); else barPanel.prepend(swipeRow);
     setTimeout(swipeLabel, 0);
     const tab = document.createElement('button');
     tab.type = 'button'; tab.id = 'tab-bar'; tab.textContent = '하단바'; tab.className = 'sl-only';
