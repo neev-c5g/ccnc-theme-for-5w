@@ -31,6 +31,20 @@
     .warm-seats button{width:70%;justify-self:center;min-height:76px;border:0;border-radius:10px;background:#50616d;color:#f5f6f4;font-size:30px;transition:transform .1s,filter .1s;touch-action:manipulation}
     .warm-seats button:active{transform:scale(.96);filter:brightness(.8)}.warm-seats .wheel{grid-column:1/-1;justify-self:center;width:35%}
     .warm-seats [data-seat="1"] svg,.warm-seats [data-seat="3"] svg{transform:scaleX(-1)}.warm-seats svg{width:42px;height:42px;vertical-align:middle}.warm-seats .steps{display:inline-flex;flex-direction:column-reverse;gap:3px;margin-left:15px;vertical-align:middle}.warm-seats i{width:16px;height:5px;background:#82919a;border-radius:2px}.warm-seats .wheel[aria-pressed=true] i,.warm-seats i.on{background:#ffbc88}.warm-seats .cool i.on{background:#8ee2fa}.warm-seats [aria-pressed=true]{color:#ffbc88}.warm-seats .cool[aria-pressed=true]{color:#8ee2fa}
+    /* 1.2.1: the buttons follow the mode and the style, as on the car */
+    :host([night]:not([pleos])) .warm-seats button{background:#354651}
+    :host([pleos]) .warm-seats button{background:#f0f0f3;color:#1b1e22;border:1px solid #e4e4e8;border-radius:24px}
+    :host([pleos]) .warm-seats i{background:#b4b8bf}
+    :host([pleos]) .warm-seats .wheel[aria-pressed=true] i,:host([pleos]) .warm-seats i.on{background:#e46a1f}
+    :host([pleos]) .warm-seats .cool i.on{background:#1795c4}
+    :host([pleos]) .warm-seats [aria-pressed=true]{color:#e46a1f}
+    :host([pleos]) .warm-seats .cool[aria-pressed=true]{color:#1795c4}
+    :host([pleos][night]) .warm-seats button{background:#313236;color:#f3f5f4;border-color:#444549}
+    :host([pleos][night]) .warm-seats i{background:#82919a}
+    :host([pleos][night]) .warm-seats .wheel[aria-pressed=true] i,:host([pleos][night]) .warm-seats i.on{background:#ffbc88}
+    :host([pleos][night]) .warm-seats .cool i.on{background:#8ee2fa}
+    :host([pleos][night]) .warm-seats [aria-pressed=true]{color:#ffbc88}
+    :host([pleos][night]) .warm-seats .cool[aria-pressed=true]{color:#8ee2fa}
     .demoPage.card{justify-content:flex-start;padding:22px 28px 18px;text-align:left}.sc-title{font-size:22px;font-weight:700}
     .sc-big{display:flex;align-items:flex-end;gap:6px;margin-top:14px}.sc-big strong{font-size:60px;font-weight:400;line-height:1}.sc-big span{font-size:22px;margin-bottom:6px;opacity:.62}
     .sc-sub{font-size:18px;margin-top:6px;line-height:1.35}.sc-rows{flex:1;min-height:0;margin-top:12px}.sc-rows div{display:flex;gap:12px;padding:7px 0;font-size:17px}
