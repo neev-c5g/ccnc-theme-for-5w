@@ -267,6 +267,14 @@
         +'<div class="wth-chips"><i>강수 30%</i><i>습도 62%</i><i>미세먼지 좋음</i></div><div class="wth-hours">'+hour('지금',8)+hour('오후 7시',6)+hour('오후 10시',6)+'</div>'
         +'<div class="wth-foot"><span>4:09 PM 기준</span><div class="rw-sub">‹ <u class="on"></u><u></u> ›</div></div>';
     }
+    if(id==='clock'){
+      // 차처럼 지금 시각과 오늘 날짜를 보여 줌(예전엔 고정된 그림과 "11월 30일 월요일")
+      const now=new Date(),mm=now.getMinutes()*6,hh=(now.getHours()%12)*30+now.getMinutes()/2;
+      let t='';for(let i=0;i<12;i++)t+='<path transform="rotate('+i*30+' 220 220)" d="M220 34v'+(i%3===0?17:7)+'" />';
+      page.innerHTML='<svg viewBox="0 0 440 440"><circle cx="220" cy="220" r="210" fill="#384046"/><g stroke="#f5f6f5" stroke-width="8" stroke-linecap="round">'+t
+        +'<path stroke-width="12" transform="rotate('+hh+' 220 220)" d="M220 220v-105"/><path stroke-width="9" transform="rotate('+mm+' 220 220)" d="M220 220v-160"/></g><circle cx="220" cy="220" r="13" fill="white"/></svg>'
+        +'<span>'+(now.getMonth()+1)+'월 '+now.getDate()+'일 '+'일월화수목금토'[now.getDay()]+'요일</span>';
+    }
     if(id==='frame'){
       if(!stockReceived.includes('frame'))page.innerHTML='<div class="fr-empty">휴대폰의 마이현대 앱에서 이미지 업로드 후<br>디지털 액자 설정에서 업데이트 하십시오.</div>';
       else{
