@@ -42,7 +42,10 @@
 
 ## 설치
 
-HMG-API 1.0.2 이상이 필요합니다.
+**설치 필요조건 (작동이 확인된 환경)**
+
+- NEMESIS 1.17.3
+- HMG-API 1.1.0 (필수)
 
 1. [웹 시뮬레이터](https://neev-c5g.github.io/new-gen-theme-for-5w/)에서 화면과 설정을 먼저 눌러 봅니다.
 2. [릴리스](https://github.com/neev-c5g/new-gen-theme-for-5w/releases/latest)에서 `new-gen-theme-for-5w-<버전>.zip`을 받습니다. 압축은 풀지 않습니다.
