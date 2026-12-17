@@ -125,8 +125,8 @@
     const swipeKey = 'ccnc-simulator-center-swipe';
     const swipeSelect = document.createElement('select');
     swipeSelect.innerHTML = '<option value="none">사용 안 함</option><option value="apps">Apps</option><option value="favorite">특정 앱</option><option value="control">미디어 재생·일시정지</option><option value="warm">열선 / 통풍</option>';
-    try { swipeSelect.value = localStorage.getItem(swipeKey) || 'warm'; } catch { swipeSelect.value = 'warm'; }
-    if (!swipeSelect.value) swipeSelect.value = 'warm';
+    try { swipeSelect.value = localStorage.getItem(swipeKey) || 'apps'; } catch { swipeSelect.value = 'apps'; }
+    if (!swipeSelect.value) swipeSelect.value = 'apps';
     const swipeNames = { none: '사용 안 함', apps: 'Apps', favorite: '특정 앱', control: '미디어 재생·일시정지', warm: '열선 / 통풍' };
     const swipeLabel = () => { const b = document.querySelector('#swipeUp'); if (b) b.textContent = '▲ 아래에서 위로 밀기 · ' + swipeNames[swipeSelect.value]; };
     swipeSelect.onchange = () => { try { localStorage.setItem(swipeKey, swipeSelect.value); } catch {} swipeLabel(); };

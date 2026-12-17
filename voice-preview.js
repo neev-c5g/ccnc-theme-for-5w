@@ -71,7 +71,7 @@
   const uiLabel=document.createElement('label');uiLabel.textContent='분할 위젯 스타일 ';
   const ui=document.createElement('select');ui.setAttribute('aria-label','스타일');
   ui.innerHTML='<option value="ccnc">ccNC</option><option value="pleos">Pleos</option>';
-  ui.value=localStorage.getItem('ccnc-simulator-ui-style')||'pleos';
+  ui.value=localStorage.getItem('ccnc-simulator-ui-style')||'ccnc';
   const applyUi=()=>{screen.classList.toggle('style-pleos',ui.value==='pleos');localStorage.setItem('ccnc-simulator-ui-style',ui.value);};
   ui.addEventListener('change',applyUi);applyUi();uiLabel.append(ui);
   // 알림 스타일(notice-style, 분리 2026-12-17): 알림 배너·전화 배너·공기청정 알림의 색과 모서리. 처음엔 분할 위젯 스타일에서 가져옴.
@@ -85,7 +85,7 @@
   const styleLabel=document.createElement('label');styleLabel.textContent='음성인식 스타일 ';
   const style=document.createElement('select');style.setAttribute('aria-label','음성인식 스타일');
   style.innerHTML='<option value="ccnc">ccNC</option><option value="pleos">Pleos</option>';
-  style.value=localStorage.getItem('ccnc-simulator-voice-style')||'pleos';
+  style.value=localStorage.getItem('ccnc-simulator-voice-style')||'ccnc';
   const apply=()=>{screen.classList.toggle('voice-pleos',style.value==='pleos');localStorage.setItem('ccnc-simulator-voice-style',style.value);};
   style.addEventListener('change',apply);apply();styleLabel.append(style);
   // 앱서랍 스타일(분리, 테마 1.0.13·설정앱 1.0.5): 기본 Pleos

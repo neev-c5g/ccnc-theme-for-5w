@@ -313,7 +313,7 @@
   const modeLabel=document.createElement('label');
   modeLabel.textContent='열선 / 통풍 표시 ';
   const mode=document.createElement('select');
-  mode.innerHTML='<option value="stock">순정</option><option value="popup" selected>ccNC 스타일 팝업</option><option value="split">분할화면 위젯</option>';
+  mode.innerHTML='<option value="stock">순정</option><option value="popup">ccNC 스타일 팝업</option><option value="split" selected>분할화면 위젯</option>';
   mode.name='warmerDisplay';modeLabel.append(mode);warmerToggle.after(modeLabel);
   let previousOpen=false, warmerOpen=false, closingTimer;
   warmerToggle.onclick=()=>{
