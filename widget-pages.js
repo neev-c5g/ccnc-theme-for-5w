@@ -45,6 +45,11 @@
     .pow-big{margin-top:44px;display:flex;align-items:baseline;gap:10px}.pow-big strong{font-size:46px}.pow-big span{font-size:18px;opacity:.75}
     .pow-bar{display:flex;height:22px;border-radius:11px;overflow:hidden;margin:10px 0 16px}
     .pow-row{display:flex;align-items:center;gap:12px;height:52px;font-size:19px}.pow-row i{width:14px;height:14px;border-radius:50%}.pow-row b{flex:1;font-weight:700}.pow-row span{opacity:.7;width:110px;text-align:right}.pow-row em{font-style:normal;font-weight:700;width:64px;text-align:right}
+    .wth-now{display:flex;align-items:center;gap:26px;margin:22px 0 14px 8px}.wth-now svg{width:104px;height:72px}.wth-now strong{display:block;font-size:60px;font-weight:700;line-height:1}.wth-now b{display:block;font-size:19px;margin-top:6px}.wth-now span{font-size:16px;opacity:.7}
+    .wth-chips{display:flex;gap:10px;margin:4px 0 14px}.wth-chips i{font-style:normal;font-size:15px;padding:5px 12px;border-radius:14px;background:#ffffff1f}
+    .wth-hours{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;border-top:1px solid #ffffff2b;padding-top:10px}.wth-hours small{display:block;font-size:14px;opacity:.7}.wth-hours svg{width:44px;height:30px;margin:6px 0 2px}.wth-hours b{font-size:17px}
+    .wth-foot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;font-size:15px}.wth-foot>span{opacity:.7}.wth-foot .rw-sub{margin:0}
+    :host([pleos]:not([night])) .wth-chips i{background:#0000000f}:host([pleos]:not([night])) .wth-hours{border-color:#00000022}
     .demoPage.cmp{align-items:stretch}.cmp-dial{width:230px;height:230px;align-self:center;margin-top:-6px}
     .cmp-dir{display:flex;justify-content:center;align-items:baseline;gap:12px;margin-top:8px}.cmp-dir strong{font-size:52px;font-weight:700}.cmp-dir span{font-size:28px;opacity:.75}
     .cmp-info{text-align:center;font-size:19px;opacity:.75;margin-top:6px}.demoPage.cmp .rw-sub{justify-content:center}
@@ -253,6 +258,14 @@
         +'<path d="M100 2 L92 16 L108 16Z" fill="#e5534b"/><g font-size="19" font-weight="700" text-anchor="middle" fill="#fff"><text x="100" y="50">S</text><text x="42" y="107">E</text><text x="158" y="107">W</text><text x="100" y="162" fill="#e5534b">N</text></g>'
         +'<path d="M100 58 L92 100 L108 100Z" fill="#c9ced2"/><path d="M100 142 L92 100 L108 100Z" fill="#e5534b"/><circle cx="100" cy="100" r="5" fill="#fff"/></svg>'
         +'<div class="cmp-dir"><strong>남</strong><span>182°</span></div><div class="cmp-info">고도 38 m · 37.4842, 127.0346</div><div class="rw-sub">‹ <u class="on"></u><u></u><u></u> ›</div>';
+    }
+    if(id==='weather'&&received('weather')){
+      const cloud='<svg viewBox="0 0 64 44"><circle cx="44" cy="16" r="12" fill="#f5b942"/><path d="M14 40a11 11 0 0 1 2-21.8A15 15 0 0 1 45 20a10 10 0 0 1 3 20z" fill="#f2f4f5"/></svg>';
+      const hour=(t,d)=>'<div><small>'+t+'</small>'+cloud+'<b>'+d+'°</b></div>';
+      page.className='demoPage real wth';
+      page.innerHTML='<div class="rw-title">날씨 · 서울 강남구</div><div class="wth-now">'+cloud+'<div><strong>8°</strong><b>구름 조금</b><span>최고 7° 최저 5°</span></div></div>'
+        +'<div class="wth-chips"><i>강수 30%</i><i>습도 62%</i><i>미세먼지 좋음</i></div><div class="wth-hours">'+hour('지금',8)+hour('오후 7시',6)+hour('오후 10시',6)+'</div>'
+        +'<div class="wth-foot"><span>4:09 PM 기준</span><div class="rw-sub">‹ <u class="on"></u><u></u> ›</div></div>';
     }
     if(id==='frame'){
       if(!stockReceived.includes('frame'))page.innerHTML='<div class="fr-empty">휴대폰의 마이현대 앱에서 이미지 업로드 후<br>디지털 액자 설정에서 업데이트 하십시오.</div>';
