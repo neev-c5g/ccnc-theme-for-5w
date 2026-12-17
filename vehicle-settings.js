@@ -3,7 +3,7 @@ const openVehicleSettings = (() => {
   const dialog = document.createElement('dialog');
   dialog.className = 'vehicle-settings';
   dialog.setAttribute('aria-labelledby', 'settings-title');
-  dialog.innerHTML = '<div class="settings-heading"><h2 id="settings-title">New Gen Theme 설정</h2><button type="button" autofocus>닫기</button></div><div class="settings-body"></div>';
+  dialog.innerHTML = '<div class="settings-heading"><h2 id="settings-title">테마 설정</h2><button type="button" autofocus>닫기</button></div><div class="settings-body"></div>';
   const toolbar = document.querySelector('.test-toolbar');
   const deck = document.querySelector('.control-deck');
   const warmerMode = toolbar.querySelector('[name=warmerDisplay]')?.closest('label');
@@ -12,7 +12,7 @@ const openVehicleSettings = (() => {
   source.querySelector('select').setAttribute('form','split-controls');
   toolbar.firstElementChild.append(source);
   const app=document.createElement('button');
-  app.id='split-settings-app';app.type='button';app.textContent='New Gen Theme 설정';app.onclick=()=>dialog.open?dialog.close():show();
+  app.id='split-settings-app';app.type='button';app.textContent='테마 설정';app.onclick=()=>dialog.open?dialog.close():show();
   toolbar.append(app);
   screen.after(toolbar);
   dialog.querySelector('.settings-body').append(deck);
@@ -104,7 +104,7 @@ const openVehicleSettings = (() => {
   }
   document.addEventListener('change',refreshConnection);
   function show(additional=false) {
-    dialog.querySelector("h2").textContent=additional===true?"ccNC 테마 설정":"New Gen Theme 설정";
+    dialog.querySelector("h2").textContent=additional===true?"ccNC 테마 설정":"테마 설정";
     dialog.classList.toggle('theme-config',additional===true);
     themePreview.hidden=additional!==true;
     clearTimeout(volumeTimer);sampleVolume.hidden=true;refreshThemePreview();
