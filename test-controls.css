@@ -247,7 +247,7 @@ header:has(.simulation-note){display:block}.simulation-note{margin:4px 0 0;font-
 .screen:has(>.theme-config[open])>:is(footer,.volume-preview,.side-shortcuts,.drawer-grip,.split-preview){visibility:hidden}
 
 .air-clean-notice{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:35px;padding:14px 52px;background:#34445a;color:#f1f5f7;border-radius:22px;font-family:"Vehicle HD",sans-serif;font-weight:400;font-synthesis:none;font-size:37.3px;line-height:1.25;text-align:center;word-break:keep-all;pointer-events:none;animation:air-notice-in .24s ease-out both}
-.air-clean-notice svg{width:64px;height:64px;flex:none;fill:#80ceef}.screen.light>.air-clean-notice{background:#d9e3e4;color:#24343a}.screen.light>.air-clean-notice svg{fill:#08799c}
+.air-clean-notice svg{width:64px;height:64px;flex:none;fill:#80ceef}.screen.light>.air-clean-notice{background:#45545f;color:#f5f6f4}.screen.light>.air-clean-notice svg{fill:#8edcf4}
 .air-clean-notice[hidden]{display:none}.air-clean-notice.leaving{animation:air-notice-out .22s ease-in both}
 @keyframes air-notice-in{from{translate:100% 0}to{translate:0 0}}@keyframes air-notice-out{to{translate:100% 0}}
 @media(prefers-reduced-motion:reduce){.air-clean-notice,.air-clean-notice.leaving{animation:none}}

@@ -170,7 +170,7 @@
         // Pleos 확정 색(사용자 사진, 2026-12-16): 카드 + 1px 테두리
         ? (light ? '--sn-mono:#141414;--sn-bg:#f0f0f3;--sn-ink:#141414;--sn-sub:#656468;--sn-accent:#35a8ed;--sn-on:#fff;--sn-edge:#e4e4e8'
                  : '--sn-mono:#f4f5f8;--sn-bg:#313236;--sn-ink:#f4f5f8;--sn-sub:#9e9fa4;--sn-accent:#35a8ed;--sn-on:#fff;--sn-edge:#444549')
-        : (light ? '--sn-mono:#24343a;--sn-bg:#d9e3e4;--sn-ink:#24343a;--sn-sub:#4d6168;--sn-accent:#08799c;--sn-on:#fff'
+        : (light ? '--sn-mono:#f5f6f4;--sn-bg:#45545f;--sn-ink:#f5f6f4;--sn-sub:#d5dce0;--sn-accent:#8edcf4;--sn-on:#10202a'
                  : '--sn-mono:#fff;--sn-bg:#34445a;--sn-ink:#f1f5f7;--sn-sub:#aebdc6;--sn-accent:#80ceef;--sn-on:#10202a'));
     const ms = notice[5] === 'call' ? 0 : notice[4] ? 6500 : 4750;
     region.innerHTML = card(design.value, g, notice, ms);
