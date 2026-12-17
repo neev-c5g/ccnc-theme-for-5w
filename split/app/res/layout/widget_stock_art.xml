@@ -1,0 +1,11 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/sa_root" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:paddingLeft="26dp" android:paddingRight="26dp" android:paddingTop="22dp" android:paddingBottom="16dp" android:background="#ff16212a">
+ <TextView android:id="@+id/sa_title" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="22sp" android:textStyle="bold" android:textColor="#fff1f8f8" android:singleLine="true" android:ellipsize="end" android:includeFontPadding="false"/>
+ <ImageView android:id="@+id/sa_image" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginTop="12dp" android:scaleType="fitCenter" android:contentDescription="그림"/>
+ <TextView android:id="@+id/sa_text" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:textSize="17sp" android:textColor="#fff1f8f8" android:maxLines="3" android:ellipsize="end" android:lineSpacingExtra="3dp"/>
+ <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:orientation="horizontal" android:gravity="center_vertical">
+  <TextView android:id="@+id/sa_footer" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:textSize="13sp" android:textColor="#ff9ebac0" android:singleLine="true" android:ellipsize="end"/>
+  <TextView android:id="@+id/sa_prev" android:layout_width="44dp" android:layout_height="36dp" android:gravity="center" android:text="‹" android:textSize="26sp" android:textColor="#ff9ebac0" android:contentDescription="split.sub.previous" android:clickable="true"/>
+  <TextView android:id="@+id/sa_dots" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="13sp" android:textColor="#ff9ebac0" android:singleLine="true"/>
+  <TextView android:id="@+id/sa_next" android:layout_width="44dp" android:layout_height="36dp" android:gravity="center" android:text="›" android:textSize="26sp" android:textColor="#ff9ebac0" android:contentDescription="split.sub.next" android:clickable="true"/>
+ </LinearLayout>
+</LinearLayout>

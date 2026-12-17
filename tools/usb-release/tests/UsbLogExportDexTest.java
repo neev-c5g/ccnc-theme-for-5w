@@ -74,8 +74,6 @@ public final class UsbLogExportDexTest {
         int unchanged=0;
         for(ClassDef cls:renamed.getClasses()){
             if(cls.getType().equals(STORE) || cls.getType().startsWith(STORE.substring(0,STORE.length()-1)+"$"))continue;
-            // 1.0.5 replaces only the camera observer to stop its logcat warning.
-            if(cls.getType().startsWith("Ldev/neev/ccnc_media/CameraVisibility")){classes.remove(cls.getType());continue;}
             ClassDef output=classes.remove(cls.getType());
             if(output==null || !Arrays.equals(canonical(cls),canonical(output)))
                 throw new IllegalStateException("Unexpected class modification "+cls.getType());

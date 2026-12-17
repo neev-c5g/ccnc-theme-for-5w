@@ -1,0 +1,14 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/cp_root" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:paddingLeft="28dp" android:paddingRight="28dp" android:paddingTop="22dp" android:paddingBottom="18dp" android:background="#ff16212a">
+ <TextView android:id="@+id/cp_title" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="22sp" android:textStyle="bold" android:textColor="#fff1f8f8" android:singleLine="true" android:includeFontPadding="false"/>
+ <ImageView android:id="@+id/cp_dial" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginTop="10dp" android:scaleType="fitCenter" android:contentDescription="나침반"/>
+ <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:orientation="horizontal" android:gravity="center_horizontal|bottom">
+  <TextView android:id="@+id/cp_dir" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="40sp" android:textColor="#fff1f8f8" android:singleLine="true" android:includeFontPadding="false"/>
+  <TextView android:id="@+id/cp_deg" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="8dp" android:layout_marginBottom="4dp" android:textSize="20sp" android:textColor="#ff9ebac0" android:singleLine="true"/>
+ </LinearLayout>
+ <TextView android:id="@+id/cp_info" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:gravity="center_horizontal" android:textSize="15sp" android:textColor="#ff9ebac0" android:maxLines="2" android:ellipsize="end"/>
+ <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center">
+  <TextView android:id="@+id/cp_prev" android:layout_width="44dp" android:layout_height="36dp" android:gravity="center" android:text="‹" android:textSize="26sp" android:textColor="#ff9ebac0" android:contentDescription="split.sub.previous" android:clickable="true"/>
+  <TextView android:id="@+id/cp_dots" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="13sp" android:textColor="#ff9ebac0" android:singleLine="true"/>
+  <TextView android:id="@+id/cp_next" android:layout_width="44dp" android:layout_height="36dp" android:gravity="center" android:text="›" android:textSize="26sp" android:textColor="#ff9ebac0" android:contentDescription="split.sub.next" android:clickable="true"/>
+ </LinearLayout>
+</LinearLayout>

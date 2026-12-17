@@ -97,15 +97,15 @@ final class VolumePanelHook {
   void dismiss(boolean restore){handler.removeCallbacks(timeout);cancelAnimation();if(restore){stock.setAlpha(stockAlpha);stock.setVisibility(stockVisibility);}if(added&&panel!=null){try{wm.removeViewImmediate(panel);}catch(RuntimeException ignored){}added=false;}panel=null;}
  }
  private static final class Panel extends View {
-  final Paint paint=new Paint(3);int value,min,max;boolean muted;int opacity=255;String label="미디어";Drawable typeIcon;
+  final Paint paint=new Paint(3);int value,min,max,custom;boolean muted,fiveW;int opacity=255;String label="미디어";Drawable typeIcon;
   Panel(Context c){super(c);setWillNotDraw(false);}
   void setOpacity(int alpha){opacity=Math.max(0,Math.min(255,alpha));invalidate();}
-  void update(int v,int low,int high,boolean isMuted,String text,int iconId){value=v;min=low;max=high;muted=isMuted;label=text;typeIcon=null;if(iconId!=0)try{typeIcon=getResources().getDrawable(iconId);}catch(RuntimeException ignored){}invalidate();}
+  void update(int v,int low,int high,boolean isMuted,String text,int iconId){String palette=AppSlot.volumePalette(getContext(),ThemeMode.isLight(getResources().getConfiguration().uiMode));fiveW="5w".equals(palette);custom=AppSlot.parseCustom(palette);value=v;min=low;max=high;muted=isMuted;label=text;typeIcon=null;if(iconId!=0)try{typeIcon=getResources().getDrawable(iconId);}catch(RuntimeException ignored){}invalidate();}
   @Override protected void onDraw(Canvas c){super.onDraw(c);float w=getWidth(),h=getHeight(),cy=h*.50f;int layer=c.saveLayerAlpha(0,0,w,h,opacity,Canvas.ALL_SAVE_FLAG);boolean light=(getResources().getConfiguration().uiMode&Configuration.UI_MODE_NIGHT_MASK)==Configuration.UI_MODE_NIGHT_NO;
-   int fg=0xfff1f5f8,accent=light?0xff8edcf4:0xff63d6f6;
-   paint.setStyle(Paint.Style.FILL);paint.setColor(light?0xff45545f:0xff24282d);c.drawRoundRect(new RectF(0,0,w,h+14),12,12,paint);
+   int fg=custom!=0?AppSlot.ink(AppSlot.inset(custom)):fiveW&&light?0xff212b2e:0xfff1f5f8,accent=custom!=0?(fg==0xffffffff?0xff8edcf4:0xff155575):fiveW&&light?0xff17617a:light?0xff8edcf4:0xff63d6f6;
+   paint.setStyle(Paint.Style.FILL);paint.setColor(custom!=0?AppSlot.inset(custom):fiveW?(light?0xffe1deda:0xff292a2b):(light?0xff45545f:0xff24282d));float radius=h*20f/85f;c.drawRoundRect(new RectF(0,0,w,h+radius),radius,radius,paint);
    paint.setColor(fg);paint.setTypeface(Typeface.create("devicedefault",Typeface.NORMAL));paint.setTextSize(h*.36f);paint.setTextAlign(Paint.Align.LEFT);float labelWidth=paint.measureText(label);if(labelWidth>w*.28f){paint.setTextSize(paint.getTextSize()*(w*.28f/labelWidth));labelWidth=paint.measureText(label);}float baseline=cy-(paint.ascent()+paint.descent())/2;c.drawText(label,w*.14f,baseline,paint);
-   float ih=h*1.07f,sx=Math.max(w*.265f,w*.14f+labelWidth+h*.12f);float shift=sx-w*.265f;Path speaker=new Path();speaker.moveTo(sx,cy-ih*.075f);speaker.lineTo(sx+ih*.08f,cy-ih*.075f);speaker.lineTo(sx+ih*.18f,cy-ih*.16f);speaker.lineTo(sx+ih*.18f,cy+ih*.16f);speaker.lineTo(sx+ih*.08f,cy+ih*.075f);speaker.lineTo(sx,cy+ih*.075f);speaker.close();if(typeIcon==null)c.drawPath(speaker,paint);else{int size=(int)(h*.38f);typeIcon.setBounds((int)sx,(int)(cy-size/2), (int)sx+size,(int)(cy+size/2));typeIcon.draw(c);}
+   float ih=h*1.07f,sx=Math.max(w*.265f,w*.14f+labelWidth+h*.12f);float shift=sx-w*.265f;Path speaker=new Path();speaker.moveTo(sx,cy-ih*.075f);speaker.lineTo(sx+ih*.08f,cy-ih*.075f);speaker.lineTo(sx+ih*.18f,cy-ih*.16f);speaker.lineTo(sx+ih*.18f,cy+ih*.16f);speaker.lineTo(sx+ih*.08f,cy+ih*.075f);speaker.lineTo(sx,cy+ih*.075f);speaker.close();if(typeIcon==null)c.drawPath(speaker,paint);else{int size=(int)(h*.38f);typeIcon.setBounds((int)sx,(int)(cy-size/2), (int)sx+size,(int)(cy+size/2));typeIcon.mutate().setColorFilter(fg,android.graphics.PorterDuff.Mode.SRC_IN);typeIcon.draw(c);}
    paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(2.7f);paint.setStrokeCap(Paint.Cap.ROUND);
    if(muted){
     paint.setColor(0xffff6976);

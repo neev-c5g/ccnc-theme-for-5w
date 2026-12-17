@@ -10,7 +10,7 @@ import android.widget.TextView;
 import android.graphics.drawable.GradientDrawable;
 
 /** Left and centre portion of the 1920-wide map bar; media owns its own window. */
-final class RouteBarView extends LinearLayout {
+final class RouteBarView extends LinearLayout implements MapPointActions.Listener {
     interface Actions {
         void back();
         void home();
@@ -30,16 +30,47 @@ final class RouteBarView extends LinearLayout {
     private final RouteSymbol destinationFlag = new RouteSymbol(1);
     private final View divider;
     private final LinearLayout pointRow;
+    private final MapPointEdgeCover pointEdge=new MapPointEdgeCover(this);
     private final TextView[] pointKeys=new TextView[4];
+    private static final String[] ACTION_NAMES={"목적지 설정","경유지 추가","위치 저장","주변 검색","안내 시작","경유지 추가","경로 탐색 옵션"};
     private final Runnable updatePoints=new Runnable(){public void run(){
-        MapPointActions.Row row=MapPointActions.current();
-        pointRow.setVisibility(row==null?GONE:VISIBLE);
-        strip.setVisibility(row==null?VISIBLE:GONE);
-        pointKeys[1].setVisibility(row!=null && row.count==3?GONE:VISIBLE);
-        postDelayed(this,180);
+        updatePointViews();postDelayed(this,180);
     }};
-    @Override protected void onAttachedToWindow(){super.onAttachedToWindow();updatePoints.run();}
-    @Override protected void onDetachedFromWindow(){removeCallbacks(updatePoints);super.onDetachedFromWindow();}
+    private void updatePointViews(){
+        MapPointActions.Row row=MapPointActions.current();
+        boolean preparing=MapPointActions.isPointPreparing();
+        boolean show=row!=null||preparing;
+        pointEdge.sync(show,row);
+        pointRow.setVisibility(show?VISIBLE:GONE);
+        strip.setVisibility(show?GONE:VISIBLE);
+        if(show)for(int i=0;i<pointKeys.length;i++){
+            TextView key=pointKeys[i];
+            if(row!=null&&i>=row.count){key.setVisibility(GONE);continue;}
+            int id=row==null?i:row.route ? newRouteAction(i) : row.label(i);
+            key.setVisibility(VISIBLE);
+            boolean enabled=row!=null&&row.enabledForLabel(id);
+            key.setEnabled(enabled);
+            key.setAlpha(enabled?1f:.42f);
+            key.setContentDescription(ACTION_NAMES[id]+(enabled?"":" 사용 불가"));
+            if(!Integer.valueOf(id).equals(key.getTag())){
+                key.setTag(Integer.valueOf(id));
+                if(id==4){
+                    android.text.SpannableString label=new android.text.SpannableString("\ufffc  "+ACTION_NAMES[id]);
+                    RouteSymbol arrow=new RouteSymbol(2);
+                    arrow.setBounds(0,0,24,24);
+                    label.setSpan(new android.text.style.ImageSpan(arrow,android.text.style.ImageSpan.ALIGN_BOTTOM),0,1,android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                    key.setText(label);
+                }else key.setText(ACTION_NAMES[id]);
+            }
+        }
+    }
+    // Stock hit targets use start, waypoint, options. ccNC presents options before waypoint.
+    private static int newRouteAction(int slot){return slot==0?4:slot==1?6:5;}
+    @Override protected void onAttachedToWindow(){super.onAttachedToWindow();MapPointActions.setListener(this);updatePoints.run();}
+    @Override protected void onDetachedFromWindow(){removeCallbacks(updatePoints);MapPointActions.clearListener(this);pointEdge.clear();super.onDetachedFromWindow();}
+    @Override protected void onWindowVisibilityChanged(int visibility){super.onWindowVisibilityChanged(visibility);if(visibility!=VISIBLE&&pointEdge!=null)pointEdge.clear();}
+    @Override protected void onVisibilityChanged(View changed,int visibility){super.onVisibilityChanged(changed,visibility);if(visibility!=VISIBLE&&pointEdge!=null)pointEdge.clear();}
+    @Override public void onPointStateChanged(){updatePointViews();}
     private int swipePointer = -1;
     private float swipeX, swipeY;
     @Override public boolean dispatchTouchEvent(android.view.MotionEvent event) {
@@ -110,30 +141,27 @@ final class RouteBarView extends LinearLayout {
         place.setIncludeFontPadding(false);
         place.setEllipsize(null);
         extra = button(strip, "", "추가 기능", 70, actions::shortcut);
-        for(TextView key:new TextView[]{cancel,extra}){
-            GradientDrawable circle=new GradientDrawable();
-            circle.setColor(0xff485969);circle.setCornerRadius(40);
-            key.setBackground(circle);key.getLayoutParams().height=68;
+        for(IconKey key:new IconKey[]{cancel,extra}){
+            key.setCircleColor(0xff485969);key.getLayoutParams().height=68;
         }
 
         pointRow=new LinearLayout(context);
         pointRow.setGravity(Gravity.CENTER_VERTICAL);
         pointRow.setVisibility(GONE);
-        LayoutParams panel=new LayoutParams(0,70,1);
+        LayoutParams panel=new LayoutParams(0,74,1);
         panel.setMargins(34,0,30,0);
         addView(pointRow,panel);
         String[] names={"목적지 설정","경유지 추가","위치 저장","주변 검색"};
         for(int i=0;i<names.length;i++){
-            final int action=i;
             TextView key=label(pointRow,0,26);
             pointKeys[i]=key;
             key.setGravity(Gravity.CENTER);
             key.setText(names[i]);
-            ((LayoutParams)key.getLayoutParams()).setMargins(4,0,4,0);
-            GradientDrawable shape=new GradientDrawable();shape.setCornerRadius(35);
-            shape.setColor(i==0?0xff257d89:0xff394854);
+            ((LayoutParams)key.getLayoutParams()).setMargins(8,0,8,0);
+            GradientDrawable shape=new GradientDrawable();shape.setCornerRadius(10);
+            shape.setColor(i==0?0xff107492:0xff2b394a);
             key.setBackground(shape);
-            key.setOnClickListener(v->MapPointActions.click((android.app.Activity)context,action));
+            key.setOnClickListener(v->{if(v.getTag() instanceof Integer)MapPointActions.click((android.app.Activity)context,(Integer)v.getTag());});
         }
         MapPointActions.install(context.getClassLoader());
         configure(Placement.STOCK, 7, "");
@@ -147,7 +175,7 @@ final class RouteBarView extends LinearLayout {
         return face;
     }
     private TextView label(LinearLayout row, int width, int size) {
-        TextView v = row==placeRow ? new PlaceLabel(getContext()) : new TextView(getContext());
+        TextView v = row==placeRow ? new PlaceLabel(getContext()) : row==pointRow ? new PointKey(getContext()) : new TextView(getContext());
         v.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, size);
         v.setTypeface(regular());
         v.setSingleLine(true);
@@ -207,19 +235,66 @@ final class RouteBarView extends LinearLayout {
         }
     }
 
+    private static int pressTint(int foreground){
+        return RouteButtonPalette.pressTint(foreground);
+    }
+    private static final class PointKey extends TextView {
+        private final android.graphics.Paint pressPaint=new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        PointKey(Context context){super(context);}
+        @Override protected void drawableStateChanged(){super.drawableStateChanged();invalidate();}
+        @Override protected void onDraw(android.graphics.Canvas canvas){
+            if(isPressed()&&isEnabled()){
+                pressPaint.setColor(pressTint(getCurrentTextColor()));
+                canvas.drawRoundRect(new android.graphics.RectF(0,0,getWidth(),getHeight()),10,10,pressPaint);
+            }
+            super.onDraw(canvas);
+        }
+    }
     private static final class IconKey extends TextView {
+        private final android.graphics.Paint pressPaint=new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        private final android.graphics.Paint circlePaint=new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        private boolean hasCircle;
+        private int circleColor;
+        private android.graphics.drawable.Drawable shortcutIcon;
+        private String shortcutTarget="";
+        void setShortcutTarget(String target){
+            if(target.equals(shortcutTarget))return;
+            shortcutTarget=target;shortcutIcon=null;
+            if(!target.isEmpty()){
+                android.content.ComponentName component=android.content.ComponentName.unflattenFromString(target);
+                android.content.pm.PackageManager pm=getContext().getPackageManager();
+                try{shortcutIcon=component==null?pm.getApplicationIcon(target):pm.getActivityIcon(component);}
+                catch(android.content.pm.PackageManager.NameNotFoundException ignored){}
+            }
+            invalidate();
+        }
         private RouteSymbol image;
         private int symbol=-1;
-        IconKey(Context context){super(context);}
+        IconKey(Context context){super(context);setBackgroundColor(android.graphics.Color.TRANSPARENT);}
+        void setCircleColor(int color){hasCircle=true;circleColor=color;invalidate();}
+        @Override protected void drawableStateChanged(){super.drawableStateChanged();invalidate();}
         void setSymbol(int type){
             if(type==symbol)return;
             symbol=type;image=new RouteSymbol(type);invalidate();
         }
         @Override protected void onDraw(android.graphics.Canvas canvas){
+            float radius=Math.min(34f,Math.min(getWidth(),getHeight())/2f);
+            if(hasCircle){
+                circlePaint.setColor(circleColor);
+                canvas.drawCircle(getWidth()/2f,getHeight()/2f,radius,circlePaint);
+            }
+            if(isPressed()&&isEnabled()){
+                pressPaint.setColor(pressTint(getCurrentTextColor()));
+                canvas.drawCircle(getWidth()/2f,getHeight()/2f,radius,pressPaint);
+            }
             if(image==null)return;
             int size=Math.min(34,Math.min(getWidth(),getHeight()));
             int left=(getWidth()-size)/2, top=(getHeight()-size)/2;
-            image.setBounds(left,top,left+size,top+size);image.draw(canvas);
+            // The built-in glyphs follow the active button ink; selected app
+            // icons retain their original colors.
+            image.setColorFilter(new android.graphics.PorterDuffColorFilter(getCurrentTextColor(),android.graphics.PorterDuff.Mode.SRC_IN));
+            android.graphics.drawable.Drawable drawable=shortcutIcon!=null?shortcutIcon:image;
+            drawable.setBounds(left,top,left+size,top+size);drawable.draw(canvas);
         }
     }
 
@@ -236,15 +311,26 @@ final class RouteBarView extends LinearLayout {
         back.setSymbol(mode==Placement.REPLACE_ARROW?symbol:5);
         back.setContentDescription(mode == Placement.REPLACE_ARROW || mode == Placement.KEEP_ARROW ? actionName : "뒤로가기");
         extra.setSymbol(symbol);
+        extra.setShortcutTarget(mode==Placement.RIGHT && symbol==7 && !"Apps".equals(actionName)?actionName:"");
         extra.setContentDescription(actionName);
         extra.setVisibility(mode == Placement.RIGHT ? View.VISIBLE : View.GONE);
         place.requestLayout();place.invalidate();
     }
 
-    void theme(boolean light){
-        setBackgroundColor(light?0xff50616d:0xff26343e);
-        for(int i=0;i<pointKeys.length;i++)((GradientDrawable)pointKeys[i].getBackground()).setColor(i==0?(light?0xff257d89:0xff296a77):(light?0xff394854:0xff1c2934));
-        ((GradientDrawable)strip.getBackground()).setColor(light?0xff394854:0xff1c2934);
+    void theme(boolean light,boolean fiveW,int custom){
+        int barColor=custom!=0?custom:fiveW?(light?0xfff5f2f0:0xff353638):(light?0xff50616d:0xff26343e);
+        setBackgroundColor(barColor);pointEdge.color(barColor);
+        int ink=custom!=0?RouteButtonPalette.ink(RouteButtonPalette.inset(custom)):fiveW&&light?0xff212b2e:0xfff3f4f1;
+        info.setTextColor(ink);place.setTextColor(ink);
+        placeIcon.setColorFilter(ink);
+        for(int i=0;i<getChildCount();i++){View child=getChildAt(i);if(child instanceof IconKey)((IconKey)child).setTextColor(custom!=0?RouteButtonPalette.ink(custom):ink);}
+        int circle=RouteButtonPalette.circle(light,fiveW,custom),circleInk=RouteButtonPalette.ink(circle);
+        for(IconKey key:new IconKey[]{cancel,extra}){
+            key.setCircleColor(circle);
+            key.setTextColor(circleInk);
+        }
+        for(int i=0;i<pointKeys.length;i++)((GradientDrawable)pointKeys[i].getBackground()).setColor(i==0?0xff107492:(light?0xff394854:0xff2b394a));
+        ((GradientDrawable)strip.getBackground()).setColor(custom!=0?AppSlot.inset(custom):fiveW?(light?0xffe1deda:0xff292a2b):(light?0xff394854:0xff1c2934));
     }
 
     @Override protected void onMeasure(int w,int h){
@@ -253,6 +339,9 @@ final class RouteBarView extends LinearLayout {
         float screen=width/(1f-BottomBarLayout.MEDIA_FRACTION);
         LayoutParams capsule=(LayoutParams)strip.getLayoutParams();
         capsule.setMargins(Math.round(screen*.032f),0,width - Math.round(screen*1401f/1920f),0);
+        LayoutParams actionParams=(LayoutParams)pointRow.getLayoutParams();
+        actionParams.setMargins(Math.round(screen*.032f),0,Math.round(screen*.021f),0);
+        actionParams.height=Math.round(MeasureSpec.getSize(h)*.87f);
         int height=MeasureSpec.getSize(h);
         capsule.height=Math.round(height*.89f);
         place.setPadding(Math.round(screen*.01f),0,0,4);

@@ -7,19 +7,24 @@ public final class UniversalEntry extends ModEntry {
  private final NavigationHooks base=new NavigationHooks();
  private dev.neev.edge.EdgeHandle edge;
  @Override public void zygoteInit(ModContext m)throws Throwable{base.zygoteInit(m);new NavKeySwap(m).install();new WarmerSwipe(m).install();new VolumePanelHook(m).install();}
- @Override public void onEnabled(ModContext m,boolean enabled)throws Throwable{base.onEnabled(m,enabled);if(edge!=null)edge.onEnabled(m,enabled);}
+ @Override public void onEnabled(ModContext m,boolean enabled)throws Throwable{base.onEnabled(m,enabled);if(edge!=null)edge.onEnabled(m,enabled);if(!enabled){SurroundHooks.disable();SurroundSensorObserver.disable();CameraVisibilityObserver.disable();}else CameraVisibilityObserver.enable();}
  @Override public void onSettingsChanged(ModContext m)throws Throwable{base.onSettingsChanged(m);}
  @Override public void appLoaded(final ModContext mod,final LoadedApp app)throws Throwable {
   base.appLoaded(mod,app);
   if(app==null||app.packageName==null)return;
+  if("com.hkmc.system.app.rearcamera".equals(app.packageName)){SurroundHooks.install(mod,app);SurroundSensorObserver.install(mod,app);CameraVisibilityObserver.install(mod,app);}
   if("com.android.systemui".equals(app.packageName))suppressStartupUsbNotices(mod,app);
+  if("com.android.btsettings".equals(app.packageName))BluetoothDisconnectNoticeFilter.install(mod,app);
+  if(SmartVentNoticePolicy.PACKAGE.equals(app.packageName))SmartVentNoticeObserver.install(mod,app);
   if("com.mobis.splitscreen.right".equals(app.packageName)){
    if(edge==null)edge=new dev.neev.edge.EdgeHandle();
    edge.appLoaded(mod,app);
    suppressStartupAvOff(mod,app);
    suppress(mod,app,"com.mobis.splitscreen.right.p.j","w",new Class<?>[0],new int[]{131});
    suppress(mod,app,"com.mobis.splitscreen.right.media.a","w",new Class<?>[0],new int[]{49});
-   suppress(mod,app,"com.mobis.splitscreen.right.v.a","eR",new Class<?>[0],new int[]{54});
+   // eR is the Bluetooth-audio OSD itself. The current mode can already have
+   // changed by the time a disconnect event reaches this method.
+   suppress(mod,app,"com.mobis.splitscreen.right.v.a","eR",new Class<?>[0],null);
    suppress(mod,app,"com.mobis.splitscreen.right.i.A","aa",new Class<?>[]{Boolean.TYPE},new int[]{2,3,4});
    suppress(mod,app,"com.mobis.splitscreen.right.i.D","aa",new Class<?>[]{Boolean.TYPE},new int[]{2,3,4});
    suppressConnectivity(mod,app);
@@ -68,17 +73,16 @@ public final class UniversalEntry extends ModEntry {
   StockBtControlBridge.install(mod,app);
   suppress(mod,app,"com.mobis.splitscreen.right.p.j","w",new Class<?>[0],new int[]{132});
   MelonArtBridge.install(mod,app);
-  try{Class<?> type=Class.forName("com.mobis.splitscreen.right.q",false,app.classLoader);Method show=type.getDeclaredMethod("w");if(Modifier.isStatic(show.getModifiers())||show.getReturnType()!=Void.TYPE)return;show.setAccessible(true);final long until=android.os.SystemClock.elapsedRealtime()+30000L;
-   Bridge.hookMethod(show,new MethodHook(){protected void beforeHookedMethod(Param p){if(mod.enabled()&&android.os.SystemClock.elapsedRealtime()<until){android.util.Log.i("ccNCStartupNotice","AV off startup popup suppressed");p.setResult(null);}}});
-   mod.log("startup AV off popup hook installed");
-  }catch(Exception e){mod.log("startup AV off popup hook unavailable");}catch(LinkageError e){mod.log("startup AV off popup hook unavailable");}
+  // q is SplitScreenViewAvOff; w() presents its transient AV-off OSD.
+  // It is also invoked after projection and Bluetooth disconnect, long after boot.
+  suppress(mod,app,"com.mobis.splitscreen.right.q","w",new Class<?>[0],null);
  }
  private static void suppressStartupUsbNotices(final ModContext mod,final LoadedApp app){
   UsbNoticeFilter.install(mod,app);
  }
  private static void suppress(final ModContext mod,final LoadedApp app,String name,String method,Class<?>[] args,final int[] modes){
   try {Class<?> cls=Class.forName(name,false,app.classLoader);Method target=cls.getDeclaredMethod(method,args);if(Modifier.isStatic(target.getModifiers())||target.getReturnType()!=Void.TYPE)return;target.setAccessible(true);
-   Bridge.hookMethod(target,new MethodHook(){protected void beforeHookedMethod(Param p){try{if(mod.enabled()&&in(AndroidRealMode.read(app.classLoader),modes))p.setResult(null);}catch(RuntimeException ignored){}catch(LinkageError ignored){}}});
+   Bridge.hookMethod(target,new MethodHook(){protected void beforeHookedMethod(Param p){try{if(mod.enabled()&&(modes==null||in(AndroidRealMode.read(app.classLoader),modes)))p.setResult(null);}catch(RuntimeException ignored){}catch(LinkageError ignored){}}});
   }catch(Exception e){mod.log("media popup hook unavailable: "+name);}catch(LinkageError e){mod.log("media popup hook unavailable: "+name);}
  }
  private static void suppressConnectivity(final ModContext mod,final LoadedApp app){

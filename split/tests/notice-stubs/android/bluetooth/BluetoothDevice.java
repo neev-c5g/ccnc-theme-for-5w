@@ -1,0 +1,1 @@
+package android.bluetooth; public class BluetoothDevice implements android.os.Parcelable {public static final String EXTRA_BOND_STATE="b",EXTRA_DEVICE="d",ACTION_BOND_STATE_CHANGED="a";public static final int BOND_NONE=10;public String getAddress(){return null;}public String getName(){return null;}}

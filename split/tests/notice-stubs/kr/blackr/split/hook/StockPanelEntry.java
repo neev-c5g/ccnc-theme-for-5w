@@ -1,0 +1,1 @@
+package kr.blackr.split.hook; import android.view.View; public class StockPanelEntry {public static volatile View root,rail;private static View window(String title,int type){return "CustomSplitClimateRail".equals(title)?rail:root;}}

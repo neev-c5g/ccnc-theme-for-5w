@@ -1,0 +1,1 @@
+package splitbar; public class ThemeModStatusReader {public enum State {ENABLED,DISABLED_OR_ABSENT,UNKNOWN} public static volatile State state=State.UNKNOWN; public static State read(){return state;}}

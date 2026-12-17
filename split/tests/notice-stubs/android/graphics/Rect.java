@@ -1,0 +1,1 @@
+package android.graphics; public class Rect { public int left,top,right,bottom; public boolean isEmpty(){return left>=right||top>=bottom;} public boolean intersect(Rect r){int l=Math.max(left,r.left),t=Math.max(top,r.top),rr=Math.min(right,r.right),bb=Math.min(bottom,r.bottom);if(l>=rr||t>=bb)return false;left=l;top=t;right=rr;bottom=bb;return true;} }

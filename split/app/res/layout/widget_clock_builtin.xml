@@ -1,0 +1,5 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/clock_root" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:gravity="center" android:padding="20dp" android:background="#ff16212a">
+ <ImageView android:id="@+id/clock_face" android:layout_width="220dp" android:layout_height="220dp" android:contentDescription="아날로그 시계" android:visibility="gone"/>
+ <TextView android:id="@+id/clock_time" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:text="--:--" android:textSize="56sp" android:textColor="#fff1f8f8" android:includeFontPadding="false"/>
+ <TextView android:id="@+id/clock_date" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:layout_marginTop="8dp" android:text="날짜" android:textSize="17sp" android:textColor="#ff9ebac0"/>
+</LinearLayout>

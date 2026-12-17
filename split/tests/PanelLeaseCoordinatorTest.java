@@ -1,0 +1,8 @@
+package kr.blackr.split.hook;
+import org.junit.Test;import static org.junit.Assert.*;
+public class PanelLeaseCoordinatorTest {
+ static class Harness implements PanelLeaseCoordinator.Window,PanelLeaseCoordinator.Clock {long now;int acquire,release;boolean fail;public boolean acquire(){acquire++;return true;}public boolean release(){release++;return !fail;}public long now(){return now;}}
+ @Test public void requiresReadyAndVerifiedArea(){Harness h=new Harness();PanelLeaseCoordinator c=new PanelLeaseCoordinator(h,h,2500);assertFalse(c.begin(false,true,false));assertEquals(0,h.acquire);assertTrue(c.begin(true,true,false));assertEquals(PanelLeaseCoordinator.State.WAIT_VERIFY,c.state());assertFalse(c.verified(false));assertEquals(PanelLeaseCoordinator.State.IDLE,c.state());assertEquals(1,h.release);}
+ @Test public void timeoutAndPriorityRestore(){Harness h=new Harness();PanelLeaseCoordinator c=new PanelLeaseCoordinator(h,h,2500);assertTrue(c.begin(true,true,false));assertTrue(c.verified(true));h.now=2499;assertTrue(c.renew(true,true,false,true));h.now=3000;assertFalse(c.renew(true,true,true,true));assertEquals(PanelLeaseCoordinator.State.IDLE,c.state());assertTrue(c.begin(true,true,false));h.now=5500;c.tick();assertEquals(PanelLeaseCoordinator.State.IDLE,c.state());}
+ @Test public void retriesFailedRestore(){Harness h=new Harness();PanelLeaseCoordinator c=new PanelLeaseCoordinator(h,h,2500);assertTrue(c.begin(true,true,false));h.fail=true;c.stop();assertEquals(PanelLeaseCoordinator.State.RESTORING,c.state());assertFalse(c.begin(true,true,false));h.fail=false;c.tick();assertEquals(PanelLeaseCoordinator.State.IDLE,c.state());assertEquals(2,h.release);}
+}

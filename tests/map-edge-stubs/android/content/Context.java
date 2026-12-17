@@ -1,0 +1,1 @@
+package android.content; import android.view.WindowManager; public class Context {public static final String WINDOW_SERVICE="window"; public final WindowManager wm=new WindowManager(); public Object getSystemService(String k){return wm;} public Object getContentResolver(){return this;}}

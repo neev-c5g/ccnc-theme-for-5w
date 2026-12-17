@@ -1,0 +1,60 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="kr.blackr.customsplit" android:versionCode="52" android:versionName="1.0.46">
+  <uses-sdk android:minSdkVersion="19" android:targetSdkVersion="19" />
+  <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+  <application android:label="분할화면 커스텀" android:allowBackup="false" android:icon="@drawable/ic_launcher" android:theme="@android:style/Theme.Holo.NoActionBar">
+    <service android:name="kr.blackr.split.clock.ClockWidgetService" android:exported="true" android:label="시계">
+      <intent-filter><action android:name="kr.blackr.customsplit.action.WIDGET_PROVIDER"/></intent-filter>
+      <meta-data android:name="kr.blackr.customsplit.widget.ID" android:value="clock"/>
+      <meta-data android:name="kr.blackr.customsplit.widget.TITLE" android:value="시계"/>
+      <meta-data android:name="kr.blackr.customsplit.widget.VERSION" android:value="1"/>
+    </service>
+    <service android:name="kr.blackr.split.stock.StockWeatherWidgetService" android:exported="true" android:label="날씨">
+      <intent-filter><action android:name="kr.blackr.customsplit.action.WIDGET_PROVIDER"/></intent-filter>
+      <meta-data android:name="kr.blackr.customsplit.widget.ID" android:value="stock_weather"/>
+      <meta-data android:name="kr.blackr.customsplit.widget.TITLE" android:value="날씨"/>
+      <meta-data android:name="kr.blackr.customsplit.widget.VERSION" android:value="1"/>
+    </service>
+    <service android:name="kr.blackr.split.stock.StockCalendarWidgetService" android:exported="true" android:label="일정">
+      <intent-filter><action android:name="kr.blackr.customsplit.action.WIDGET_PROVIDER"/></intent-filter>
+      <meta-data android:name="kr.blackr.customsplit.widget.ID" android:value="stock_calendar"/>
+      <meta-data android:name="kr.blackr.customsplit.widget.TITLE" android:value="일정"/>
+      <meta-data android:name="kr.blackr.customsplit.widget.VERSION" android:value="1"/>
+    </service>
+    <service android:name="kr.blackr.split.stock.StockEvWidgetService" android:exported="true" android:label="주행 가능 거리">
+      <intent-filter><action android:name="kr.blackr.customsplit.action.WIDGET_PROVIDER"/></intent-filter>
+      <meta-data android:name="kr.blackr.customsplit.widget.ID" android:value="stock_ev"/>
+      <meta-data android:name="kr.blackr.customsplit.widget.TITLE" android:value="주행 가능 거리"/>
+      <meta-data android:name="kr.blackr.customsplit.widget.VERSION" android:value="1"/>
+    </service>
+    <service android:name="kr.blackr.split.stock.StockFrameWidgetService" android:exported="true" android:label="디지털 액자">
+      <intent-filter><action android:name="kr.blackr.customsplit.action.WIDGET_PROVIDER"/></intent-filter>
+      <meta-data android:name="kr.blackr.customsplit.widget.ID" android:value="stock_frame"/>
+      <meta-data android:name="kr.blackr.customsplit.widget.TITLE" android:value="디지털 액자"/>
+      <meta-data android:name="kr.blackr.customsplit.widget.VERSION" android:value="1"/>
+    </service>
+    <service android:name="kr.blackr.split.stock.StockPowerWidgetService" android:exported="true" android:label="전력 소비량">
+      <intent-filter><action android:name="kr.blackr.customsplit.action.WIDGET_PROVIDER"/></intent-filter>
+      <meta-data android:name="kr.blackr.customsplit.widget.ID" android:value="stock_power"/>
+      <meta-data android:name="kr.blackr.customsplit.widget.TITLE" android:value="전력 소비량"/>
+      <meta-data android:name="kr.blackr.customsplit.widget.VERSION" android:value="1"/>
+    </service>
+    <service android:name="kr.blackr.split.stock.StockSportsWidgetService" android:exported="true" android:label="스포츠">
+      <intent-filter><action android:name="kr.blackr.customsplit.action.WIDGET_PROVIDER"/></intent-filter>
+      <meta-data android:name="kr.blackr.customsplit.widget.ID" android:value="stock_sports"/>
+      <meta-data android:name="kr.blackr.customsplit.widget.TITLE" android:value="스포츠"/>
+      <meta-data android:name="kr.blackr.customsplit.widget.VERSION" android:value="1"/>
+    </service>
+    <service android:name="kr.blackr.split.compass.CompassWidgetService" android:exported="true" android:label="나침반">
+      <intent-filter><action android:name="kr.blackr.customsplit.action.WIDGET_PROVIDER"/></intent-filter>
+      <meta-data android:name="kr.blackr.customsplit.widget.ID" android:value="compass"/>
+      <meta-data android:name="kr.blackr.customsplit.widget.TITLE" android:value="나침반"/>
+      <meta-data android:name="kr.blackr.customsplit.widget.VERSION" android:value="1"/>
+    </service>
+    <provider android:name="kr.blackr.split.PanelConfigProvider" android:authorities="kr.blackr.customsplit.config" android:exported="true" />
+    <activity android:name="kr.blackr.split.PanelPreviewActivity" android:exported="false" />
+    <activity android:name="kr.blackr.split.AddonPreviewActivity" android:exported="false" />
+    <activity android:name="kr.blackr.split.SettingsActivity" android:label="분할화면 커스텀" android:exported="true">
+      <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+    </activity>
+  </application>
+</manifest>

@@ -1,0 +1,1 @@
+package android.app; import java.util.*; public class ActivityManager { public static class RunningAppProcessInfo {public int pid,uid;public String processName;} public java.util.List<RunningAppProcessInfo> running=new ArrayList<RunningAppProcessInfo>(); public List<RunningAppProcessInfo> getRunningAppProcesses(){return running;} }

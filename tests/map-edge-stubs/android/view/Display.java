@@ -1,0 +1,1 @@
+package android.view;import android.util.DisplayMetrics;public class Display {public int width=1920,height=720;public void getRealMetrics(DisplayMetrics m){m.widthPixels=width;m.heightPixels=height;}}

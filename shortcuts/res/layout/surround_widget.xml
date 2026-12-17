@@ -1,0 +1,14 @@
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:background="#ff1b252e">
+    <TextView android:id="@+id/surround_status" android:layout_width="match_parent"
+        android:layout_height="match_parent" android:gravity="center" android:text="서라운드뷰 준비 중"
+        android:textSize="20sp" android:textColor="#ffffffff" />
+    <ImageView android:id="@+id/surround_video" android:layout_width="match_parent"
+        android:layout_height="match_parent" android:scaleType="fitCenter"
+        android:background="#ff000000" android:visibility="gone"
+        android:contentDescription="서라운드뷰 영상" />
+    <ImageButton android:id="@+id/surround_fullscreen" android:layout_width="48dp"
+        android:layout_height="48dp" android:layout_gravity="top|right"
+        android:src="@android:drawable/ic_menu_crop" android:contentDescription="전체 화면으로 보기"
+        android:background="#aa293440" android:visibility="gone" />
+</FrameLayout>
