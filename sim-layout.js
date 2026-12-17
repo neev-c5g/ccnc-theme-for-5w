@@ -107,16 +107,22 @@
       toggleOn('warmerPreview'), toggleOn('callPreview'), toggleOn('pointPreview'), toggleOn('routePreview'),
       () => { if (typeof showPanel !== 'function') return null; showPanel('Apps'); return () => showPanel(''); },
     ];
-    let lastInput = Date.now(), lastRun = 0, undo = null, lastIndex = -1, running = false;
-    const stop = () => { lastInput = Date.now(); if (!running) return; running = false; badge.hidden = true; if (undo) { try { undo(); } catch {} undo = null; } };
-    for (const type of ['pointerdown', 'keydown', 'wheel', 'touchstart']) document.addEventListener(type, e => { if (e.isTrusted) stop(); }, { capture: true, passive: true });
+    let lastInput = Date.now(), lastRun = 0, undo = null, lastIndex = -1, running = false, forced = false;
+    const label = () => { if (demoButton) { demoButton.textContent = running || forced ? '■ 자동 시연 멈추기' : '▶ 자동 시연'; demoButton.setAttribute('aria-pressed', String(running || forced)); } };
+    const stop = () => { lastInput = Date.now(); forced = false; if (!running) { label(); return; } running = false; badge.hidden = true; if (undo) { try { undo(); } catch {} undo = null; } label(); };
+    // 버튼으로 바로 시작 / 멈춤 (기다리지 않아도 됨)
+    const demoButton = document.createElement('button');
+    demoButton.type = 'button'; demoButton.id = 'demoToggle'; demoButton.textContent = '▶ 자동 시연';
+    demoButton.onclick = () => { if (running || forced) { stop(); return; } forced = true; lastRun = 0; label(); };
+    const swipeRow = document.querySelector('.swipe-row'); if (swipeRow) swipeRow.append(demoButton);
+    for (const type of ['pointerdown', 'keydown', 'wheel', 'touchstart']) document.addEventListener(type, e => { if (e.isTrusted && !(e.target instanceof Element && e.target.closest('#demoToggle'))) stop(); }, { capture: true, passive: true });
     setInterval(() => {
       const now = Date.now();
-      if (document.hidden || document.querySelector('dialog[open]')) { stop(); return; }
-      if (now - lastInput < 25000 || now - lastRun < 5000) return;
+      if (document.hidden || document.querySelector('dialog[open]')) { if (running || forced) stop(); else lastInput = Date.now(); return; }
+      if ((!forced && now - lastInput < 25000) || now - lastRun < 5000) return;
       if (undo) { try { undo(); } catch {} undo = null; }
       let index = Math.floor(Math.random() * demo.length); if (index === lastIndex) index = (index + 1) % demo.length;
-      lastIndex = index; lastRun = now; running = true; badge.hidden = false;
+      lastIndex = index; lastRun = now; running = true; badge.hidden = false; label();
       try { undo = demo[index]() || null; } catch { undo = null; }
     }, 1000);
   }
@@ -137,6 +143,8 @@
   .swipe-row button:hover{background:#31434c}
   .demo-badge{max-width:1600px;margin:8px auto 0;text-align:center;font-size:12px;color:#9fb0b6}
   .demo-badge[hidden]{display:none}
+  .swipe-row{gap:8px}
+  .swipe-row #demoToggle[aria-pressed=true]{background:#1f4f63;border-color:#5aa7c4;color:#e6f7ff}
   .edge-tabs{position:absolute;width:34px;pointer-events:none}
   .edge-tabs button{position:absolute;left:0;width:34px;padding:10px 0;pointer-events:auto;writing-mode:vertical-rl;font:inherit;font-size:12px;letter-spacing:.04em;background:#233039;color:#edf3f5;border:1px solid #41515b;border-left:0;border-radius:0 12px 12px 0;white-space:nowrap}
   .edge-tabs button:hover{background:#31434c}
