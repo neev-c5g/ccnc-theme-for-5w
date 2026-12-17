@@ -112,6 +112,42 @@
     for (const [id, , panel] of mine) { panel.hidden = true; tabList.querySelector('#tab-' + id).setAttribute('aria-selected', 'false'); }
   }, true);
 
+  // One settings app (2026-12-17): the ccNC theme settings are the "하단바" tab here; the separate app is gone.
+  const barPanel = dialog.querySelector('#settings-buttons');
+  const barPreview = dialog.querySelector('.theme-bar-preview');
+  const splitPreview = dialog.querySelector('.settings-preview');
+  const volumeButton = [...heading.querySelectorAll('button')].find(b => b.textContent.includes('볼륨창'));
+  if (barPanel && barPreview) {
+    const legend = barPanel.querySelector('fieldset.palette-options legend');
+    if (legend) legend.textContent = '하단바 배경색';
+    const tab = document.createElement('button');
+    tab.type = 'button'; tab.id = 'tab-bar'; tab.textContent = '하단바'; tab.className = 'sl-only';
+    tab.setAttribute('role', 'tab'); tab.setAttribute('aria-selected', 'false');
+    const showBar = on => {
+      barPanel.hidden = !on; if (on) barPanel.open = true;
+      barPreview.hidden = !on; if (volumeButton) volumeButton.hidden = !on;
+      if (on && splitPreview) splitPreview.hidden = true;
+      tab.setAttribute('aria-selected', String(on));
+    };
+    tab.onclick = () => {
+      for (const other of stock) {
+        other.setAttribute('aria-selected', 'false');
+        const p = dialog.querySelector('#' + other.getAttribute('aria-controls')); if (p) p.hidden = true;
+      }
+      for (const [id, , panel] of mine) { panel.hidden = true; tabList.querySelector('#tab-' + id).setAttribute('aria-selected', 'false'); }
+      showBar(true);
+      dialog.querySelector('.settings-body').scrollTop = 0;
+    };
+    tabList.querySelector('#tab-climate').after(tab);
+    const leave = () => { if (!dialog.classList.contains('theme-config')) showBar(false); };
+    for (const other of stock) other.addEventListener('click', leave, true);
+    for (const [id] of mine) tabList.querySelector('#tab-' + id).addEventListener('click', () => { leave(); if (splitPreview) splitPreview.hidden = false; }, true);
+    dialog.addEventListener('close', () => tab.setAttribute('aria-selected', 'false'));
+    // The old separate entry points
+    document.querySelector('#theme-settings-app')?.remove();
+    document.querySelector('button[data-app="테마"]')?.remove();
+  }
+
   const css = document.createElement('style');
   css.textContent = `
   .vehicle-settings .settings-heading{gap:12px;padding:6px 14px}
