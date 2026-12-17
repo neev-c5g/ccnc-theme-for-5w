@@ -24,7 +24,7 @@
     :host([night]) .demoPage.clock{color:var(--widget-ink,#9ebac0)}:host([night]) .demoPage.clock circle{fill:#424950}
     .demoPage.clock circle:last-child{fill:#f5f6f5}
     .demoPage.taxi{color:var(--widget-ink,#f5f6f4)}.demoPage.taxi .status{color:var(--widget-ink,#a3efdf)}
-    :host([night]) .demoPage.taxi{color:var(--widget-ink,#f1f5f6)}:host([night]) .demoPage.taxi .status{color:var(--widget-ink,#85d7cb)}
+    :host([night]) .demoPage.taxi{color:var(--widget-ink,#f1f5f6)}:host([night]) .demoPage.taxi .status{color:var(--widget-ink,#80ceef)}
     #widget{touch-action:none}
     .demoPage.warmer{padding:0;gap:0;justify-content:flex-start}
     .warm-title{height:102px;flex-shrink:0;margin:0 36px;display:flex;align-items:center;justify-content:center;font-size:34px;border-bottom:1px solid #8886}.warm-seats{flex:1;min-height:0;padding:16px 36px;display:grid;grid-template-columns:1fr 1fr;gap:14px;align-content:center;text-align:center;font-size:24px}
@@ -33,6 +33,22 @@
     .warm-seats [data-seat="1"] svg,.warm-seats [data-seat="3"] svg{transform:scaleX(-1)}.warm-seats svg{width:42px;height:42px;vertical-align:middle}.warm-seats .steps{display:inline-flex;flex-direction:column-reverse;gap:3px;margin-left:15px;vertical-align:middle}.warm-seats i{width:16px;height:5px;background:#82919a;border-radius:2px}.warm-seats .wheel[aria-pressed=true] i,.warm-seats i.on{background:#ffbc88}.warm-seats .cool i.on{background:#8ee2fa}.warm-seats [aria-pressed=true]{color:#ffbc88}.warm-seats .cool[aria-pressed=true]{color:#8ee2fa}
     .demoPage.frame{padding:0;justify-content:center}.demoPage.frame img{width:100%;height:100%;object-fit:cover;display:block}
     .fr-empty{padding:40px;text-align:center;font-size:20px;line-height:1.7;opacity:.85}
+    .demoPage.real{justify-content:flex-start;padding:26px 30px 18px;gap:0;text-align:left}
+    .rw-title{font-size:26px;font-weight:700;margin-bottom:10px}
+    .rw-sub{margin-top:auto;display:flex;justify-content:flex-end;align-items:center;gap:8px;font-size:22px;opacity:.9}
+    .rw-sub u{width:10px;height:10px;border-radius:50%;border:1.5px solid currentColor;text-decoration:none}.rw-sub u.on{background:currentColor}
+    .cal-month{font-size:24px;font-weight:700;margin:26px 0 10px 8px}
+    .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);row-gap:8px;text-align:center;font-size:20px}
+    .cal-grid b{font-weight:400;font-size:16px;opacity:.7;margin-bottom:4px}.cal-grid i{font-style:normal;height:36px;line-height:36px}
+    .cal-grid .sun{color:#e5534b}.cal-grid .sat{color:#4aa3ff}.cal-grid b.sun,.cal-grid b.sat{opacity:1}
+    .cal-grid i.today{justify-self:center;width:36px;border-radius:50%;background:#2f9bff;color:#fff;font-weight:700}
+    .pow-big{margin-top:44px;display:flex;align-items:baseline;gap:10px}.pow-big strong{font-size:46px}.pow-big span{font-size:18px;opacity:.75}
+    .pow-bar{display:flex;height:22px;border-radius:11px;overflow:hidden;margin:10px 0 16px}
+    .pow-row{display:flex;align-items:center;gap:12px;height:52px;font-size:19px}.pow-row i{width:14px;height:14px;border-radius:50%}.pow-row b{flex:1;font-weight:700}.pow-row span{opacity:.7;width:110px;text-align:right}.pow-row em{font-style:normal;font-weight:700;width:64px;text-align:right}
+    .demoPage.cmp{align-items:stretch}.cmp-dial{width:230px;height:230px;align-self:center;margin-top:-6px}
+    .cmp-dir{display:flex;justify-content:center;align-items:baseline;gap:12px;margin-top:8px}.cmp-dir strong{font-size:52px;font-weight:700}.cmp-dir span{font-size:28px;opacity:.75}
+    .cmp-info{text-align:center;font-size:19px;opacity:.75;margin-top:6px}.demoPage.cmp .rw-sub{justify-content:center}
+    :host([pleos]:not([night])) .cmp-dial circle,:host([pleos]:not([night])) .cmp-dial line{stroke:#141414}:host([pleos]:not([night])) .cmp-dial text{fill:#141414}:host([pleos]:not([night])) .cmp-dial text:last-child{fill:#e5534b}
     /* 1.2.1: the buttons follow the mode and the style, as on the car */
     :host([night]:not([pleos])) .warm-seats button{background:#354651}
     :host([pleos]) .warm-seats button{background:#f0f0f3;color:#1b1e22;border:1px solid #e4e4e8;border-radius:24px}
@@ -215,6 +231,29 @@
     const prev=widget.dataset.page;widget.dataset.page=id;
     for(const el of [widget.querySelector('.source'),widget.querySelector('.now')])el.hidden=id!=='media';
     page.hidden=id==='media';page.className='demoPage '+id+(cards[id]?' card':'');page.innerHTML=cards[id]?cardHtml(id):content[id]||'';
+    // 차 화면 캡처(2026-12-17 16:1x, 1.2.0)에 맞춘 그림: 일정은 달력, 전력 소비량은 막대와 항목, 나침반은 눈금판.
+    const received=k=>!stockIds.includes(k)||stockReceived.includes(k);
+    if(id==='calendar'&&received('calendar')){
+      const now=new Date(),y=now.getFullYear(),m=now.getMonth(),first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate();
+      let cells='';for(let i=0;i<first;i++)cells+='<i></i>';
+      for(let d=1;d<=days;d++){const w=(first+d-1)%7;cells+='<i class="'+(w===0?'sun':w===6?'sat':'')+(d===now.getDate()?' today':'')+'">'+d+'</i>';}
+      page.className='demoPage real cal';
+      page.innerHTML='<div class="rw-title">일정</div><div class="cal-month">'+y+'년 '+(m+1)+'월</div><div class="cal-grid"><b class="sun">일</b><b>월</b><b>화</b><b>수</b><b>목</b><b>금</b><b class="sat">토</b>'+cells+'</div><div class="rw-sub">‹ <u class="on"></u><u></u> ›</div>';
+    }
+    if(id==='power'&&received('power')){
+      const parts=[['구동','#2f9bff',0],['공조','#31c4a0',.90],['전장품','#f0b429',.28],['배터리 관리','#b18cff',0]],sum=parts.reduce((a,p)=>a+p[2],0);
+      page.className='demoPage real pow';
+      page.innerHTML='<div class="rw-title">전력 소비량</div><div class="pow-big"><strong>'+sum.toFixed(2)+'</strong><span>kW 사용 중</span></div><div class="pow-bar">'+parts.filter(p=>p[2]>0).map(p=>'<i style="flex:'+p[2]+';background:'+p[1]+'"></i>').join('')+'</div>'
+        +parts.map(p=>'<div class="pow-row"><i style="background:'+p[1]+'"></i><b>'+p[0]+'</b><span>'+p[2].toFixed(2)+' kW</span><em>'+Math.round(p[2]/sum*100)+'%</em></div>').join('');
+    }
+    if(id==='compass'){
+      let ticks='';for(let i=0;i<60;i++)ticks+='<line x1="100" y1="'+(i%5===0?12:14)+'" x2="100" y2="'+(i%5===0?24:20)+'" transform="rotate('+(i*6)+' 100 100)" stroke="#fff" stroke-opacity="'+(i%5===0?.9:.45)+'" stroke-width="'+(i%5===0?2.2:1.2)+'"/>';
+      page.className='demoPage real cmp';
+      page.innerHTML='<div class="rw-title">나침반</div><svg class="cmp-dial" viewBox="0 0 200 200"><circle cx="100" cy="100" r="96" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2"/>'+ticks
+        +'<path d="M100 2 L92 16 L108 16Z" fill="#e5534b"/><g font-size="19" font-weight="700" text-anchor="middle" fill="#fff"><text x="100" y="50">S</text><text x="42" y="107">E</text><text x="158" y="107">W</text><text x="100" y="162" fill="#e5534b">N</text></g>'
+        +'<path d="M100 58 L92 100 L108 100Z" fill="#c9ced2"/><path d="M100 142 L92 100 L108 100Z" fill="#e5534b"/><circle cx="100" cy="100" r="5" fill="#fff"/></svg>'
+        +'<div class="cmp-dir"><strong>남</strong><span>182°</span></div><div class="cmp-info">고도 38 m · 37.4842, 127.0346</div><div class="rw-sub">‹ <u class="on"></u><u></u><u></u> ›</div>';
+    }
     if(id==='frame'){
       if(!stockReceived.includes('frame'))page.innerHTML='<div class="fr-empty">휴대폰의 마이현대 앱에서 이미지 업로드 후<br>디지털 액자 설정에서 업데이트 하십시오.</div>';
       else{
@@ -225,7 +264,7 @@
     if(id==='sdkclock'){
       // 예제 앱(examples/clock)이 구독 메시지의 ui_style·corner_radius를 읽어 보여 주는 모습
       const pleos=document.querySelector('.screen')?.classList.contains('style-pleos');
-      const now=new Date();page.innerHTML='<time style="font-size:84px;text-align:center">'+String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0')+'</time><span style="text-align:center;color:#85d7cb;font-size:24px">'+(pleos?'Pleos':'ccNC')+' · 모서리 '+(pleos?24:10)+'px</span>';
+      const now=new Date();page.innerHTML='<time style="font-size:84px;text-align:center">'+String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0')+'</time><span style="text-align:center;color:#80ceef;font-size:24px">'+(pleos?'Pleos':'ccNC')+' · 모서리 '+(pleos?24:10)+'px</span>';
     }
     if(id==='voice'){
       // 음성인식 카카오 답변(날씨 등)을 분할화면 스타일로: 제목·지역·그림·안내 문장(실차는 순정 답변 화면에서 읽어 옴)
