@@ -8,7 +8,7 @@
   const save=()=>localStorage.setItem(KEY,apps().map(b=>b.dataset.app).join('\n'));
   // Pleos에서는 순정 앱들을 예시로 채워 5×2 페이지 넘김을 보여 줌(누르면 서랍만 닫힘)
   // 실제 서랍에는 사용자 설치 앱만 나옴: 차에 설치된 이 프로젝트 앱들을 예시로 채움(누르면 서랍만 닫힘)
-  const DEMO=[['NEMESIS','blocks'],['HMG-API','code'],['택시미터기','car'],['사운드 스테이지','bars'],['e-ASD','sound'],['무선 ADB','terminal'],['Precondition','thermo']];
+  const DEMO=[['NEMESIS','blocks'],['HMG-API','code'],['택시미터기','car'],['사운드 스테이지','bars'],['무선 ADB','terminal'],['Precondition','thermo']];
   // 테마 1.0.7 AppSlotSheet.PleosIcon과 같은 그림(24칸 격자, 흰 그림, 세로 그라데이션)
   const ICON={gear:['#8a93a3','#586172'],split:['#36d1c4','#0f9f93'],blocks:['#8c7bff','#5a45e6'],code:['#5cc0ff','#1f7fe6'],car:['#ffd54d','#f2a900'],sound:['#ff7ab8','#e33a8c'],bars:['#ffa24d','#f0661f'],terminal:['#59e08a','#1fae5a'],thermo:['#b6e35a','#6fb52a'],music:['#ff8a5c','#f0513a']};
   const S='stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"',F='fill="#fff"';

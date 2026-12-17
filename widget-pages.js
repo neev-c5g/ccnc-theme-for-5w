@@ -3,7 +3,7 @@
   const panel = document.querySelector('.split-preview');
   const root = panel.shadowRoot;
   const widget = root.querySelector('#widget');
-  form.querySelector('.widget-fields').insertAdjacentHTML('afterbegin','<label>위젯 <select name="widget"><option value="clock">시계</option><option value="taxi">택시미터기</option><option value="warmer">열선 / 통풍</option><option value="voice">음성 답변</option><option value="weather">날씨</option><option value="calendar">일정</option><option value="ev">주행 가능 거리</option><option value="power">전력 소비량</option><option value="sports">스포츠</option><option value="compass">나침반</option><option value="frame">디지털 액자</option><option value="easd">e-ASD 주행음</option><option selected value="media">미디어</option></select></label>');
+  form.querySelector('.widget-fields').insertAdjacentHTML('afterbegin','<label>위젯 <select name="widget"><option value="clock">시계</option><option value="taxi">택시미터기</option><option value="warmer">열선 / 통풍</option><option value="voice">음성 답변</option><option value="weather">날씨</option><option value="calendar">일정</option><option value="ev">주행 가능 거리</option><option value="power">전력 소비량</option><option value="sports">스포츠</option><option value="compass">나침반</option><option value="frame">디지털 액자</option><option selected value="media">미디어</option></select></label>');
   root.querySelector('style').textContent += `
     #widget::after{display:none}.demoPage[hidden],#widget>[hidden]{display:none!important}
     .demoPage{height:100%;box-sizing:border-box;padding:32px;display:flex;flex-direction:column;justify-content:center}
@@ -51,12 +51,6 @@
     .wth-foot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;font-size:15px}.wth-foot>span{opacity:.7}.wth-foot .rw-sub{margin:0}
     :host([pleos]:not([night])) .wth-chips i{background:#0000000f}:host([pleos]:not([night])) .wth-hours{border-color:#00000022}
     .fareNote{text-align:center;font-size:15px;opacity:.8;margin:-2px 0 6px}
-    .demoPage.easd{padding:20px 22px 18px}.easd-head strong{display:block;font-size:24px;color:#80ceef}.easd-head small{font-size:16px;opacity:.75}
-    .easd-grid{display:grid;grid-template-columns:70px repeat(3,1fr);gap:4px;margin:12px 0 8px;flex:1;align-items:stretch}
-    .easd-grid b{display:flex;align-items:center;font-weight:400;font-size:16px;opacity:.75}.easd-grid span{display:flex;align-items:center;justify-content:center;font-size:19px;background:#00000038;cursor:pointer}
-    .easd-grid span.on{background:#9acce6;color:#16242c;font-weight:700}
-    .easd-actions{display:grid;grid-template-columns:1fr 1fr;gap:4px}.easd-actions span{display:flex;align-items:center;justify-content:center;height:84px;font-size:19px;background:#00000038}
-    :host([pleos]:not([night])) .easd-grid span,:host([pleos]:not([night])) .easd-actions span{background:#0000000f}:host([pleos]) .easd-head strong{color:#35a8ed}:host([pleos]) .easd-grid span.on{background:#35a8ed;color:#fff}
     .demoPage.evp{align-items:stretch}.ev-gauge{width:300px;height:288px;align-self:center;margin-top:6px}
     .demoPage.cmp{align-items:stretch}.cmp-dial{width:230px;height:230px;align-self:center;margin-top:-6px}
     .cmp-dir{display:flex;justify-content:center;align-items:baseline;gap:12px;margin-top:8px}.cmp-dir strong{font-size:52px;font-weight:700}.cmp-dir span{font-size:28px;opacity:.75}
@@ -85,7 +79,7 @@
   // 나침반은 발견될 때 한 번 켜짐. 내용 배치는 앱 StockCards / widget_stock_card.xml과 같음(값은 예시).
   // 차에 실제로 있는 순정 위젯만(앱 매니페스트 기준, 1.2.x): 날씨·일정·주행 가능 거리·전력 소비량·스포츠·디지털 액자
   const stockIds=['weather','calendar','ev','power','sports','frame'];
-  const allPages=['clock','taxi','easd','media','warmer','voice',...stockIds,'compass'];
+  const allPages=['clock','taxi','media','warmer','voice',...stockIds,'compass'];
   // 디지털 액자(1.2.1): 마이현대 앱에서 올린 사진을 한 장씩, 왼쪽·오른쪽 절반을 눌러 넘김. 사진이 없으면 순정 안내 문구.
   const framePictures=['./split-assets/nature-art.png','./split-assets/city-sunset.svg','./split-assets/glass-tide.svg'];let frameIndex=0;
   const stockStore='ccnc-stock-received',stockAuto='ccnc-stock-auto-enabled';
@@ -118,7 +112,7 @@
   const manager=document.createElement('section');
   manager.className='control-card widget-manager';
   form.after(manager);
-  const names={clock:'시계',taxi:'택시미터기',media:'미디어',warmer:'열선 / 통풍',voice:'음성 답변',weather:'날씨',calendar:'일정',ev:'주행 가능 거리',power:'전력 소비량',sports:'스포츠',compass:'나침반',frame:'디지털 액자',easd:'e-ASD 주행음',sdkclock:'시계 예제 (SDK 앱)'};
+  const names={clock:'시계',taxi:'택시미터기',media:'미디어',warmer:'열선 / 통풍',voice:'음성 답변',weather:'날씨',calendar:'일정',ev:'주행 가능 거리',power:'전력 소비량',sports:'스포츠',compass:'나침반',frame:'디지털 액자',sdkclock:'시계 예제 (SDK 앱)'};
   // StockCards.java와 같은 항목 구성. 빈 값이면 앱처럼 안내 문장만 보임.
   const weekday=d=>'일월화수목금토'[d.getDay()]+'요일';
   const cards={
@@ -282,13 +276,6 @@
       page.innerHTML='<svg viewBox="0 0 440 440"><circle cx="220" cy="220" r="210" fill="#384046"/><g stroke="#f5f6f5" stroke-width="8" stroke-linecap="round">'+t
         +'<path stroke-width="12" transform="rotate('+hh+' 220 220)" d="M220 220v-105"/><path stroke-width="9" transform="rotate('+mm+' 220 220)" d="M220 220v-160"/></g><circle cx="220" cy="220" r="13" fill="white"/></svg>'
         +'<span>'+(now.getMonth()+1)+'월 '+now.getDate()+'일 '+'일월화수목금토'[now.getDay()]+'요일</span>';
-    }
-    if(id==='easd'){
-      // 별도 앱(e-ASD 주행음)의 분할 위젯: 차종 · 음색 · 강도 고르기와 켜기 / 설정
-      const g=(name,items,on)=>'<b>'+name+'</b>'+items.map((t,i)=>'<span'+(i===on?' class="on"':'')+'>'+t+'</span>').join('');
-      page.className='demoPage real easd';
-      page.innerHTML='<div class="easd-head"><strong>아이오닉 5 N · Ignition</strong><small>주행음 꺼짐</small></div><div class="easd-grid">'+g('차종',['6 N','5 N','e-ASD'],1)+g('음색',['Ignition','Evolution','Supersonic'],0)+g('강도',['약하게','보통','강하게'],2)+'</div><div class="easd-actions"><span>주행음 켜기</span><span>설정</span></div>';
-      page.onclick=e=>{const cell=e.target.closest('.easd-grid span');if(!cell||widget.dataset.page!=='easd')return;let n=cell.previousElementSibling;while(n&&n.tagName!=='B'){n.classList.remove('on');n=n.previousElementSibling;}n=cell.nextElementSibling;while(n&&n.tagName!=='B'){n.classList.remove('on');n=n.nextElementSibling;}cell.classList.add('on');};
     }
     if(id==='ev'&&received('ev')){
       // 차의 주행 가능 거리: 240도 게이지, 가운데 거리, 아래 배터리
