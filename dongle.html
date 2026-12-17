@@ -2,8 +2,9 @@
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>외장 동글 폰 프로젝션 · 5W</title>
 <style>
-body{margin:0;background:#0f171c;color:#e6edf0;font:400 16px/1.65 system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
-main{max-width:860px;margin:0 auto;padding:14px 16px 60px}
+body{color:#e6edf0;font:400 16px/1.65 system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+main{max-width:1600px;margin:0 auto;padding:0 0 60px}
+article{max-width:860px}
 h1{font-size:26px;margin:18px 0 6px}h2{font-size:19px;margin:28px 0 8px;color:#cfe3ee}
 p,li{color:#c6d2d8}ul,ol{padding-left:22px}
 .card{background:#19242b;border:1px solid #36434b;border-radius:12px;padding:14px 18px;margin:14px 0}
@@ -11,21 +12,31 @@ p,li{color:#c6d2d8}ul,ol{padding-left:22px}
 a{color:#7fc4f0}
 .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .btns a{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:8px;border:1px solid #558198;background:#193746;color:#e9f6ff;text-decoration:none}
+.tablewrap{overflow-x:auto;margin:10px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #2c3a42;vertical-align:top;color:#c6d2d8}
+th{color:#9fb0b8;font-weight:600}
+code{font:13px ui-monospace,Menlo,monospace;color:#d7e6ee}
 </style></head><body><main>
 <style id="site-nav-style">
-.site-nav{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 14px;padding:8px 12px;background:#19242b;border:1px solid #36434b;border-radius:12px;font:500 14px/1.2 system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+html{overflow-y:scroll}
+body{margin:0!important;padding:clamp(14px,3vw,48px)!important;background:#11191e!important}
+body>header{display:block!important;max-width:1600px!important;margin:0 auto!important}
+.site-top{max-width:1600px;margin:0 auto 18px;display:block}
+.site-nav{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0;width:100%;box-sizing:border-box;padding:8px 12px;background:#19242b;border:1px solid #36434b;border-radius:12px;font:500 14px/1.2 system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
 .site-nav .brand{color:#b5c4c9;font-weight:600;margin-right:6px}
-.site-nav a{display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border-radius:8px;border:1px solid #41515b;background:#233039;color:#edf3f5;text-decoration:none}
+.site-nav a{display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border-radius:8px;border:1px solid #41515b;background:#233039;color:#edf3f5;text-decoration:none;box-sizing:border-box}
 .site-nav a:hover{background:#31434c}
 .site-nav a.tab[aria-current=page]{background:#193746;border-color:#558198;color:#dbfff5}
 .site-nav a.sponsor{background:#5a3d1c;border-color:#b98a4a;color:#ffe8c4}
 .site-nav .spacer{flex:1 1 auto}
+.site-note{margin:8px 2px 0;padding:0;font:400 13px/1.45 system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#acbac2}
 @media(max-width:760px){.site-nav .spacer{flex-basis:100%;height:0}}
-</style><nav class="site-nav" aria-label="시뮬레이터 이동"><span class="brand">5W 시뮬레이터</span><a class="tab" href="https://neev-c5g.github.io/new-gen-theme-for-5w/">New Generation Theme</a><a class="tab" href="https://neev-c5g.github.io/sound-stage/">사운드 스테이지</a><a class="tab" href="https://neev-c5g.github.io/new-gen-theme-for-5w/dongle.html" aria-current="page">외장 동글 폰 프로젝션</a><span class="spacer"></span><a href="https://github.com/neev-c5g/hmgapi-wireless-cp-aa/releases/latest" target="_blank" rel="noopener">설치하기 · 1.0.0</a><a href="https://github.com/neev-c5g/hmgapi-wireless-cp-aa/issues" target="_blank" rel="noopener">피드백</a><a class="sponsor" href="https://fairy.hada.io/@new-gen-theme-for-5w" target="_blank" rel="noopener">후원하기</a></nav>
-<h1>외장 동글 폰 프로젝션</h1>
+</style><div class="site-top"><nav class="site-nav" aria-label="시뮬레이터 이동"><span class="brand">5W 시뮬레이터</span><a class="tab" href="https://neev-c5g.github.io/new-gen-theme-for-5w/">New Generation Theme</a><a class="tab" href="https://neev-c5g.github.io/sound-stage/">사운드 스테이지</a><a class="tab" href="https://neev-c5g.github.io/new-gen-theme-for-5w/dongle.html" aria-current="page">외장 동글 폰 프로젝션</a><span class="spacer"></span><a href="https://github.com/neev-c5g/hmgapi-wireless-cp-aa/releases/latest" target="_blank" rel="noopener">설치하기 · 1.0.0</a><a href="https://github.com/neev-c5g/new-gen-theme-for-5w/issues" target="_blank" rel="noopener">피드백</a><a class="sponsor" href="https://fairy.hada.io/@new-gen-theme-for-5w" target="_blank" rel="noopener">후원하기</a></nav><p class="site-note">이 페이지에는 시뮬레이터가 없고 설명만 있습니다.</p></div>
+<article><h1>외장 동글 폰 프로젝션</h1>
 <p>외장 USB Wi-Fi 동글을 헤드유닛에 꽂아 <b>무선 CarPlay</b>와 <b>무선 Android Auto</b>를 쓰게 해 주는 HMG-API 모드입니다. 무선 폰 프로젝션이 없는 국내형 Gen5W 헤드유닛을 위한 것입니다.</p>
 <div class="card">
-<b>이 페이지에는 시뮬레이터가 없습니다.</b> 화면을 바꾸는 모드가 아니라 연결 방식을 더하는 모드라서, 내용 설명과 받는 곳만 안내합니다.
+화면을 바꾸는 모드가 아니라 연결 방식을 더하는 모드라서, 내용 설명과 받는 곳만 안내합니다.
 <div class="btns"><a href="https://github.com/neev-c5g/hmgapi-wireless-cp-aa" target="_blank" rel="noopener">저장소와 설명서</a><a href="https://github.com/neev-c5g/hmgapi-wireless-cp-aa/releases/latest" target="_blank" rel="noopener">설치 파일 (릴리스)</a></div>
 </div>
 <h2>하는 일</h2>
@@ -34,21 +45,33 @@ a{color:#7fc4f0}
 <li>그 연결 위에서 무선 CarPlay와 무선 Android Auto 세션을 엽니다.</li>
 <li>HMG-API 모드로 설치하며, 모드를 지우면 바꾼 내용이 되돌아갑니다.</li>
 </ul>
+<h2>지원되는 동글</h2>
+<p>리얼텍 칩셋 두 계열을 쓰는 USB Wi-Fi 동글을 지원합니다. 같은 제품명이라도 하드웨어 버전에 따라 칩셋이 다를 수 있으니, 아래 표의 <b>USB ID</b>로 확인하는 것이 가장 정확합니다.</p>
+<div class="tablewrap"><table>
+<thead><tr><th>제조사 (USB ID 기준)</th><th>칩셋</th><th>USB ID</th></tr></thead>
+<tbody><tr><td>Buffalo</td><td>RTL8851BU (Wi-Fi 6, AX900급)</td><td><code>0411:03ed</code></td></tr><tr><td>Elecom</td><td>RTL8812BU / RTL8822BU (Wi-Fi 5, AC1200급)</td><td><code>056e:4011</code></td></tr><tr><td>Elecom</td><td>RTL8851BU (Wi-Fi 6, AX900급)</td><td><code>056e:4027, 056e:4028</code></td></tr><tr><td>Netgear</td><td>RTL8812BU / RTL8822BU (Wi-Fi 5, AC1200급)</td><td><code>0846:9055</code></td></tr><tr><td>ASUS</td><td>RTL8812BU / RTL8822BU (Wi-Fi 5, AC1200급)</td><td><code>0b05:1841, 0b05:184c, 0b05:19aa</code></td></tr><tr><td>Realtek (칩 제조사 기본 ID)</td><td>RTL8812BU / RTL8822BU (Wi-Fi 5, AC1200급)</td><td><code>0bda:b812, 0bda:b81a, 0bda:b820, 0bda:b82b, 0bda:b82c</code></td></tr><tr><td>Realtek (칩 제조사 기본 ID)</td><td>RTL8851BU (Wi-Fi 6, AX900급)</td><td><code>0bda:b831, 0bda:b832, 0bda:b851</code></td></tr><tr><td>Linksys</td><td>RTL8812BU / RTL8822BU (Wi-Fi 5, AC1200급)</td><td><code>13b1:0043</code></td></tr><tr><td>D-Link</td><td>RTL8812BU / RTL8822BU (Wi-Fi 5, AC1200급)</td><td><code>2001:331c, 2001:331e</code></td></tr><tr><td>D-Link</td><td>RTL8851BU (Wi-Fi 6, AX900급)</td><td><code>2001:332a</code></td></tr><tr><td>TP-Link</td><td>RTL8812BU / RTL8822BU (Wi-Fi 5, AC1200급)</td><td><code>2357:0115, 2357:012d, 2357:012e, 2357:0138</code></td></tr><tr><td>TP-Link</td><td>RTL8851BU (Wi-Fi 6, AX900급)</td><td><code>2357:0142</code></td></tr><tr><td>Mercusys</td><td>RTL8851BU (Wi-Fi 6, AX900급)</td><td><code>2c4e:0128</code></td></tr><tr><td>기타 (USB 제조사 ID 3625)</td><td>RTL8851BU (Wi-Fi 6, AX900급)</td><td><code>3625:010b</code></td></tr><tr><td>Edimax</td><td>RTL8812BU / RTL8822BU (Wi-Fi 5, AC1200급)</td><td><code>7392:b822, 7392:c822</code></td></tr><tr><td>Edimax</td><td>RTL8851BU (Wi-Fi 6, AX900급)</td><td><code>7392:e611</code></td></tr></tbody></table></div>
+<p class="note">표는 1.0.0에 들어 있는 드라이버 ID 목록입니다. 목록에 있다고 해서 모든 제품을 차에서 직접 확인한 것은 아닙니다.</p>
+<div class="card">
+<b>내 동글이 목록에 없거나 동작하지 않나요?</b><br>
+동글 모델 정보를 보내 주시면 추후 버전에 업데이트를 검토합니다. 제품명, 하드웨어 버전, USB ID를 알려 주시면 가장 빠릅니다.
+<div class="btns"><a href="https://github.com/neev-c5g/new-gen-theme-for-5w/issues/new?title=%5B%EB%8F%99%EA%B8%80+%EC%8B%A0%EC%B2%AD%5D+%EB%AA%A8%EB%8D%B8%EB%AA%85%EC%9D%84+%EC%A0%81%EC%96%B4+%EC%A3%BC%EC%84%B8%EC%9A%94&body=%EC%95%84%EB%9E%98+%EB%82%B4%EC%9A%A9%EC%9D%84+%EC%B1%84%EC%9B%8C%EC%84%9C+%EB%B3%B4%EB%82%B4+%EC%A3%BC%EC%84%B8%EC%9A%94.+%EC%B6%94%ED%9B%84+%EB%B2%84%EC%A0%84%EC%97%90+%EB%B0%98%EC%98%81%EC%9D%84+%EA%B2%80%ED%86%A0%ED%95%A9%EB%8B%88%EB%8B%A4.%0A%0A-+%EB%8F%99%EA%B8%80+%EC%A0%9C%ED%92%88%EB%AA%85+%2F+%EB%AA%A8%EB%8D%B8%EB%AA%85%3A%0A-+%EC%A0%9C%EC%A1%B0%EC%82%AC%3A%0A-+%ED%95%98%EB%93%9C%EC%9B%A8%EC%96%B4+%EB%B2%84%EC%A0%84%28%EC%A0%9C%ED%92%88+%EB%9D%BC%EB%B2%A8%EC%9D%98+Ver.+%EB%98%90%EB%8A%94+Rev.%29%3A%0A-+USB+ID+%28%EC%98%88%3A+2357%3A0138%2C+%EC%95%84%EB%8A%94+%EA%B2%BD%EC%9A%B0%29%3A%0A-+%EC%B9%A9%EC%85%8B+%28%EC%95%84%EB%8A%94+%EA%B2%BD%EC%9A%B0%29%3A%0A-+%EA%B5%AC%EB%A7%A4%EC%B2%98+%EB%A7%81%ED%81%AC%3A%0A-+%EC%B0%A8%EC%A2%85+%2F+%EB%82%B4%EB%B9%84%EA%B2%8C%EC%9D%B4%EC%85%98+%EC%86%8C%ED%94%84%ED%8A%B8%EC%9B%A8%EC%96%B4+%EB%B2%84%EC%A0%84%3A%0A-+%EC%A6%9D%EC%83%81+%28%EC%9D%B8%EC%8B%9D+%EC%95%88+%EB%90%A8%2C+%EC%97%B0%EA%B2%B0+%EB%81%8A%EA%B9%80+%EB%93%B1%29%3A%0A" target="_blank" rel="noopener">동글 모델 신청하기</a></div>
+<p class="note" style="margin:10px 0 0">GitHub 계정이 필요합니다. 신청 글은 공개되므로 개인정보는 적지 마세요.</p>
+</div>
 <h2>필요한 것</h2>
 <ul>
 <li>NEMESIS와 HMG-API가 설치된 Gen5W 헤드유닛</li>
-<li>지원되는 USB Wi-Fi 동글 (지원 기종과 준비 방법은 저장소 설명서를 보세요)</li>
+<li>위 목록의 USB Wi-Fi 동글</li>
 </ul>
 <h2>설치</h2>
 <ol>
-<li>릴리스에서 설치 파일을 받습니다.</li>
-<li>저장소 설명서의 순서대로 USB에 넣어 HMG-API에서 설치합니다.</li>
-<li>헤드유닛을 다시 시작한 뒤 동글을 꽂고 휴대폰을 연결합니다.</li>
+<li>릴리스에서 USB 준비 도구(<code>…-script.zip</code>)를 받아 컴퓨터에서 압축을 풉니다. Mac은 <code>.command</code>, Windows는 <code>.cmd</code>를 실행하고, 화면에 나온 설치 파일을 USB 맨 위에 복사합니다.</li>
+<li>예전 버전을 쓰고 있었다면 HMG-API에서 먼저 지우고 Apply 합니다.</li>
+<li>차에 설치 USB를 꽂아 설치를 승인합니다. 끝나면 USB를 빼고 동글을 꽂은 뒤, HMG-API에서 Apply 하고 다시 시작합니다.</li>
 </ol>
-<p class="note">반드시 정차(P단) 상태에서 설치하세요. 지원 차종·소프트웨어 버전과 확인된 범위는 저장소 설명서에 적혀 있습니다. 이 모드는 Open-HMG의 wireless-carplay-aa와 Korea Projection(AGPL-3.0)을 바탕으로 합니다.</p>
+<p class="note">대상은 국내 아이오닉 5(NEEV) 260902이며 HMG-API 1.1.0, NEMESIS 1.17.3 기준입니다. 반드시 정차(P단) 상태에서 설치하세요. 지원 차종·소프트웨어 버전과 확인된 범위는 저장소 설명서에 적혀 있습니다. 이 모드는 Open-HMG의 wireless-carplay-aa와 Korea Projection(AGPL-3.0)을 바탕으로 합니다.</p>
 <h2>함께 쓰는 것</h2>
 <ul>
 <li><a href="https://neev-c5g.github.io/new-gen-theme-for-5w/">New Generation Theme</a>: ccNC·Pleos 스타일 테마와 분할 위젯. CarPlay 음소거 시 일시정지와 WARMER 팝업이 들어 있습니다.</li>
 <li><a href="https://neev-c5g.github.io/sound-stage/">사운드 스테이지</a>: EQ와 공간감.</li>
 </ul>
-</main></body></html>
+</article></main></body></html>
