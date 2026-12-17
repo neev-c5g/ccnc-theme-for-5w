@@ -45,12 +45,12 @@ import java.lang.reflect.Method;
  */
 final class VoiceSkin {
     static final String PACKAGE="com.mobis.voicehandler";
-    /** One text size and font (Mobis-Regular) for ccNC and Pleos; 35px chosen by 사용자 2026-12-16. */
+    /** One text size and font (Mobis-Regular) for ccNC and Pleos; 35px chosen by the user 2026-12-16. */
     static final int VOICE_TEXT_PX=32;
     static final String ACTIVITY="com.mobis.voicehandler.VoiceHandlerActivity";
     private static final Uri CONFIG=Uri.parse("content://kr.blackr.customsplit.config");
     // ccNC theme colours, the same as the notification banners: light (white mode) / dark (black mode).
-    // Stock photos (사용자, 2026-12-15): example phrase on off-white, live dictation on light sky blue.
+    // Stock photos (the user, 2026-12-15): example phrase on off-white, live dictation on light sky blue.
     private static final int HEARD_LIGHT=0xf7c6e4f0,HEARD_DARK=0xf2dcf0f9;
     private static final int BG_LIGHT=0xf7d9e3e4,BG_DARK=0xebf4f7f8,TEXT_LIGHT=0xff24343a,TEXT_DARK=0xff33393d;
     private static final int ACCENT_LIGHT=0xff08799c,ACCENT_DARK=0xff08799c,DOT_LIGHT=0xff24343a,DOT_DARK=0xffffffff;
@@ -81,7 +81,7 @@ final class VoiceSkin {
     private static boolean sceneSupportHooked;
     private static ModContext MOD;
     /**
-     * 사용자 2026-12-16 23:15: the stock voice app names every screen (fragment tag Scene_…). Only the listening
+     * the user 2026-12-16 23:15: the stock voice app names every screen (fragment tag Scene_…). Only the listening
      * screens (Scene_MAINMENU, Scene_PARTIAL_RESULT) get the custom look; the first other scene (route list
      * Scene_NAVI_WAY_SELECT, "이 장소로 안내할까요?", …) hands the rest of that voice session to the stock app.
      */
@@ -101,7 +101,7 @@ final class VoiceSkin {
                         // Scene_LOCAL_VR_NAVI_FIND_SERVER): make the skin here so the scene still counts.
                         if(skin==null && a instanceof Activity && map!=null && ACTIVITY.equals(a.getClass().getName())){skin=new VoiceSkin(MOD,(Activity)a);map.put((Activity)a,skin);}
                         // Every stock screen tells the map process, also with the custom look switched off: the ccNC bar
-                        // leaves the stock voice screens alone (사용자 2026-12-16 "하단바도 안 떠도 된다").
+                        // leaves the stock voice screens alone (the user 2026-12-16 "하단바도 안 떠도 된다").
                         if(a instanceof Activity && ACTIVITY.equals(a.getClass().getName()) && ((String)tag).startsWith("Scene_") && !VoiceSceneGate.listening((String)tag)
                                 && !(VoiceSceneGate.notice((String)tag) && skin!=null && !skin.scenes.stock() && skin.allowed())){
                             try{((Activity)a).sendBroadcast(new android.content.Intent(NaviVoiceFocus.STOCK_SCENE));}catch(RuntimeException ignored){}
@@ -185,7 +185,7 @@ final class VoiceSkin {
                 }
             });
             // The stock views come back only once the window is off screen, so closing
-            // voice recognition never flashes the stock window (사용자, 2026-12-15).
+            // voice recognition never flashes the stock window (the user, 2026-12-15).
             Bridge.hookMethod(stopped,new MethodHook(){
                 @Override protected void afterHookedMethod(Param p){
                     try{
@@ -205,7 +205,7 @@ final class VoiceSkin {
     }
 
     private static boolean watching;
-    /** Microphone level 0..1 from the stock recorder, if it records through AudioRecord (사용자 2026-12-16: bars follow the voice only). */
+    /** Microphone level 0..1 from the stock recorder, if it records through AudioRecord (the user 2026-12-16: bars follow the voice only). */
     static volatile float micLevel;static volatile long micAt;private static boolean micLogged;
     private static void installMicLevel(){
         try{
@@ -288,8 +288,8 @@ final class VoiceSkin {
         View panel=find(decor,"vr_root_layout");
         View area=find(decor,"amoeba_ptt_area");
         // "이 장소로 안내할까요?" (no list, only the place and its distance) is a stock screen: before, the pill
-        // took its first text and showed "77.0 km" (사용자 2026-12-16 22:50). Checked before the listening test.
-        // 사용자 2026-12-16: once the stock result list ("몇 번째 장소로 안내할까요?") has come up, the rest of
+        // took its first text and showed "77.0 km" (the user 2026-12-16 22:50). Checked before the listening test.
+        // the user 2026-12-16: once the stock result list ("몇 번째 장소로 안내할까요?") has come up, the rest of
         // that voice session stays stock (list, place card, back, guidance). Cleared when the window goes away.
         if(stockTaken||scenes.stock()){if(hidden!=null||attached)restore();return;}
         if(resultList(root==null?decor:root,root==null?decor:root)||hasDistance(decor)){
@@ -340,20 +340,20 @@ final class VoiceSkin {
             applyStyle(pleos);
             highlight=light?ACCENT_LIGHT:ACCENT_DARK;
             line.setTextColor(pleos?0xffffffff:light?TEXT_LIGHT:TEXT_DARK);
-            wave.setColor(DOT_DARK); // 사용자 2026-12-17: white dots in both modes, the top is darkened anyway
+            wave.setColor(DOT_DARK); // the user 2026-12-17: white dots in both modes, the top is darkened anyway
             if(pleos)highlight=0xffffffff;
         }
         String key=(state.heard?"H":"E")+state.text;
         if(!key.equals(lastShown)){
             lastShown=key;
             if(pleos){
-                // Pleos (사용자's photos): listening = a small violet glow at the top centre, no pill;
+                // Pleos (the user's photos): listening = a small violet glow at the top centre, no pill;
                 // speaking = blue light spreading along the top and a blue-to-violet pill with the words.
                 boolean speaking=state.heard && !TextUtils.isEmpty(state.text);
                 line.setVisibility(speaking?View.VISIBLE:View.INVISIBLE);
                 line.setBackground(pill);
                 if(speaking){line.setText(state.text);spokenText=state.text.toString();pulse();}
-                // Only the top-centre light, never the whole top edge (사용자 2026-12-16).
+                // Only the top-centre light, never the whole top edge (the user 2026-12-16).
                 glow.setVisibility(View.GONE);
                 bloom.setColors(speaking?BLOOM_SPEAK:BLOOM_LISTEN);
                 bloom.setGradientRadius(speaking?BLOOM_RADIUS:BLOOM_RADIUS*.82f);
@@ -433,7 +433,7 @@ final class VoiceSkin {
 
     /**
      * A place card ("77.0km", "350m") means a stock place screen, never the listening one: the guidance
-     * question showed its distance in the pill and stayed see-through (사용자 2026-12-16 23:0x).
+     * question showed its distance in the pill and stayed see-through (the user 2026-12-16 23:0x).
      */
     static final java.util.regex.Pattern DISTANCE=java.util.regex.Pattern.compile("^\\s*[0-9]+([.,][0-9]+)?\\s*(km|m|KM|M|㎞)\\s*$");
     private static boolean hasDistance(View view){
@@ -526,19 +526,19 @@ final class VoiceSkin {
     static final int SEARCH_X=2,SEARCH_Y=0,SEARCH_W=110,SEARCH_H=106;
     private void build(ViewGroup decor){
         Context c=activity;
-        // Sized from 사용자's photo of the stock look on the 1920x720 screen (2026-12-15):
+        // Sized from the user's photo of the stock look on the 1920x720 screen (2026-12-15):
         // white dots at the top centre, a white rounded bubble with dark text under them.
         // Semi-transparent dark wash over the whole screen while listening, as in 1.0.8
-        // (사용자, 2026-12-15: "음성인식할때 배경 반투명되는거").
+        // (the user, 2026-12-15: "음성인식할때 배경 반투명되는거").
         overlay=new FrameLayout(c);
         overlay.setBackgroundColor(0x66050c11);
-        // The map's search button dims inside this window (사용자 2026-12-16: no separate shade in navi).
+        // The map's search button dims inside this window (the user 2026-12-16: no separate shade in navi).
         View search=new View(c);
         android.graphics.drawable.GradientDrawable dim=new android.graphics.drawable.GradientDrawable();
         dim.setColor(0x99000000);dim.setCornerRadius(20);search.setBackground(dim);
         FrameLayout.LayoutParams sp=new FrameLayout.LayoutParams(SEARCH_W,SEARCH_H,Gravity.TOP|Gravity.LEFT);
         sp.leftMargin=SEARCH_X;sp.topMargin=SEARCH_Y;
-        // 사용자 2026-12-17: the dimmed search button looked odd under the voice overlay; not added any more.
+        // the user 2026-12-17: the dimmed search button looked odd under the voice overlay; not added any more.
         if(false)overlay.addView(search,sp);
         wave=new WaveView(c);
         FrameLayout.LayoutParams wp=new FrameLayout.LayoutParams(110,38,Gravity.TOP|Gravity.CENTER_HORIZONTAL);
@@ -569,7 +569,7 @@ final class VoiceSkin {
     }
 
     /**
-     * 사용자 2026-12-16: the voice screen kept ending up behind the map and the ccNC buttons ("테마랑 같은
+     * the user 2026-12-16: the voice screen kept ending up behind the map and the ccNC buttons ("테마랑 같은
      * 레이어에서 뜨면 안 돼?"). The look is no longer part of the stock activity window but a window of its
      * own above the theme's (TYPE_SYSTEM_ERROR over its TYPE_SYSTEM_ALERT; the voice app holds
      * SYSTEM_ALERT_WINDOW). It stops at the bottom bar, which stays as it is.
@@ -582,7 +582,7 @@ final class VoiceSkin {
         if(attached||overlay==null)return;
         try{
             android.view.WindowManager wm=(android.view.WindowManager)activity.getApplicationContext().getSystemService(Context.WINDOW_SERVICE);
-            // Over the open split widget too (사용자: "분할하면 그냥 위에 덮어쓰기"): the split's own OSD type (2046,
+            // Over the open split widget too (the user: "분할하면 그냥 위에 덮어쓰기"): the split's own OSD type (2046,
             // layer 34 on the car, above the panel at 21) when the car lets this app use it, else TYPE_SYSTEM_ERROR.
             for(int type:new int[]{2046,android.view.WindowManager.LayoutParams.TYPE_SYSTEM_ERROR}){
                 android.view.WindowManager.LayoutParams p=new android.view.WindowManager.LayoutParams(
@@ -630,14 +630,14 @@ final class VoiceSkin {
         }},"CustomSplitVoiceOverlay").start();
     }
     /**
-     * Pleos, recognised and acting (사용자's photo): the pill and the top light turn teal
+     * Pleos, recognised and acting (the user's photo): the pill and the top light turn teal
      * and keep the final sentence while the stock app moves on to run the command.
      */
     private void showDone(){
         if("D".equals(lastShown))return;
         lastShown="D";
         android.graphics.drawable.GradientDrawable done=new android.graphics.drawable.GradientDrawable(
-                android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT,new int[]{0xff34c29e,0xff2aa9a6});
+                android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT,new int[]{0xff3492c2,0xff2a7ea9});
         done.setCornerRadius(999);
         line.setBackground(done);line.setText(spokenText);line.setVisibility(View.VISIBLE);
         bloom.setColors(BLOOM_DONE);bloom.setGradientRadius(BLOOM_RADIUS);glowBloom.setBackground(bloom);
@@ -648,7 +648,7 @@ final class VoiceSkin {
     private static final float BLOOM_RADIUS=330f,BLOOM_STRETCH=2f;
     private static final int[] BLOOM_LISTEN={0x8cb070f0,0x479a6cf0,0x149a6cf0,0x009a6cf0},
             BLOOM_SPEAK={0x9e5a7cf5,0x524a63f0,0x184a63f0,0x004a63f0},
-            BLOOM_DONE={0x993fd6c8,0x4d36c0b8,0x1436c0b8,0x0036c0b8};
+            BLOOM_DONE={0x993fa3d6,0x4d3692c0,0x143692c0,0x003692c0};
 
     /**
      * The light swells as words come in and settles back (Pleos grows it with the voice).
@@ -665,7 +665,7 @@ final class VoiceSkin {
     }
     /** Switches the overlay between the ccNC and Pleos looks (1920x720 px). */
     private void applyStyle(boolean pleos){
-        // ccNC: like 사용자's stock photos, only the top darkens; the rest of the map is not dimmed (2026-12-16).
+        // ccNC: like the user's stock photos, only the top darkens; the rest of the map is not dimmed (2026-12-16).
         overlay.setBackgroundColor(0);
         if(topShade==null){
             topShade=new View(activity);
@@ -674,7 +674,7 @@ final class VoiceSkin {
             overlay.addView(topShade,0,new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,260,Gravity.TOP));
         }
         topShade.setVisibility(pleos?View.GONE:View.VISIBLE);
-        // Pleos: blue light falling from the top edge (사용자 2026-12-16), about a third of the screen.
+        // Pleos: blue light falling from the top edge (the user 2026-12-16), about a third of the screen.
         if(glow==null){
             glow=new View(activity);
             glow.setBackground(new android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
@@ -714,7 +714,7 @@ final class VoiceSkin {
     }
 
     /**
-     * Four squares, as on the stock screen (사용자's photos, 2026-12-16): one bounce when the
+     * Four squares, as on the stock screen (the user's photos, 2026-12-16): one bounce when the
      * screen opens, then still in a line; only while someone speaks they stretch up and down
      * like level bars.
      */

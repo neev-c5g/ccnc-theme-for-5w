@@ -7,7 +7,7 @@ import android.os.SystemClock;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
- * Latest answer card from the stock voice recognition (Kakao i), e.g. "날씨 알려줘" (2026-12-16, 사용자):
+ * Latest answer card from the stock voice recognition (Kakao i), e.g. "날씨 알려줘" (2026-12-16, the user):
  * the stock screen shows it as a Kakao template; the split widget shows the same information.
  * Lives in the custom split app process (provider and widget service share it).
  */

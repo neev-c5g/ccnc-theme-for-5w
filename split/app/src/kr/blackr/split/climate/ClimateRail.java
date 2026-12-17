@@ -332,7 +332,7 @@ public final class ClimateRail extends LinearLayout {
         warmerButton.setEnabled(snapshot!=null);
         warmerButton.setAlpha(snapshot==null?.45f:1f);
         // Same state bar as HEAT/A/C: orange while any seat or wheel heater is on, blue for
-        // ventilation only, grey when everything is off (사용자 2026-12-16).
+        // ventilation only, grey when everything is off (the user 2026-12-16).
         boolean anyHeat=false,anyCool=false;
         if(snapshot!=null){
             for(int i=0;i<2;i++){int raw=snapshot[i+2];if(raw>=3&&raw<=5)anyCool=true;else if(raw>=6&&raw<=8)anyHeat=true;}
@@ -477,7 +477,7 @@ public final class ClimateRail extends LinearLayout {
         @Override protected void onDraw(Canvas canvas){
             if(isPressed()){paint.setColor(0x44ffffff);canvas.drawRoundRect(new RectF(0,0,getWidth(),getHeight()),8,8,paint);}
             float x=getWidth()/2f,y=getHeight()/2f-4;
-            paint.setColor(color==2?0xff77c9fa:color==3?0xff82d6a3:color==4||color==6?0xffffab72:color==5?0xffef7474:0xff838e95);
+            paint.setColor(color==2?0xff77c9fa:color==3?0xff82bad6:color==4||color==6?0xffffab72:color==5?0xffef7474:0xff838e95);
             canvas.drawCircle(x-5,y-4,5,paint);canvas.drawCircle(x+5,y-2,2.5f,paint);canvas.drawCircle(x+1,y+5,3.5f,paint);
             paint.setColor(state==1?0xff77c9fa:0xff596267);
             canvas.drawRoundRect(new RectF(x-14,getHeight()-5,x+14,getHeight()-2),2,2,paint);

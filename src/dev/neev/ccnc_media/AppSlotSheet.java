@@ -67,14 +67,14 @@ public final class AppSlotSheet {
    window.addFlags(WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
            | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS
            | WindowManager.LayoutParams.FLAG_DIM_BEHIND);
-   window.setDimAmount(pleos?.45f:.6f);
+   window.setDimAmount(0f); // 2026-12-17: the screen behind the app drawer is no longer darkened
   }else if(pleos){
    // The ccNC bottom bar is a TYPE_SYSTEM_ALERT window; the bottom sheet must sit above it.
    window.setType(2010);
    window.addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND
            | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
            | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS);
-   window.setDimAmount(.45f);
+   window.setDimAmount(0f); // 2026-12-17: the screen behind the app drawer is no longer darkened
   }
   if(anchor!=null){
    // The split OSD's narrow dialog is constrained to the navigation side on

@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * An app built to the SDK shows up in the panel by itself (사용자 2026-12-16): a provider seen
+ * An app built to the SDK shows up in the panel by itself (the user 2026-12-16): a provider seen
  * for the first time is switched on and put at the end of the widget order. Each provider is
  * enabled only once, so turning it off in the settings list stays off.
  */

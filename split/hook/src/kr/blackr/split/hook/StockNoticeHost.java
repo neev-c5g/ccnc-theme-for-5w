@@ -38,7 +38,7 @@ final class StockNoticeHost extends ResultReceiver {
     private android.content.SharedPreferences store;
     /**
      * Phones that came up as CarPlay or Android Auto, kept by Bluetooth address in the split process's
-     * own preferences (사용자 2026-12-16). A phone removed from the paired list is forgotten again.
+     * own preferences (the user 2026-12-16). A phone removed from the paired list is forgotten again.
      */
     static final String PHONES="projection_addrs";
     void setStore(android.content.Context context,android.content.SharedPreferences prefs){
@@ -117,7 +117,7 @@ final class StockNoticeHost extends ResultReceiver {
     /**
      * The stock CarPlay app keeps every CarPlay phone's Bluetooth address in its own preferences
      * (pref_dipo.xml, boolean keyed by address); the split process shares its system user, so the
-     * paired phone with this name is matched there before CarPlay comes up (사용자 2026-12-16).
+     * paired phone with this name is matched there before CarPlay comes up (the user 2026-12-16).
      */
     static boolean carPlayPhone(String device){
         try{
@@ -215,7 +215,7 @@ final class StockNoticeHost extends ResultReceiver {
         if(device!=null){lastBtDevice=device;lastBtAt=now;}
         if(device!=null && !releasingHeld && (projectionRequested || projectionPhone(device))){
             // This phone came up as CarPlay / Android Auto before (learned): its Bluetooth card would be
-            // followed by the projection card, so hold it and drop it when that connects (사용자 2026-12-16).
+            // followed by the projection card, so hold it and drop it when that connects (the user 2026-12-16).
             // Any other phone's Bluetooth card shows at once.
             heldText=text;heldIcon=icon;
             send(reply,1,nonce,expiry);

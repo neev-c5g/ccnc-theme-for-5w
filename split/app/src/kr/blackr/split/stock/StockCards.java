@@ -23,7 +23,7 @@ public final class StockCards {
     /** The car sends the range unit as a number (0 seen on 2026-12-16 = km). */
     static String rangeUnit(String raw){if(raw.isEmpty()||"0".equals(raw))return "km";if("1".equals(raw))return "mi";return raw.matches("\\d+")?"km":raw;}
     static String round(double v){return String.valueOf(Math.round(v));}
-    /** 사용자 2026-12-16: no "방금 받음" on the pages; only a real update time ("… 기준") is shown. */
+    /** the user 2026-12-16: no "방금 받음" on the pages; only a real update time ("… 기준") is shown. */
     static String age(long ms){return "";}
     /** Air quality step (1 good … 4 very bad) as the stock weather widget labels it; other values as numbers. */
     static String air(int level){switch(level){case 1:return "좋음";case 2:return "보통";case 3:return "나쁨";case 4:return "매우 나쁨";default:return "";}}

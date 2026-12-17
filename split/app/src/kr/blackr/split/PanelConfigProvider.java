@@ -38,7 +38,7 @@ public final class PanelConfigProvider extends ContentProvider {
     private static long airNoticeHostAt;
     @Override public boolean onCreate() { return true; }
     /**
-     * Pleos is the default look (사용자 2026-12-16). Once per install of this rule the stored style is set to
+     * Pleos is the default look (the user 2026-12-16). Once per install of this rule the stored style is set to
      * Pleos, so a car left on ccNC moves over; after that the user's own choice stays.
      */
     private static volatile boolean pleosDefaultChecked;
@@ -49,13 +49,21 @@ public final class PanelConfigProvider extends ContentProvider {
         pleosDefaultChecked=true;
         SharedPreferences.Editor e=prefs.edit();boolean dirty=false;
         if(!prefs.getBoolean("ui-style-pleos-default",false)){
-            e.putString("ui-style","pleos").putBoolean("ui-style-pleos-default",true);dirty=true;
-            android.util.Log.i("CustomSplitUi","default style set to pleos once");
+            // First install (2026-12-17, the user's own setup as the default): ccNC widgets and voice screen, Pleos app
+            // drawer, the split panel on, heat / vent shown as a split widget. An existing install keeps what it has.
+            e.putString("ui-style","ccnc").putBoolean("ui-style-pleos-default",true);
+            if(!prefs.contains(VOICE_STYLE))e.putString(VOICE_STYLE,"ccnc");
+            if(!prefs.contains(DRAWER_STYLE))e.putString(DRAWER_STYLE,"pleos");
+            if(!prefs.contains("panel-active"))e.putBoolean("panel-active",true);
+            if(!prefs.contains("climate-display"))e.putString("climate-display","split");
+            if(!prefs.contains("climate-page"))e.putBoolean("climate-page",true);
+            dirty=true;
+            android.util.Log.i("CustomSplitUi","first install defaults set");
         }
-        // App drawer and voice recognition have their own style now (사용자 2026-12-16); both start from the shared one.
+        // App drawer and voice recognition have their own style now (the user 2026-12-16); both start from the shared one.
         String base=prefs.getBoolean("ui-style-pleos-default",false)?prefs.getString("ui-style","pleos"):"pleos";
-        if(!prefs.contains(DRAWER_STYLE)){e.putString(DRAWER_STYLE,base);dirty=true;}
-        if(!prefs.contains(VOICE_STYLE)){e.putString(VOICE_STYLE,base);dirty=true;}
+        if(!prefs.contains(DRAWER_STYLE) && !dirty){e.putString(DRAWER_STYLE,base);dirty=true;}
+        if(!prefs.contains(VOICE_STYLE) && !dirty){e.putString(VOICE_STYLE,base);dirty=true;}
         if(dirty)e.commit();
     }
     @Override public Bundle call(String method, String arg, Bundle extras) {
@@ -220,11 +228,11 @@ public final class PanelConfigProvider extends ContentProvider {
             return new Bundle();
         }
         if ("set_ui".equals(method)) {
-            // The ccNC theme settings app changes the shared style / screen mode here (사용자 2026-12-16).
+            // The ccNC theme settings app changes the shared style / screen mode here (the user 2026-12-16).
             // Only that app, the system and this mod may write; one key per call.
             boolean allowed=caller==Process.SYSTEM_UID||caller==Process.myUid();
             if(!allowed){
-                // ccNC theme settings and Sound Stage settings (사용자 2026-12-16).
+                // ccNC theme settings and Sound Stage settings (the user 2026-12-16).
                 for(String writer:new String[]{"dev.neev.ccnc.settings","kr.neev.soundstage"}){
                     try{if(getContext().getPackageManager().getApplicationInfo(writer,0).uid==caller){allowed=true;break;}}
                     catch(PackageManager.NameNotFoundException ignored){}
@@ -307,7 +315,7 @@ public final class PanelConfigProvider extends ContentProvider {
             return new Bundle();
         }
         if ("voice_answer_latest".equals(method)) {
-            // The split process draws the answer as a pop-up card (not a page), 사용자 2026-12-16.
+            // The split process draws the answer as a pop-up card (not a page), the user 2026-12-16.
             kr.blackr.split.voice.VoiceAnswerStore.Answer a=kr.blackr.split.voice.VoiceAnswerStore.latest();
             Bundle out=new Bundle();
             if(a==null)return out;

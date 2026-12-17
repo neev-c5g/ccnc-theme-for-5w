@@ -10,7 +10,7 @@ public final class VoiceSceneGateTest {
         return out.toString();
     }
     public static void main(String[] a){
-        // 23:13:56 "a single-result place": the route list must be stock.
+        // 23:13:56 "서울 스타필드 마켓": the route list must be stock.
         require(run("Scene_MAINMENU","Scene_PARTIAL_RESULT","Scene_NAVI_WAY_SELECT").equals("CCS"),"route list stock");
         // Place search list then "이 장소로 안내할까요?".
         require(run("Scene_MAINMENU","Scene_PARTIAL_RESULT","Scene_NAVI_LIST","Scene_NAVI_SELECT").equals("CCSS"),"list and guidance question stock");

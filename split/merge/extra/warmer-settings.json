@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "settings": [
+    {
+      "key": "experimentalOverlay",
+      "type": "toggle",
+      "default": false,
+      "title": "CarPlay 열선 / 통풍 화면 위 표시",
+      "apply": "restart"
+    }
+  ]
+}

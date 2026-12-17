@@ -45,6 +45,8 @@ public final class StockPanelEntry extends ModEntry {
     private volatile StockNoticeHost stockNoticeHost;
     /** Own panel over full-screen CarPlay, where the stock handle is hidden. */
     private ProjectionOverlay projectionOverlay;
+    /** Heat/vent popup asked for while CarPlay is in front: it is shown in the CarPlay overlay panel (car, 1.3.1: nothing appeared). */
+    private boolean climateProjection,climateOpenedProjection;
     private Boolean carplayForeground;
     private boolean carplayOverlayEnabled=true,attachingOverlay,connectedOsdHooked;
     private volatile boolean callBannerEnabled=true;
@@ -367,7 +369,7 @@ public final class StockPanelEntry extends ModEntry {
     private ArrayList<String> keys = new ArrayList<String>();
     private ViewGroup parent;
     private AddonPager pager;
-    // New Kakao i answer: a pop-up card over the pages like 열선 / 통풍, never a page (사용자 2026-12-16).
+    // New Kakao i answer: a pop-up card over the pages like 열선 / 통풍, never a page (the user 2026-12-16).
     static final long VOICE_POPUP_MS=10000,VOICE_OPEN_WAIT_MS=8000;
     private int lastVoiceAnswerSeq=-1;private long voiceAnswerAt,voiceAnswerOpenAttempt,voiceShownAt;
     private Bundle voiceAnswer;private boolean voiceOwnsPanel,voiceClosing;
@@ -406,13 +408,16 @@ public final class StockPanelEntry extends ModEntry {
             climateHost=context.getContentResolver().call(CONFIG,"climate_bridge_host",null,beat);}
         catch(RuntimeException ignored) { }
         final Bundle receivedClimateHost=climateHost;
+        // 1.3.0 on the car: asking the providers (onDoCommand(1)) opened the EV charging station screen every five minutes.
+        // That command is a button press of the stock page, not a data request: never sent again. Only the replay stays.
+        try{StockStatusTap.replay(context);}catch(RuntimeException | LinkageError ignored){}
         final splitbar.ThemeModStatusReader.State themeStatus=splitbar.ThemeModStatusReader.read();
         final boolean themePresent = themeStatus==splitbar.ThemeModStatusReader.State.ENABLED;
         final Bundle result = snapshot;
         final android.content.ComponentName top = readForegroundActivity();
         final boolean warmer = top != null && "com.hkmc.telematics.service.apps.climate".equals(top.getPackageName())
                 && "com.hkmc.telematics.service.apps.climate.activities.SeatHeatVentPopup".equals(top.getClassName());
-        // The restyled voice window is only a pill at the top: keep the split widget as it was (사용자 2026-12-16).
+        // The restyled voice window is only a pill at the top: keep the split widget as it was (the user 2026-12-16).
         final boolean voiceTop = top != null && "com.mobis.voicehandler".equals(top.getPackageName());
         final boolean voiceOverlay = voiceTop && result != null && result.getBoolean("voice_overlay",false);
         // Held VR_START: hand it to the stock split only when the stock voice screen (not the pill) is up.
@@ -425,10 +430,10 @@ public final class StockPanelEntry extends ModEntry {
         }
         final Bundle receivedAnswer=latestAnswer;
         ui.post(new Runnable(){public void run(){
-            // 사용자 2026-12-16 22:55: voice folds the widget first (clock back to the centre), then voice opens:
+            // the user 2026-12-16 22:55: voice folds the widget first (clock back to the centre), then voice opens:
             // the stock VR_START goes to the stock split at once, as on a stock car.
             VoiceSplitGate.setHold(false);
-            // A new Kakao i answer (weather, …): pop the answer card over the split (사용자 2026-12-16).
+            // A new Kakao i answer (weather, …): pop the answer card over the split (the user 2026-12-16).
             if(voiceAnswerSeq>=0){
                 if(lastVoiceAnswerSeq>=0 && voiceAnswerSeq>lastVoiceAnswerSeq && voiceAnswerOpen && receivedAnswer!=null && receivedAnswer.containsKey("seq")){
                     voiceAnswer=receivedAnswer;voiceAnswerAt=SystemClock.elapsedRealtime();voiceAnswerOpenAttempt=0;if(voiceShownAt==0)voiceOwnsPanel=false;
@@ -438,18 +443,18 @@ public final class StockPanelEntry extends ModEntry {
                 }
                 lastVoiceAnswerSeq=voiceAnswerSeq;
             }
-            // The split stays open under voice recognition: the voice screen simply covers it (사용자 2026-12-16).
+            // The split stays open under voice recognition: the voice screen simply covers it (the user 2026-12-16).
             // The held VR_START is no longer handed to the stock split, which would fold the panel.
             stockVoiceSince=voiceTop && !voiceOverlay ? (stockVoiceSince==0?SystemClock.elapsedRealtime():stockVoiceSince) : 0;
             // The stock voice screens (result list, "이 장소로 안내할까요?") sit in the right half, under the open
-            // widget: with the widget open no list showed (사용자 2026-12-16 22:55). While a stock voice screen is up the
+            // widget: with the widget open no list showed (the user 2026-12-16 22:55). While a stock voice screen is up the
             // split windows go see-through and let touches pass; the widget stays open and comes back after.
-            // 사용자 2026-12-17: this was left switched off (always false) and the split windows stayed over the stock
+            // the user 2026-12-17: this was left switched off (always false) and the split windows stayed over the stock
             // "이 장소로 안내할까요?" / list screens. On again: see-through while a stock voice screen (not the pill) is up.
             stockVoiceCover(stockVoiceSince!=0);
         }});
         // Voice recognition is never a departure from the map, also before the skin has reported in: the first
-        // 0.1-0.5 s used to count as "left navigation" and fold the open widget (사용자 2026-12-16 22:42:12).
+        // 0.1-0.5 s used to count as "left navigation" and fold the open widget (the user 2026-12-16 22:42:12).
         final Boolean navForeground = top == null || warmer || voiceOverlay || "com.android.systemui".equals(top.getPackageName())
                 || "com.mobis.voicehandler".equals(top.getPackageName())
                 ? null : Boolean.valueOf("com.mnsoft.navi".equals(top.getPackageName()));
@@ -514,7 +519,10 @@ public final class StockPanelEntry extends ModEntry {
                 climatePanelOwnership.keepForNewPopup();
                 climateRailRestore.reopened(climateRailToken);
                 if(climatePopupCard!=null){climatePopupCard.animate().cancel();climatePopupCard.setTranslationX(0);}
-                if(splitState==0 && !climatePanelOwnership.ownsPanel() && !climatePanelOwnership.openingPending()){
+                if(splitState==0 && Boolean.TRUE.equals(carplayForeground)){
+                    // The stock split panel cannot open over CarPlay; the overlay panel hosts the popup instead (see scan).
+                    climateProjection=true;android.util.Log.i("SplitClimatePopup","carplay overlay host requested");
+                }else if(splitState==0 && !climatePanelOwnership.ownsPanel() && !climatePanelOwnership.openingPending()){
                     climateRailToken=climateRailRestore.capture(SystemClock.uptimeMillis(),splitState,railRequested);
                     boolean[] dispatched={false};stockClose(dispatched);
                     if(dispatched[0])climatePanelOwnership.openingDispatched(SystemClock.uptimeMillis());
@@ -617,17 +625,45 @@ public final class StockPanelEntry extends ModEntry {
                 if(voiceShownAt!=0&&!voiceClosing&&(phonePriority||climateRequest!=0||SystemClock.elapsedRealtime()-voiceShownAt>VOICE_POPUP_MS))closeVoicePopup(!phonePriority&&climateRequest==0);
                 if(!callBannerActive&&incoming&&state==0&&SystemClock.elapsedRealtime()-phoneOpenAttempt>2500){phoneOpenAttempt=SystemClock.elapsedRealtime();stockClose();}
                 if(state>=0&&!incoming&&!activePhone&&climateRequest==0&&!climatePanelOwnership.ownsPanel()&&!climatePanelOwnership.openingPending()){boolean open=state==1;boolean close=(bootStateReady&&closePolicy.onBoot(isNewBoot,open,false)) || closePolicy.onForeground(navigationForeground,open,false);if(close){stockClose();detach();syncMediaController();ui.postDelayed(this,250);return;}}
-                boolean projectionAllowed=carplayOverlayEnabled && Boolean.TRUE.equals(carplayForeground) && state==0
-                        && !phonePriority && !warmerShowing && !cameraVisibility.confirmedVisible(SystemClock.elapsedRealtime());
+                boolean cameraShown=cameraVisibility.confirmedVisible(SystemClock.elapsedRealtime());
+                boolean climateOverCarplay=climateProjection && climateRequest!=0 && Boolean.TRUE.equals(carplayForeground) && state==0
+                        && !phonePriority && !cameraShown;
+                boolean climateLeaving=climateOpenedProjection && climateRequest==0 && climateOverlay!=null && climateOverlay.isShowing();
+                boolean projectionAllowed=(carplayOverlayEnabled && Boolean.TRUE.equals(carplayForeground) && state==0
+                        && !phonePriority && !warmerShowing && !cameraShown) || climateOverCarplay || climateLeaving;
                 if(projectionOverlay==null)projectionOverlay=new ProjectionOverlay(context,projectionPort());
                 projectionOverlay.update(projectionAllowed,railEnabled);
+                if(climateOverCarplay && !projectionOverlay.isOpen()){
+                    projectionOverlay.open();climateOpenedProjection=projectionOverlay.isOpen();
+                    android.util.Log.i("SplitClimatePopup","carplay overlay opened="+climateOpenedProjection);
+                    ui.postDelayed(scan,80);ui.postDelayed(scan,250);
+                }
+                if(climateRequest==0 && !climateLeaving){
+                    // The panel was opened only for the popup: fold it again once the card has left.
+                    if(climateOpenedProjection){climateOpenedProjection=false;projectionOverlay.close();}
+                    climateProjection=false;
+                }
                 if(projectionOverlay.isOpen()){
                     FrameLayout overlayFrame=projectionOverlay.frame();
+                    if(projectionOverlay.owns(parent) && climateRequest!=0 && climateOverlay!=null && climatePopupCard!=null && !cover.showingStock()
+                            && !(phoneOverlay!=null&&phoneOverlay.isShowing())){
+                        boolean alreadyShowing=climateOverlay.isShowing();
+                        if(climateOverlay.show()){
+                            if(climateShownRequest!=climateRequest){climateShownRequest=climateRequest;wakeConfigWorker();android.util.Log.i("SplitClimatePopup","shown over carplay");}
+                            if(!alreadyShowing && overlayFrame!=null){climatePopupCard.setTranslationX(overlayFrame.getWidth());climatePopupCard.animate().translationX(0).setDuration(280).start();}
+                        }
+                    }else if(climateRequest!=0 && climateProjection)ui.postDelayed(scan,120);
                     if(!projectionOverlay.owns(parent) && overlayFrame!=null && overlayFrame.getWidth()>0 && overlayFrame.getHeight()>0){
                         detach();attachingOverlay=true;try{attach(overlayFrame);}finally{attachingOverlay=false;}
                     }
                     if(projectionOverlay.owns(parent) && cover.attached() && pager!=null){
-                        updatePages();pager.setVisible(!cover.showingStock());
+                        // 1.3.3 on the car: the clock page covered the heat/vent card here; pages stay hidden while a card is up, as on the map.
+                        boolean cardUp=(climateOverlay!=null&&climateOverlay.isShowing())||(phoneOverlay!=null&&phoneOverlay.isShowing())||(voicePopup!=null&&voicePopup.isShowing());
+                        if(!cardUp)updatePages();
+                        // 1.3.4 on the car: the page's "연결 중" line stayed above the card (the page was hidden before it connected).
+                        if(cardUp){if(status!=null)status.setVisibility(View.GONE);if(indicator!=null)indicator.setVisibility(View.GONE);if(stockButton!=null)stockButton.setVisibility(View.GONE);}
+                        else {if(indicator!=null)indicator.setVisibility(View.VISIBLE);if(stockButton!=null)stockButton.setVisibility(View.VISIBLE);}
+                        pager.setVisible(!cover.showingStock()&&!cardUp);
                     }
                 } else {
                 int id = root == null ? 0 : root.getResources().getIdentifier("main_view", "id", "com.mobis.splitscreen.right");
@@ -685,7 +721,7 @@ public final class StockPanelEntry extends ModEntry {
     }};
     /**
      * The stock launcher menu and its editor (HomeSetting) crash on HMG-API's made-up tiles: the editor's
-     * second page threw as soon as the HMG-API tile came into view (사용자 2026-12-16). The ccNC app drawer
+     * second page threw as soon as the HMG-API tile came into view (the user 2026-12-16). The ccNC app drawer
      * lists these apps from the package manager (RailApps), so they are taken out of the stock menu only.
      */
     @Override public void zygoteInit(ModContext m) {
@@ -706,7 +742,7 @@ public final class StockPanelEntry extends ModEntry {
                     Object e=it.next();
                     java.lang.reflect.Field pkg=e.getClass().getDeclaredField("packageName");pkg.setAccessible(true);
                     Object name=pkg.get(e);
-                    // Every mod tile (HMG-API, e-ASD, …): 사용자 2026-12-16 "앱들이 순정 앱 목록에는 안 뜨게". They stay in the ccNC drawer.
+                    // Every mod tile (HMG-API, e-ASD, …): the user 2026-12-16 "앱들이 순정 앱 목록에는 안 뜨게". They stay in the ccNC drawer.
                     it.remove();removed++;
                 }
             }
@@ -924,7 +960,7 @@ public final class StockPanelEntry extends ModEntry {
                     && cameraVisibility.confirmedHidden(now);
             MediaOffNoticeHook.Snapshot snapshot=mediaOffEvidence();
             if(snapshot==null)return null;
-            // 사용자 2026-12-16: a relayed notice always becomes the split popup, on every screen, whether or not
+            // the user 2026-12-16: a relayed notice always becomes the split popup, on every screen, whether or not
             // the split is open or its config is fresh. Only the reverse camera keeps the stock notice.
             boolean strict=permitted && snapshot.panelHeight>0 && snapshot.railWidth>=0;
             boolean ok=strict || (mod!=null && mod.enabled() && cameraVisibility.confirmedHidden(now));
@@ -1061,11 +1097,14 @@ public final class StockPanelEntry extends ModEntry {
                 for (int i=1;i<=count;i++) { View dot=new View(context);
                     android.graphics.drawable.GradientDrawable circle=new android.graphics.drawable.GradientDrawable();
                     circle.setShape(android.graphics.drawable.GradientDrawable.OVAL);
-                    circle.setColor(i==current?(lightTheme?0xff007e70:0xff7fe4d0):(lightTheme?0xff93a4a6:0xff657680));
+                    // 2026-12-17: the green dot did not belong to either style; the current page uses the style's accent.
+                    boolean paleBg=android.graphics.Color.red(panelColor)*299+android.graphics.Color.green(panelColor)*587+android.graphics.Color.blue(panelColor)*114>145000;
+                    // 1.3.0 on the car: the sky blue still read as green on the slate panel; a plain blue now.
+                    circle.setColor(i==current?(UiColors.pleos()?0xff35a8ed:paleBg?0xff1f6fd6:0xff4aa3ff):(paleBg?0xff93a4a6:0xff657680));
                     dot.setBackground(circle);
                     LinearLayout.LayoutParams size=new LinearLayout.LayoutParams(6,6);size.setMargins(0,7,0,7);
                     indicator.addView(dot,size); }
-                // Dots show only after a page change and fade out 2s later (사용자 2026-12-16).
+                // Dots show only after a page change and fade out 2s later (the user 2026-12-16).
                 if(indicatorPage>=0 && current!=indicatorPage)flashIndicator();
                 indicatorPage=current;
             }
@@ -1074,7 +1113,7 @@ public final class StockPanelEntry extends ModEntry {
         // Text colours follow how bright the palette background is, not only the mode.
         boolean phoneLight=(0.299*android.graphics.Color.red(panelColor)+0.587*android.graphics.Color.green(panelColor)+0.114*android.graphics.Color.blue(panelColor))>150;
         phonePanel=new kr.blackr.split.phone.PhoneReplyPanel(context,phoneLight);phoneCard=phonePanel.phone();renderPhone();
-        // In-call screen background follows the panel palette (ccNC theme link, 사용자 2026-12-16).
+        // In-call screen background follows the panel palette (ccNC theme link, the user 2026-12-16).
         try{phoneCard.setBackgroundColor(panelColor);}catch(RuntimeException ignored){}
         phoneOverlay=new kr.blackr.split.phone.PhonePanelOverlay(host,phonePanel,new kr.blackr.split.phone.PhonePanelOverlay.PageLifecycle(){public void setVisible(boolean visible){if(pager!=null)pager.setVisible(visible);}});
         climatePopupCard=createClimateCard();
@@ -1102,7 +1141,8 @@ public final class StockPanelEntry extends ModEntry {
         pager.setVisible(true);
     }
     private kr.blackr.split.climate.ClimateCard createClimateCard(){
-        return new kr.blackr.split.climate.ClimateCard(context,lightTheme,climateActions(),panelColor);
+        kr.blackr.split.climate.ClimateCard card=new kr.blackr.split.climate.ClimateCard(context,lightTheme,climateActions(),panelColor);
+        card.setPleos(UiColors.pleos());return card;
     }
     private void wakeConfigWorker(){
         final Handler target=worker;

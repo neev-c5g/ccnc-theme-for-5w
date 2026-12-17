@@ -60,7 +60,7 @@ public final class BluetoothConnectionNoticeTest {
         require(notice.show(true,openWithRail,BluetoothNoticeMessage.Kind.HANDS_FREE,true,callback),"show open panel with rail");
         card=window.card();params=(FrameLayout.LayoutParams)card.getLayoutParams();
         require(window.x==1292 && window.y==10 && params.width==540 && params.height==BluetoothConnectionNotice.BANNER_HEIGHT,"rail banner geometry");
-        require(((GradientDrawable)card.getBackground()).color==0xffd9e3e4,"light air-notice color");
+        require(((GradientDrawable)card.getBackground()).color==0xff45545f,"light air-notice color (ccNC slate since 2026-12-17)");
         notice.validate(true,closed);require(window.current!=null,"geometry change (split folds on voice start) keeps the card");notice.clear();
         require(AirCirculationEvent.parse("SMART_VENT")==AirCirculationEvent.SMART_VENT,"known air event");
         require(AirCirculationEvent.parse("UNKNOWN")==null && AirCirculationEvent.parse(null)==null,"unknown air event rejected");

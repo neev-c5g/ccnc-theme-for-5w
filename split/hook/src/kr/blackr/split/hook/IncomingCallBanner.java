@@ -14,7 +14,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 /**
- * Incoming call as a top banner (2026-12-15, 사용자): caller, "받기" and "끊기".
+ * Incoming call as a top banner (2026-12-15, the user): caller, "받기" and "끊기".
  * The buttons run the same stock answer/reject path the split phone card uses;
  * once answered the split widget shows the call. Stays until the call stops
  * ringing (no timer, no swipe). UI thread only.
@@ -78,7 +78,7 @@ final class IncomingCallBanner {
         LinearLayout.LayoutParams whoParams=new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT);
         whoParams.topMargin=4;column.addView(who,whoParams);
         // Answer (green handset) first, then end (red handset turned down) on the right.
-        nextCard.addView(button("받기",0xff2fb457,0f,()->{if(id==generation && answer!=null)answer.run();}),buttonParams(14));
+        nextCard.addView(button("받기",0xff2f87b4,0f,()->{if(id==generation && answer!=null)answer.run();}),buttonParams(14));
         nextCard.addView(button("끊기",0xffe5484d,135f,()->{if(id==generation && reject!=null)reject.run();}),buttonParams(16));
         FrameLayout.LayoutParams pos=new FrameLayout.LayoutParams(bounds[2]-bounds[0],bounds[3]-bounds[1]);
         nextRoot.addView(nextCard,pos);

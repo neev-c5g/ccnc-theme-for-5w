@@ -30,16 +30,28 @@ import kr.blackr.split.core.WidgetRegistry;
 
 /** Settings for the independent split-panel host. */
 public final class SettingsActivity extends Activity {
-    private static final int BG=0xff121f28, CARD=0xff20323a, TEXT=0xffeff7f7, MUTED=0xffa9bec1, ACCENT=0xff77decc;
+    private static final int BG=0xff121f28, CARD=0xff20323a, TEXT=0xffeff7f7, MUTED=0xffa9bec1, ACCENT=0xff77bbde;
     private SharedPreferences preferences;private WidgetRegistry registry;private LinearLayout disabledItems,enabledItems;
     private android.widget.Spinner mediaPageOption,climatePageOption;
     private int dp(float value){return Math.round(value*getResources().getDisplayMetrics().density);}
     private GradientDrawable card(int color){GradientDrawable shape=new GradientDrawable();shape.setColor(color);shape.setCornerRadius(dp(12));return shape;}
     private TextView text(String value,int sp,int color){TextView view=new TextView(this);view.setText(value);view.setTextSize(sp);view.setTextColor(color);return view;}
     private Button button(String label){Button b=new Button(this);b.setText(label);b.setTextSize(15);b.setAllCaps(false);return b;}
+    /** One setting per line: name on the left, choice on the right (2026-12-17: the list was too long to read). */
+    private void row(LinearLayout parent,String label,View control){
+        LinearLayout line=new LinearLayout(this);line.setOrientation(LinearLayout.HORIZONTAL);line.setGravity(Gravity.CENTER_VERTICAL);
+        TextView name=text(label,15,TEXT);line.addView(name,new LinearLayout.LayoutParams(0,-2,1));
+        line.addView(control,new LinearLayout.LayoutParams(dp(250),dp(46)));
+        parent.addView(line,new LinearLayout.LayoutParams(-1,dp(48)));
+    }
+    private void section(LinearLayout parent,String title){
+        TextView t=text(title,13,ACCENT);t.setTypeface(Typeface.DEFAULT,Typeface.BOLD);t.setPadding(0,parent.getChildCount()==0?0:dp(10),0,dp(2));parent.addView(t);
+    }
+    private LinearLayout optionBox(){
+        LinearLayout box=new LinearLayout(this);box.setOrientation(LinearLayout.VERTICAL);box.setPadding(dp(16),dp(10),dp(16),dp(10));box.setBackground(card(CARD));return box;
+    }
     private android.widget.Spinner binaryOption(LinearLayout parent, String label, String off, String on,
                               final String key, boolean enabled) {
-        parent.addView(text(label, 14, MUTED));
         android.widget.Spinner spinner = new android.widget.Spinner(this);
         android.widget.ArrayAdapter<String> adapter = new android.widget.ArrayAdapter<String>(
                 this, android.R.layout.simple_spinner_item, new String[]{off, on});
@@ -52,10 +64,10 @@ public final class SettingsActivity extends Activity {
                 preferences.edit().putBoolean(key, index == 1).apply();
             }
         });
-        parent.addView(spinner, new LinearLayout.LayoutParams(-1, dp(48)));
+        row(parent,label,spinner);
         return spinner;
     }
-    /** App drawer and voice recognition each have their own ccNC/Pleos look (사용자 2026-12-16; keys shared with the theme). */
+    /** App drawer and voice recognition each have their own ccNC/Pleos look (the user 2026-12-16; keys shared with the theme). */
     private void partStyleOption(LinearLayout parent,String label,final String key){
         boolean pleos="pleos".equals(preferences.getString(key,"pleos"));
         android.widget.Spinner spinner=binaryOption(parent,label,"ccNC","Pleos",key+"-pleos",pleos);
@@ -69,10 +81,10 @@ public final class SettingsActivity extends Activity {
             }
         });
     }
-    /** ccNC or Pleos look of the split widget and banners (사용자 2026-12-16). */
+    /** ccNC or Pleos look of the split widget and banners (the user 2026-12-16). */
     private void styleOption(LinearLayout parent){
         boolean pleos="pleos".equals(preferences.getString("ui-style","pleos"));previewCorner=pleos?24:10;
-        android.widget.Spinner spinner=binaryOption(parent,"스타일","ccNC","Pleos","ui-style-pleos",pleos);
+        android.widget.Spinner spinner=binaryOption(parent,"분할 위젯 · 알림 스타일","ccNC","Pleos","ui-style-pleos",pleos);
         styleSpinner=spinner;
         spinner.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener(){
             public void onNothingSelected(android.widget.AdapterView<?> p){}
@@ -89,7 +101,6 @@ public final class SettingsActivity extends Activity {
     private android.widget.Spinner styleSpinner,modeSpinner;
     /** Shared screen mode for this mod, the ccNC theme and other mods: auto (car setting), black, white. */
     private void modeOption(LinearLayout parent){
-        parent.addView(text("화면 모드",14,MUTED));
         final String[] values={"auto","black","white"};
         android.widget.Spinner spinner=new android.widget.Spinner(this);
         android.widget.ArrayAdapter<String> adapter=new android.widget.ArrayAdapter<String>(this,android.R.layout.simple_spinner_item,new String[]{"자동 (차량 설정)","블랙","화이트"});
@@ -106,7 +117,7 @@ public final class SettingsActivity extends Activity {
                 preferences.edit().putString("ui-mode",values[index]).apply();
             }
         });
-        parent.addView(spinner,new LinearLayout.LayoutParams(-1,dp(48)));
+        row(parent,"화면 모드",spinner);
     }
     private void rebuildRegistry(){
         kr.blackr.split.addons.AddonAutoEnable.ensure(this,preferences);
@@ -123,37 +134,45 @@ public final class SettingsActivity extends Activity {
     @Override public void onCreate(Bundle state){
         super.onCreate(state);preferences=getSharedPreferences("split-widgets",MODE_PRIVATE);PanelConfigProvider.defaultPleosOnce(preferences);BuiltinDefaults.ensure(preferences);
         rebuildRegistry();
-        LinearLayout page=new LinearLayout(this);page.setOrientation(LinearLayout.VERTICAL);page.setPadding(dp(24),dp(14),dp(24),dp(14));page.setBackgroundColor(BG);
-        TextView heading=text("분할화면 커스텀",25,TEXT);heading.setTypeface(Typeface.DEFAULT,Typeface.BOLD);page.addView(heading);
-        TextView subtitle=text("오른쪽 분할화면과 위젯을 설정합니다",13,MUTED);page.addView(subtitle);
-        LinearLayout columns=new LinearLayout(this);columns.setOrientation(LinearLayout.HORIZONTAL);LinearLayout.LayoutParams body=new LinearLayout.LayoutParams(-1,0,1);body.topMargin=dp(12);page.addView(columns,body);
-        LinearLayout options=new LinearLayout(this);options.setOrientation(LinearLayout.VERTICAL);options.setPadding(dp(16),dp(12),dp(16),dp(12));options.setBackground(card(CARD));LinearLayout.LayoutParams left=new LinearLayout.LayoutParams(0,-1,6);left.rightMargin=dp(14);ScrollView optionsScroll=new ScrollView(this);optionsScroll.addView(options);columns.addView(optionsScroll,left);
-        TextView settingsTitle=text("화면 설정",18,TEXT);settingsTitle.setTypeface(Typeface.DEFAULT,Typeface.BOLD);options.addView(settingsTitle);
-        android.widget.Switch active=new android.widget.Switch(this);active.setText("커스텀 분할화면 사용");active.setTextColor(TEXT);active.setTextSize(16);active.setChecked(preferences.getBoolean("panel-active",false));active.setOnClickListener(new View.OnClickListener(){public void onClick(View v){preferences.edit().putBoolean("panel-active",active.isChecked()).apply();}});page.addView(active,1);
+        LinearLayout page=new LinearLayout(this);page.setOrientation(LinearLayout.VERTICAL);page.setPadding(dp(20),dp(8),dp(20),dp(10));page.setBackgroundColor(BG);
+        // 2026-12-17: title, tabs and the on/off switch share one row; the settings below get the height.
+        LinearLayout header=new LinearLayout(this);header.setOrientation(LinearLayout.HORIZONTAL);header.setGravity(Gravity.CENTER_VERTICAL);page.addView(header,new LinearLayout.LayoutParams(-1,dp(52)));
+        TextView heading=text("분할화면 커스텀",20,TEXT);heading.setTypeface(Typeface.DEFAULT,Typeface.BOLD);LinearLayout.LayoutParams headingParams=new LinearLayout.LayoutParams(-2,-2);headingParams.rightMargin=dp(18);header.addView(heading,headingParams);
+        LinearLayout tabs=new LinearLayout(this);header.addView(tabs,new LinearLayout.LayoutParams(0,dp(48),1));
+        LinearLayout columns=new LinearLayout(this);columns.setOrientation(LinearLayout.HORIZONTAL);LinearLayout.LayoutParams body=new LinearLayout.LayoutParams(-1,0,1);body.topMargin=dp(8);page.addView(columns,body);
+        LinearLayout options=optionBox();LinearLayout.LayoutParams left=new LinearLayout.LayoutParams(0,-1,6);left.rightMargin=dp(14);ScrollView optionsScroll=new ScrollView(this);optionsScroll.addView(options);columns.addView(optionsScroll,left);
+        LinearLayout styleBox=optionBox();ScrollView styleScroll=new ScrollView(this);styleScroll.addView(styleBox);LinearLayout.LayoutParams styleParams=new LinearLayout.LayoutParams(0,-1,6);styleParams.rightMargin=dp(14);columns.addView(styleScroll,styleParams);
+        LinearLayout noticeBox=optionBox();ScrollView noticeScroll=new ScrollView(this);noticeScroll.addView(noticeBox);LinearLayout.LayoutParams noticeParams=new LinearLayout.LayoutParams(0,-1,6);noticeParams.rightMargin=dp(14);columns.addView(noticeScroll,noticeParams);
+        section(options,"분할 패널");
+        android.widget.Switch active=new android.widget.Switch(this);active.setText("사용  ");active.setTextColor(TEXT);active.setTextSize(15);active.setChecked(preferences.getBoolean("panel-active",false));active.setOnClickListener(new View.OnClickListener(){public void onClick(View v){preferences.edit().putBoolean("panel-active",active.isChecked()).apply();}});LinearLayout.LayoutParams activeParams=new LinearLayout.LayoutParams(-2,-2);activeParams.leftMargin=dp(18);header.addView(active,activeParams);
         binaryOption(options,"둥근 모서리","끄기","켜기","rounded-panel",preferences.getBoolean("rounded-panel",true));
         CheckBox stockToggle=new CheckBox(this);stockToggle.setText("순정 화면 전환 버튼 표시");stockToggle.setTextColor(TEXT);stockToggle.setTextSize(16);stockToggle.setChecked(preferences.getBoolean("show-stock-button",true));stockToggle.setOnClickListener(new View.OnClickListener(){public void onClick(View v){preferences.edit().putBoolean("show-stock-button",((CheckBox)v).isChecked()).apply();}});options.addView(stockToggle);
-        TextView themeLabel=text("패널 테마: 차량 화면 모드에 따라 자동 변경",14,MUTED);options.addView(themeLabel);
         mediaPageOption=binaryOption(options, "미디어 표시", "사용 안 함", "사용", MediaOptions.PAGE, MediaOptions.page(preferences));
         climatePageOption=binaryOption(options, "열선 / 통풍 위젯", "사용 안 함", "사용", "climate-page", preferences.getBoolean("climate-page",false));
-        paletteOption(options,true);
-        paletteOption(options,false);
-        TextView noticeTitle=text("순정 알림 팝업",18,TEXT);noticeTitle.setTypeface(Typeface.DEFAULT,Typeface.BOLD);noticeTitle.setPadding(0,dp(14),0,0);options.addView(noticeTitle);
-        options.addView(text("분할 패널을 선택하면 순정 팝업 대신 오른쪽 카드로 표시합니다. 카드를 띄우지 못하면 순정 팝업이 그대로 나옵니다.",13,MUTED));
-        binaryOption(options,"카플레이 알림","순정","분할 패널","notice-carplay",preferences.getBoolean("notice-carplay",true));
-        binaryOption(options,"지능형 공기 순환 알림","순정","분할 패널","notice-smartvent",preferences.getBoolean("notice-smartvent",true));
-        binaryOption(options,"운전자 위치 기억 알림","순정","분할 패널","notice-ims",preferences.getBoolean("notice-ims",true));
-        binaryOption(options,"빌트인 캠 알림","순정","분할 패널","notice-builtincam",preferences.getBoolean("notice-builtincam",true));
-        binaryOption(options,"음성인식 안내 알림","순정","분할 패널","notice-voice",preferences.getBoolean("notice-voice",true));
-        binaryOption(options,"블루투스 연결·해제 알림","순정","분할 패널","notice-bluetooth",preferences.getBoolean("notice-bluetooth",true));
-        binaryOption(options,"전화 안내 알림","순정","분할 패널","notice-phone",preferences.getBoolean("notice-phone",true));
-        binaryOption(options,"카플레이 연결 시 화면","그대로 두기","카플레이로 이동","carplay-auto-open",preferences.getBoolean("carplay-auto-open",false));
-        binaryOption(options,"카플레이 화면 위 분할 패널","끄기","오른쪽 손잡이로 열기","carplay-overlay",preferences.getBoolean("carplay-overlay",true));
-        binaryOption(options,"전화 수신","분할 화면 전체","위쪽 배너 (받기·끊기)","call-banner",preferences.getBoolean("call-banner",true));
-        styleOption(options);
-        partStyleOption(options,"앱 서랍 스타일",PanelConfigProvider.DRAWER_STYLE);
-        partStyleOption(options,"음성인식 스타일",PanelConfigProvider.VOICE_STYLE);
-        modeOption(options);
-        binaryOption(options,"음성인식 화면","순정","스타일에 맞춤","voice-skin",preferences.getBoolean("voice-skin",true));
+        section(noticeBox,"순정 알림 팝업");
+        noticeBox.addView(text("분할 패널을 고르면 순정 팝업 대신 오른쪽 카드로 보여 줍니다. 카드를 띄우지 못하면 순정 팝업이 그대로 나옵니다.",12,MUTED));
+        binaryOption(noticeBox,"카플레이 알림","순정","분할 패널","notice-carplay",preferences.getBoolean("notice-carplay",true));
+        binaryOption(noticeBox,"지능형 공기 순환 알림","순정","분할 패널","notice-smartvent",preferences.getBoolean("notice-smartvent",true));
+        binaryOption(noticeBox,"운전자 위치 기억 알림","순정","분할 패널","notice-ims",preferences.getBoolean("notice-ims",true));
+        binaryOption(noticeBox,"빌트인 캠 알림","순정","분할 패널","notice-builtincam",preferences.getBoolean("notice-builtincam",true));
+        binaryOption(noticeBox,"음성인식 안내 알림","순정","분할 패널","notice-voice",preferences.getBoolean("notice-voice",true));
+        binaryOption(noticeBox,"블루투스 연결·해제 알림","순정","분할 패널","notice-bluetooth",preferences.getBoolean("notice-bluetooth",true));
+        binaryOption(noticeBox,"전화 안내 알림","순정","분할 패널","notice-phone",preferences.getBoolean("notice-phone",true));
+        section(noticeBox,"카플레이 · 전화");
+        binaryOption(noticeBox,"카플레이 연결 시 화면","그대로 두기","카플레이로 이동","carplay-auto-open",preferences.getBoolean("carplay-auto-open",false));
+        binaryOption(noticeBox,"카플레이 화면에서 분할 패널 사용","끄기","사용","carplay-overlay",preferences.getBoolean("carplay-overlay",true));
+        binaryOption(noticeBox,"전화 수신","분할 화면 전체","위쪽 배너 (받기·끊기)","call-banner",preferences.getBoolean("call-banner",true));
+        section(styleBox,"스타일");
+        styleOption(styleBox);
+        partStyleOption(styleBox,"앱 서랍 스타일",PanelConfigProvider.DRAWER_STYLE);
+        partStyleOption(styleBox,"음성인식 스타일",PanelConfigProvider.VOICE_STYLE);
+        binaryOption(styleBox,"음성인식 화면","순정","스타일에 맞춤","voice-skin",preferences.getBoolean("voice-skin",true));
+        section(styleBox,"화면 모드와 배경색 (배경색은 ccNC 스타일)");
+        modeOption(styleBox);
+        paletteOption(styleBox,true);
+        paletteOption(styleBox,false);
+        paletteHint=text("Pleos 스타일은 자체 배경색(화이트 / 블랙)을 씁니다. 배경색은 ccNC 스타일에서만 적용됩니다.",12,MUTED);styleBox.addView(paletteHint);
+        syncPaletteOptions();
         ScrollView railScroll=new ScrollView(this);
         LinearLayout railOptions=new LinearLayout(this);
         railOptions.setOrientation(LinearLayout.VERTICAL);railOptions.setPadding(dp(16),dp(12),dp(16),dp(12));railOptions.setBackground(card(CARD));
@@ -184,7 +203,7 @@ public final class SettingsActivity extends Activity {
         binaryOption(railOptions, "공조바로 하단바 덮기", "NO", "YES", "rail-covers-footer", preferences.getBoolean("rail-covers-footer",true));
         railOptions.addView(text("운전석과 조수석은 각각 2칸, 나머지 버튼은 1칸을 사용합니다.",14,MUTED));
         railItems=new LinearLayout(this);railItems.setOrientation(LinearLayout.VERTICAL);railOptions.addView(railItems);
-        options.addView(text("열선 / 통풍 버튼 표시",14,MUTED));
+        section(options,"열선 / 통풍 · 시계");
         android.widget.Spinner climateMode=new android.widget.Spinner(this);
         android.widget.ArrayAdapter<String> climateModes=new android.widget.ArrayAdapter<String>(this,android.R.layout.simple_spinner_item,new String[]{"순정", "ccNC 스타일 팝업", "분할화면 위젯"});
         climateModes.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
@@ -198,20 +217,21 @@ public final class SettingsActivity extends Activity {
                 if(!value.equals(preferences.getString("climate-display","stock"))){previewClimateMode=value;preferences.edit().putString("climate-display",value).apply();}
             }
         });
-        options.addView(climateMode,new LinearLayout.LayoutParams(-1,dp(48)));
+        row(options,"열선 / 통풍 버튼 표시",climateMode);
         binaryOption(options, "하단바", "가리기", "가리지 않기", MediaOptions.KEEP_BAR, MediaOptions.keepBar(preferences));
-        TextView clockLabel=text("시계 표시",14,MUTED);options.addView(clockLabel);final android.widget.Spinner clock=new android.widget.Spinner(this);android.widget.ArrayAdapter<String> clockAdapter=new android.widget.ArrayAdapter<String>(this,android.R.layout.simple_spinner_item,new String[]{"아날로그","디지털"});clockAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);clock.setAdapter(clockAdapter);clock.setSelection("digital".equals(preferences.getString("clock-style","analog"))?1:0);clock.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener(){public void onNothingSelected(android.widget.AdapterView<?> p){}public void onItemSelected(android.widget.AdapterView<?> p,View v,int i,long id){preferences.edit().putString("clock-style",i==1?"digital":"analog").apply();}});options.addView(clock,new LinearLayout.LayoutParams(-1,dp(48)));
+        final android.widget.Spinner clock=new android.widget.Spinner(this);android.widget.ArrayAdapter<String> clockAdapter=new android.widget.ArrayAdapter<String>(this,android.R.layout.simple_spinner_item,new String[]{"아날로그","디지털"});clockAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);clock.setAdapter(clockAdapter);clock.setSelection("digital".equals(preferences.getString("clock-style","analog"))?1:0);clock.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener(){public void onNothingSelected(android.widget.AdapterView<?> p){}public void onItemSelected(android.widget.AdapterView<?> p,View v,int i,long id){preferences.edit().putString("clock-style",i==1?"digital":"analog").apply();}});row(options,"시계 표시",clock);
         LinearLayout right=new LinearLayout(this);right.setOrientation(LinearLayout.VERTICAL);right.setPadding(dp(16),dp(12),dp(16),dp(10));right.setBackground(card(CARD));LinearLayout.LayoutParams rightParams=new LinearLayout.LayoutParams(0,-1,6);rightParams.rightMargin=dp(14);columns.addView(right,rightParams);
         TextView listTitle=text("위젯 선택 및 순서",18,TEXT);listTitle.setTypeface(Typeface.DEFAULT,Typeface.BOLD);right.addView(listTitle);right.addView(text("길게 눌러 이동하거나 버튼으로 켜고 끄세요",13,MUTED));
-        LinearLayout groups=new LinearLayout(this);groups.setOrientation(LinearLayout.HORIZONTAL);right.addView(groups,new LinearLayout.LayoutParams(-1,0,1));disabledItems=widgetColumn(groups,"사용 안 함",false);enabledItems=widgetColumn(groups,"사용 중",true);LinearLayout tabs=new LinearLayout(this);page.addView(tabs,page.indexOfChild(columns));
+        LinearLayout groups=new LinearLayout(this);groups.setOrientation(LinearLayout.HORIZONTAL);right.addView(groups,new LinearLayout.LayoutParams(-1,0,1));disabledItems=widgetColumn(groups,"사용 안 함",false);enabledItems=widgetColumn(groups,"사용 중",true);
         createPreview(columns);
-        View[] pages={optionsScroll,right,railScroll};
-        String[] labels={"화면 설정","위젯 구성","공조바 구성"};
+        View[] pages={optionsScroll,styleScroll,noticeScroll,right,railScroll};
+        String[] labels={"화면","스타일","알림 · 전화","위젯","공조바"};
         for(int i=0;i<labels.length;i++){
             final int index=i;
-            Button tab=button(labels[i]);tabs.addView(tab,new LinearLayout.LayoutParams(0,dp(48),1));
+            Button tab=button(labels[i]);tab.setPadding(0,0,0,0);tabs.addView(tab,new LinearLayout.LayoutParams(0,dp(46),1));
             tab.setOnClickListener(v->{
-                previewTab=index;previewClimateMode=null;
+                // previewTab keeps its old meaning: 0 = panel settings, 1 = widget list, 2 = climate bar.
+                previewTab=index==4?2:index==3?1:0;previewClimateMode=null;
                 for(int k=0;k<pages.length;k++){
                     pages[k].setVisibility(k==index?View.VISIBLE:View.GONE);
                     Button item=(Button)tabs.getChildAt(k);item.setSelected(k==index);
@@ -220,7 +240,7 @@ public final class SettingsActivity extends Activity {
                 refreshPreview();
             });
         }
-        tabs.getChildAt(state==null?0:Math.max(0,Math.min(2,state.getInt("tab")))).performClick();
+        tabs.getChildAt(state==null?0:Math.max(0,Math.min(4,state.getInt("tab5")))).performClick();
         tabBar=tabs;setContentView(page);render();renderRailItems();preferences.registerOnSharedPreferenceChangeListener(preferenceListener);
     }
     private LinearLayout tabBar;
@@ -245,6 +265,7 @@ public final class SettingsActivity extends Activity {
             if(styleSpinner.getSelectedItemPosition()!=want)styleSpinner.setSelection(want);
             if(previewPager!=null)previewPager.setStyle(prefs.getString("ui-style","pleos"));
         }
+        if("ui-style".equals(key))syncPaletteOptions();
         if("ui-mode".equals(key)&&modeSpinner!=null){
             String m=prefs.getString("ui-mode","auto");int want="black".equals(m)?1:"white".equals(m)?2:0;
             if(modeSpinner.getSelectedItemPosition()!=want)modeSpinner.setSelection(want);
@@ -386,6 +407,7 @@ public final class SettingsActivity extends Activity {
     /** Only settings previews use sample values; the live widget waits for OEM data. */
     private kr.blackr.split.climate.ClimateCard climatePreview(boolean light,int color){
         kr.blackr.split.climate.ClimateCard card=new kr.blackr.split.climate.ClimateCard(this,light,previewActions,color);
+        card.setPleos("pleos".equals(preferences.getString("ui-style","pleos")));
         // Both front seats have heat/ventilation; rear seats have two heat levels.
         card.render(new int[]{6,6,0,0,1,0,0,1,2,2,0,0});
         return card;
@@ -396,8 +418,12 @@ public final class SettingsActivity extends Activity {
         if(previewPager!=null)previewSelectedKey=previewPager.selectedKey();
         if(previewPager!=null){previewPager.close();previewPager=null;}
         previewHost.removeAllViews();previewMessage("");
-        boolean light=(getResources().getConfiguration().uiMode&android.content.res.Configuration.UI_MODE_NIGHT_MASK)!=android.content.res.Configuration.UI_MODE_NIGHT_YES;
-        int color=PanelPalette.color(preferences,light);previewHost.setBackgroundColor(Color.TRANSPARENT);
+        // 2026-12-17: the preview ignored the style and the screen mode (always the car's day/night and the ccNC palette).
+        String screenMode=preferences.getString("ui-mode","auto");
+        boolean light="white".equals(screenMode)||(!"black".equals(screenMode)
+                &&(getResources().getConfiguration().uiMode&android.content.res.Configuration.UI_MODE_NIGHT_MASK)!=android.content.res.Configuration.UI_MODE_NIGHT_YES);
+        boolean pleosLook="pleos".equals(preferences.getString("ui-style","pleos"));
+        int color=pleosLook?(light?0xffffffff:0xff131417):PanelPalette.color(preferences,light);previewHost.setBackgroundColor(Color.TRANSPARENT);
         boolean climate=previewTab==2;
         previewNavigation.setVisibility(climate?View.GONE:View.VISIBLE);
         previewHeading.setText(climate?"공조바 미리보기":"미리보기");
@@ -439,7 +465,7 @@ public final class SettingsActivity extends Activity {
             public void onPage(int current,int count,String title){if(previewPager!=null)previewSelectedKey=previewPager.selectedKey();previewTitle.setText(title.isEmpty()?"위젯":title);previewPrevious.setEnabled(current>1);previewNext.setEnabled(current<count);}
             public void onStatus(String message){previewMessage(message);}
         });
-        previewPager.setLightTheme(light);previewPager.setStyle(preferences.getString("ui-style","pleos"));
+        previewPager.setLightTheme(light);previewPager.setPanelColor(color);previewPager.setStyle(preferences.getString("ui-style","pleos"));
         List<AddonDiscovery.Addon> found=AddonDiscovery.find(this),enabled=new ArrayList<>();
         for(WidgetRegistry.Widget widget:registry.all())if(registry.isEnabled(widget.id))for(AddonDiscovery.Addon addon:found)if(addon.key().equals(widget.id))enabled.add(addon);
         if(MediaOptions.page(preferences)){kr.blackr.split.media.MediaCard media=new kr.blackr.split.media.MediaCard(this,light,color);media.setTag("media");media.setSourceMode(0,true);previewPager.addExtraPage(media,"미디어");}
@@ -449,11 +475,19 @@ public final class SettingsActivity extends Activity {
     @Override protected void onPause(){if(previewPager!=null)previewPager.setVisible(false);super.onPause();}
     @Override protected void onResume(){super.onResume();if(previewPager!=null)previewPager.setVisible(true);}
     @Override protected void onDestroy(){preferences.unregisterOnSharedPreferenceChangeListener(preferenceListener);if(previewPager!=null)previewPager.close();super.onDestroy();}
-    @Override protected void onSaveInstanceState(Bundle state){super.onSaveInstanceState(state);if(tabBar!=null)for(int i=0;i<tabBar.getChildCount();i++)if(tabBar.getChildAt(i).isSelected())state.putInt("tab",i);}
+    @Override protected void onSaveInstanceState(Bundle state){super.onSaveInstanceState(state);if(tabBar!=null)for(int i=0;i<tabBar.getChildCount();i++)if(tabBar.getChildAt(i).isSelected())state.putInt("tab5",i);}
+    /** 2026-12-17: Pleos paints its own white / black panel, so the background colours only apply to the ccNC style. */
+    private final List<Button> paletteButtons=new ArrayList<Button>();
+    private TextView paletteHint;
+    private void syncPaletteOptions(){
+        boolean pleos="pleos".equals(preferences.getString("ui-style","pleos"));
+        for(Button b:paletteButtons){b.setEnabled(!pleos);b.setAlpha(pleos?.45f:1f);}
+        if(paletteHint!=null)paletteHint.setVisibility(pleos?View.VISIBLE:View.GONE);
+    }
     private void paletteOption(LinearLayout parent,boolean light){
         String key=PanelPalette.key(light),caption=(light?"라이트":"블랙")+" 모드 배경";
         Button select=button(caption+" · "+PanelPalette.NAMES[preferences.getInt(key,0)]);
-        parent.addView(select);
+        parent.addView(select);paletteButtons.add(select);
         select.setOnClickListener(v->{
             boolean installed=PanelPalette.installed();
             LinearLayout choices=new LinearLayout(this);
@@ -484,7 +518,7 @@ public final class SettingsActivity extends Activity {
             dialog.show();
         });
     }
-    private LinearLayout widgetColumn(LinearLayout groups,String heading,final boolean enabled){LinearLayout column=new LinearLayout(this);column.setOrientation(LinearLayout.VERTICAL);column.setPadding(dp(8),dp(10),dp(8),dp(6));GradientDrawable box=card(enabled?0xff1c3739:0xff182930);box.setStroke(dp(1),enabled?0xff48706c:0xff40545b);column.setBackground(box);LinearLayout.LayoutParams columnParams=new LinearLayout.LayoutParams(0,-1,1);columnParams.setMargins(dp(4),dp(10),dp(4),0);groups.addView(column,columnParams);column.addView(text(heading,15,ACCENT));ScrollView scroll=new ScrollView(this);scroll.setFillViewport(true);LinearLayout rows=new LinearLayout(this);rows.setOrientation(LinearLayout.VERTICAL);rows.setMinimumHeight(dp(200));scroll.addView(rows);column.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));rows.setOnDragListener(new View.OnDragListener(){public boolean onDrag(View v,DragEvent event){switch(event.getAction()){case DragEvent.ACTION_DRAG_STARTED:return event.getLocalState() instanceof String;case DragEvent.ACTION_DROP:if(!(event.getLocalState() instanceof String))return false;String id=(String)event.getLocalState();if(!enabled&&BuiltinDefaults.CLOCK.equals(id))return false;LinearLayout target=(LinearLayout)v;int position=target.getChildCount();for(int i=0;i<target.getChildCount();i++){View child=target.getChildAt(i);if(event.getY()<child.getTop()+child.getHeight()/2f){position=i;break;}}try{int oldGroupIndex=0;boolean inSame=registry.isEnabled(id)==enabled;for(int i=0;inSame&&i<target.getChildCount();i++){Object tag=target.getChildAt(i).getTag();if(id.equals(tag)){oldGroupIndex=i;break;}}if(inSame&&oldGroupIndex<position)position--;registry.moveToGroup(id,enabled,Math.max(0,position));save();render();return true;}catch(IllegalArgumentException ignored){return false;}default:return true;}}});return rows;}
+    private LinearLayout widgetColumn(LinearLayout groups,String heading,final boolean enabled){LinearLayout column=new LinearLayout(this);column.setOrientation(LinearLayout.VERTICAL);column.setPadding(dp(8),dp(10),dp(8),dp(6));GradientDrawable box=card(enabled?0xff1c3739:0xff182930);box.setStroke(dp(1),enabled?0xff486370:0xff40545b);column.setBackground(box);LinearLayout.LayoutParams columnParams=new LinearLayout.LayoutParams(0,-1,1);columnParams.setMargins(dp(4),dp(10),dp(4),0);groups.addView(column,columnParams);column.addView(text(heading,15,ACCENT));ScrollView scroll=new ScrollView(this);scroll.setFillViewport(true);LinearLayout rows=new LinearLayout(this);rows.setOrientation(LinearLayout.VERTICAL);rows.setMinimumHeight(dp(200));scroll.addView(rows);column.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));rows.setOnDragListener(new View.OnDragListener(){public boolean onDrag(View v,DragEvent event){switch(event.getAction()){case DragEvent.ACTION_DRAG_STARTED:return event.getLocalState() instanceof String;case DragEvent.ACTION_DROP:if(!(event.getLocalState() instanceof String))return false;String id=(String)event.getLocalState();if(!enabled&&BuiltinDefaults.CLOCK.equals(id))return false;LinearLayout target=(LinearLayout)v;int position=target.getChildCount();for(int i=0;i<target.getChildCount();i++){View child=target.getChildAt(i);if(event.getY()<child.getTop()+child.getHeight()/2f){position=i;break;}}try{int oldGroupIndex=0;boolean inSame=registry.isEnabled(id)==enabled;for(int i=0;inSame&&i<target.getChildCount();i++){Object tag=target.getChildAt(i).getTag();if(id.equals(tag)){oldGroupIndex=i;break;}}if(inSame&&oldGroupIndex<position)position--;registry.moveToGroup(id,enabled,Math.max(0,position));save();render();return true;}catch(IllegalArgumentException ignored){return false;}default:return true;}}});return rows;}
     private void render(){
         disabledItems.removeAllViews();enabledItems.removeAllViews();final List<WidgetRegistry.Widget> all=registry.all();
         if(all.isEmpty()){TextView empty=text("설치된 위젯이 없습니다",16,MUTED);empty.setGravity(Gravity.CENTER);disabledItems.addView(empty,new LinearLayout.LayoutParams(-1,dp(90)));return;}

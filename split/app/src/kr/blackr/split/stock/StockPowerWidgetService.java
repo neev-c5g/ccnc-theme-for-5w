@@ -11,7 +11,7 @@ import java.util.Locale;
 /** "전력 소비량": where the power goes right now (kW and share), as the stock page shows it. */
 public final class StockPowerWidgetService extends StockCardService {
     private static final String[][] PARTS={{"motor","구동"},{"climate","공조"},{"other","전장품"},{"battery","배터리 관리"}};
-    private static final int[] COLORS={0xff2f9bff,0xff35c3a5,0xfff0b429,0xffb07cff};
+    private static final int[] COLORS={0xff2f9bff,0xff3593c3,0xfff0b429,0xffb07cff};
     @Override protected String kind(){return "power";}
     @Override protected StockCard card(Bundle data,long ageMs){StockCard c=new StockCard();c.title="전력 소비량";c.empty="차에서 전력 정보를 받는 중이에요.";return c;}
     @Override protected long refreshEveryMs(){return 0;}

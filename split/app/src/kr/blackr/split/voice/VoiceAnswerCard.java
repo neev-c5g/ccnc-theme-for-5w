@@ -15,7 +15,7 @@ import android.widget.TextView;
 
 /**
  * Pop-up card for a new Kakao i answer (weather, news, …). It slides over the split pages like the
- * 열선 / 통풍 pop-up and is not one of the pages (사용자 2026-12-16). Built in the split process (hook).
+ * 열선 / 통풍 pop-up and is not one of the pages (the user 2026-12-16). Built in the split process (hook).
  */
 public final class VoiceAnswerCard extends LinearLayout {
     private final TextView title,subtitle,body,footer;private final ImageView image;

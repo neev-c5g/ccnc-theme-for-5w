@@ -21,7 +21,7 @@ import java.util.Map;
 /**
  * Stock split widget data (weather, calendar, drive mode, EV, seat position, sports) as the
  * car's apps push it into the stock split service (ISplitServiceManager.updateXxxSplitStatus).
- * A copy goes to the custom split app, which draws its own pages (사용자 2026-12-16: "순정위젯 전부
+ * A copy goes to the custom split app, which draws its own pages (the user 2026-12-16: "순정위젯 전부
  * … 분할화면 커스텀으로"). Read only: the stock call runs unchanged. Split process.
  */
 final class StockStatusTap {
@@ -35,6 +35,46 @@ final class StockStatusTap {
     private static final Map<String,String> sent=new HashMap<String,String>();
     private static final Map<String,Long> sentAt=new HashMap<String,Long>();
     private static final java.util.Set<String> logged=new java.util.HashSet<String>();
+    private static final Map<String,Object> providers=new HashMap<String,Object>();
+    private static long askedAt;
+    /** Asks every known provider for its data, as the stock split does when its page is shown. Every five minutes, and at once when a provider appears. */
+    static void ask(){
+        if(true)return; // disabled: see StockPanelEntry (it opened the EV charging station screen)
+        long now=SystemClock.elapsedRealtime();
+        if(askedAt!=0 && now-askedAt<300000)return;
+        askedAt=now;
+        Object[] all;String[] kinds;
+        synchronized(providers){all=providers.values().toArray();kinds=providers.keySet().toArray(new String[0]);}
+        for(int i=0;i<all.length;i++){
+            try{all[i].getClass().getMethod("onDoCommand",int.class).invoke(all[i],1);}
+            catch(Exception | LinkageError failure){android.util.Log.w("CustomSplitStock","ask "+kinds[i]+" failed: "+failure);}
+        }
+        if(all.length>0 && logged.add("asked"))android.util.Log.i("CustomSplitStock","asked providers: "+java.util.Arrays.toString(kinds));
+    }
+    /** Last data per kind, kept here (split process) so it can be sent again. */
+    private static final Map<String,Bundle> lastData=new HashMap<String,Bundle>();
+    /**
+     * 2026-12-17 (car: "날씨·주행 정보를 아직 받지 못했어요"): the app keeps this data only in memory, and the stock
+     * service sends it only when it changes. Whenever Android restarted the app process the pages stayed empty
+     * until the next change. The last data of every kind is sent again every two minutes.
+     */
+    static synchronized void replay(final Context context){
+        if(context==null || lastData.isEmpty())return;
+        long now=SystemClock.elapsedRealtime();
+        for(final Map.Entry<String,Bundle> e:lastData.entrySet()){
+            Long last=sentAt.get(e.getKey());
+            if(last!=null && now-last<120000)continue;
+            sentAt.put(e.getKey(),now);
+            post(context,e.getKey(),e.getValue());
+        }
+    }
+    private static void post(final Context context,final String kind,final Bundle data){
+        if(worker==null){HandlerThread t=new HandlerThread("customsplit-stock-status");t.start();worker=new Handler(t.getLooper());}
+        worker.post(new Runnable(){public void run(){
+            try{Bundle b=new Bundle();b.putString("kind",kind);b.putBundle("data",data);context.getContentResolver().call(CONFIG,"stock_status",null,b);}
+            catch(RuntimeException failure){android.util.Log.w("CustomSplitStock","send "+kind+" failed: "+failure);}
+        }});
+    }
 
     static boolean install(ClassLoader loader,final Context context){
         if(installed || loader==null || context==null)return installed;
@@ -52,6 +92,24 @@ final class StockStatusTap {
                 }});
                 hooked++;
             }
+            // 2026-12-17 (car): the providers (weather, EV, sports, …) send their data only after the stock split asks
+            // them with onDoCommand(1), which it does when its own page is shown. So the pages here stayed empty until
+            // the stock screen had been opened once. The listeners the providers register are kept, and asked directly.
+            int listening=0;
+            for(final Method m:service.getDeclaredMethods()){
+                final String n=m.getName();
+                if(!n.startsWith("register") || !n.contains("Split") || m.getParameterTypes().length!=1)continue;
+                final String kind=n.contains("Weather")?"weather":n.contains("Sports")?"sports":n.contains("DriveMode")?"drive_mode"
+                        :n.contains("SeatPosition")?"seat":n.contains("Calendar")?"calendar":(n.contains("EvSplit")||n.contains("HevSplit")||n.contains("PhevSplit"))?"ev":null;
+                if(kind==null)continue;
+                Bridge.hookMethod(m,new MethodHook(){@Override protected void afterHookedMethod(Param p){
+                    try{if(p.args!=null && p.args.length==1 && p.args[0]!=null){synchronized(providers){providers.put(kind,p.args[0]);}askedAt=0;
+                        android.util.Log.i("CustomSplitStock","provider registered: "+kind);}}
+                    catch(RuntimeException | LinkageError ignored){}
+                }});
+                listening++;
+            }
+            android.util.Log.i("CustomSplitStock","provider register hooks="+listening);
             installed=hooked>0;
             android.util.Log.i("CustomSplitStock","stock status hooks="+hooked);
         }catch(Exception | LinkageError failure){android.util.Log.w("CustomSplitStock","stock status unavailable: "+failure);}
@@ -69,13 +127,9 @@ final class StockStatusTap {
             String head=(first?"first ":"data ")+kind+": ";
             for(int i=0,n=0;i<sig.length()&&n<12;i+=900,n++)android.util.Log.i("CustomSplitStock",head+"["+n+"] "+sig.substring(i,Math.min(sig.length(),i+900)));
         }
-        if(sig.equals(sent.get(kind)) && last!=null && now-last<60000)return;
-        sent.put(kind,sig);sentAt.put(kind,now);
-        if(worker==null){HandlerThread t=new HandlerThread("customsplit-stock-status");t.start();worker=new Handler(t.getLooper());}
-        worker.post(new Runnable(){public void run(){
-            try{Bundle b=new Bundle();b.putString("kind",kind);b.putBundle("data",data);context.getContentResolver().call(CONFIG,"stock_status",null,b);}
-            catch(RuntimeException failure){android.util.Log.w("CustomSplitStock","send "+kind+" failed: "+failure);}
-        }});
+        if(sig.equals(sent.get(kind)) && last!=null && now-last<60000){lastData.put(kind,data);return;}
+        sent.put(kind,sig);sentAt.put(kind,now);lastData.put(kind,data);
+        post(context,kind,data);
     }
 
     /** Fields of a stock status object as a Bundle (strings, numbers, lists, nested objects, small pictures). */

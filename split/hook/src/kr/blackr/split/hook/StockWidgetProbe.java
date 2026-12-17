@@ -8,7 +8,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Diagnosis only (2026-12-16, 사용자 "로그로 확인해"): which calls feed the stock power-use, EV
+ * Diagnosis only (2026-12-16, the user "로그로 확인해"): which calls feed the stock power-use, EV
  * station and digital-frame pages. Logs HEVManager and navi-service calls and the frame's picture
  * files, each line only when its value changes. Remove once the custom pages read these directly.
  * Split screen process, tag CustomSplitProbe.

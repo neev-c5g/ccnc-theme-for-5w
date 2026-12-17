@@ -39,7 +39,7 @@ final class StockNoticeRelay {
     private static boolean installed;
 
     /**
-     * Device list (사용자 2026-12-16): pressing CarPlay / Android Auto on another phone connects its Bluetooth
+     * Device list (the user 2026-12-16): pressing CarPlay / Android Auto on another phone connects its Bluetooth
      * first. Any intent this process sends toward CarPlay or Android Auto marks that moment, and the next
      * Bluetooth card is held like a known projection phone's.
      */
@@ -162,7 +162,7 @@ final class StockNoticeRelay {
         // The seat notice (SmartIMSService) is a RemoteViews layout with no title/text extras either (car 2026-12-16 18:51).
         if((kind==StockNoticeKind.ANDROID_AUTO_OSD||kind==StockNoticeKind.DRIVER_MEMORY||kind==StockNoticeKind.BUILTIN_CAM) && stockTitle==null && stockText==null)stockText=remoteText(stock);
         String body=StockNoticeKind.body(kind,stockTitle,stockText);
-        // "USB를 읽고 있습니다 / USB 연결 중" style projection OSDs are not shown at all (사용자 2026-12-16).
+        // "USB를 읽고 있습니다 / USB 연결 중" style projection OSDs are not shown at all (the user 2026-12-16).
         if((kind==StockNoticeKind.CARPLAY_STATUS || kind==StockNoticeKind.ANDROID_AUTO_OSD) && body!=null && body.contains("USB")){
             try{if(mod.enabled()){android.util.Log.i("CustomSplitNotice","usb osd hidden: "+body.replace('\n','|'));return true;}}catch(RuntimeException | LinkageError ignored){}
         }

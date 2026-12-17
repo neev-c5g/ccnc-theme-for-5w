@@ -39,6 +39,8 @@ public final class ThemeSettings extends ContentProvider {
                 if (value==null && seed!=null && seed.getString(key)!=null) {
                     value=seed.getString(key);editor.putString(key,value);
                 }
+                // First install (2026-12-17): the centre swipe opens Apps unless something was chosen before.
+                if (value==null && "mode".equals(key)) { value="apps"; editor.putString(key,value); }
                 if (value!=null) out.putString(key,value);
             }
             editor.apply();

@@ -12,7 +12,7 @@ import java.lang.reflect.Method;
 
 /**
  * The stock split screen hides itself on VR_START because the stock voice screen used the right
- * panel. With the restyled pill at the top that hides the widget for nothing (사용자, 2026-12-16 car
+ * panel. With the restyled pill at the top that hides the widget for nothing (the user, 2026-12-16 car
  * log: "Received ACTION_VR_START"). The start is held back; it is handed over late only if the
  * stock voice screen (results list) really shows. Split screen process, UI thread.
  */

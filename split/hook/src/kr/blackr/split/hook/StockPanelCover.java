@@ -170,7 +170,7 @@ public final class StockPanelCover {
         }
         private final android.graphics.Path outline = new android.graphics.Path();
         /**
-         * Widget margin inside the stock window. 2026-12-15 (사용자): 24 px narrower and 20 px shorter than
+         * Widget margin inside the stock window. 2026-12-15 (the user): 24 px narrower and 20 px shorter than
          * before, shrunk around the centre. Rounded: 12 -> 24 left/right, 22 top/bottom; square: 12 / 10.
          */
         static final int INSET_X=StockPanelCover.INSET_X, INSET_Y=StockPanelCover.INSET_Y, SQUARE_X=StockPanelCover.SQUARE_X, SQUARE_Y=StockPanelCover.SQUARE_Y;
@@ -235,7 +235,7 @@ public final class StockPanelCover {
                     int index = event.findPointerIndex(pointer);
                     if (index < 0) return false;
                     float dx = event.getX(index) - startX, dy = event.getY(index) - startY;
-                    // 사용자 2026-12-16: only the handle stows the widget; a sideways swipe belongs to the page (sub screens).
+                    // the user 2026-12-16: only the handle stows the widget; a sideways swipe belongs to the page (sub screens).
                     if (SWIPE_CLOSES && dx >= 48 && dx > Math.abs(dy) * 1.5f) { closing = true; return true; }
                     return false;
                 case MotionEvent.ACTION_UP:

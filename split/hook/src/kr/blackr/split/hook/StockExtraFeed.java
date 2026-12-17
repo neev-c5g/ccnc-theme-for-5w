@@ -18,7 +18,7 @@ import java.util.Arrays;
 
 /**
  * Data for two more stock-like pages that the stock split app reads itself rather than receiving
- * (사용자 2026-12-16 "충전소, 디지털 액자 가져와"). Split process (system uid), which may read both:
+ * (the user 2026-12-16 "충전소, 디지털 액자 가져와"). Split process (system uid), which may read both:
  * - EV stations: the navi service (com.mnsoft.navi.InterfaceService, transaction 28, type 1 =
  *   AIDL_COMMON_GET_EV_JSONDATA) returns the near / favourite / on-route station JSON the stock page shows.
  * - Digital frame: the Bluelink pictures the theme settings app stores for the split screen,

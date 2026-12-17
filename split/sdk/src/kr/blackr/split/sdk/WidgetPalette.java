@@ -20,7 +20,8 @@ public final class WidgetPalette {
         }
         boolean light=luminance>.179;
         int foreground=light?0xff121619:0xffffffff;
-        return new WidgetPalette(background,foreground,light?0xff00695c:0xff85d7cb,0x44778990,foreground);
+        // 2026-12-17: accent is the ccNC blue (was a green that matched neither style).
+        return new WidgetPalette(background,foreground,light?0xff08799c:0xff80ceef,0x44778990,foreground);
     }
 
     /** Handles earlier v1 hosts that send only a light/dark theme. */

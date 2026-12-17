@@ -54,7 +54,7 @@ final class BluetoothConnectionNotice {
     private long generation;
     private boolean visible,renderQueued;
     /**
-     * Cards on screen, oldest first (사용자 2026-12-16): a new notice while one is up goes below
+     * Cards on screen, oldest first (the user 2026-12-16): a new notice while one is up goes below
      * it instead of replacing it; each leaves on its own timer and the rest move up. UI thread only.
      */
     private static final java.util.ArrayList<BluetoothConnectionNotice> STACK=new java.util.ArrayList<BluetoothConnectionNotice>();
@@ -96,9 +96,9 @@ final class BluetoothConnectionNotice {
             String buttonLabel,Runnable buttonAction,Listener callback){
         if(kind==null || message==null)return false;
         boolean air=kind==StockNoticeKind.SMART_VENT;
-        // Projection connected: plain white CarPlay / Android Auto glyph (사용자, 2026-12-15).
+        // Projection connected: plain white CarPlay / Android Auto glyph (the user, 2026-12-15).
         projectionGlyph=kind==StockNoticeKind.CARPLAY_CONNECTED || kind==StockNoticeKind.CARPLAY_VR_GUIDE || kind==StockNoticeKind.CARPLAY_STATUS?1:kind==StockNoticeKind.ANDROID_AUTO_CONNECTED?2:0;
-        // One icon resource everywhere (사용자 2026-12-16): the media bar's own badge in this mod's APK.
+        // One icon resource everywhere (the user 2026-12-16): the media bar's own badge in this mod's APK.
         stockIcon=projectionGlyph!=0?projectionBadge(projectionGlyph==1?"media_source_carplay":"media_source_android_auto",requested.light)
                 :iconRes==0?null:stockDrawable(kind.packageName,iconRes);
         try{return showCard(permitted,requested,heading,message,air,buttonLabel,buttonAction,callback);}
@@ -240,11 +240,11 @@ final class BluetoothConnectionNotice {
             LinearLayout.LayoutParams buttonParams=new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,62);
             buttonParams.leftMargin=16;nextCard.addView(button,buttonParams);
         }
-        // The banner grows or shrinks with its text (사용자, 2026-12-15), up to three body lines.
+        // The banner grows or shrinks with its text (the user, 2026-12-15), up to three body lines.
         bounds[3]=bounds[1]+fitHeight(nextCard,bounds[2]-bounds[0]);
         FrameLayout.LayoutParams pos=new FrameLayout.LayoutParams(bounds[2]-bounds[0],bounds[3]-bounds[1]);
         nextRoot.addView(nextCard,pos);
-        // Swipe up closes the banner upwards (사용자, 2026-12-15); the card follows the finger.
+        // Swipe up closes the banner upwards (the user, 2026-12-15); the card follows the finger.
         nextCard.setOnTouchListener(new View.OnTouchListener(){
             float startY;
             @Override public boolean onTouch(View v,android.view.MotionEvent e){
@@ -284,7 +284,7 @@ final class BluetoothConnectionNotice {
     static int timerColor(boolean light){return UiColors.timer(light);}
     /**
      * Draws the shrinking time-left bar along the bottom of a banner card and keeps it moving.
-     * Shared by every banner that closes on its own (사용자 2026-12-16: all banners show it).
+     * Shared by every banner that closes on its own (the user 2026-12-16: all banners show it).
      */
     static void drawTimer(View card,Canvas canvas,Paint paint,long started,long length,int color,int radius){
         if(started<=0 || length<=0)return;
@@ -316,7 +316,7 @@ final class BluetoothConnectionNotice {
     static final int BANNER_HEIGHT=156;
     /**
      * One corner radius for every window this mod draws: widget, banners, call banner,
-     * voice bubble (사용자, 2026-12-16). The user picks the style: ccNC 10px or Pleos 24px.
+     * voice bubble (the user, 2026-12-16). The user picks the style: ccNC 10px or Pleos 24px.
      */
     static volatile int CORNER=10;
     /** Applies the chosen style; true when it changed (callers redraw). */
@@ -368,7 +368,7 @@ final class BluetoothConnectionNotice {
     /** Call whenever the source priority, window state or settings change. */
     void validate(boolean permitted,Layout current){
         if(root==null)return;
-        // 사용자 2026-12-16: the split folding on voice start changed the panel geometry and wiped the CarPlay
+        // the user 2026-12-16: the split folding on voice start changed the panel geometry and wiped the CarPlay
         // Siri hint the moment it drew. A card is its own window, so a geometry change keeps it; only lost
         // permission (reverse camera, call) or a card that is no longer on screen closes it.
         if(!permitted || layout==null || current==null

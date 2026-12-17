@@ -7,7 +7,7 @@ import android.graphics.Path;
 import android.graphics.Typeface;
 
 /**
- * Compass rose for the "나침반" page (사용자 2026-12-16: not text only). Heading-up like a car compass:
+ * Compass rose for the "나침반" page (the user 2026-12-16: not text only). Heading-up like a car compass:
  * the rose turns so the heading sits under the fixed marker at the top. bearing < 0 → no heading yet
  * (north up, marker dimmed).
  */

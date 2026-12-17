@@ -35,7 +35,7 @@ import java.util.List;
 final class GlobalMediaNotice {
  private final ModContext mod;private final LoadedApp app;private final Context context;private final Handler ui=new Handler(Looper.getMainLooper());
  private int pendingMode=Integer.MIN_VALUE,lastMode=Integer.MIN_VALUE,cacheMode=Integer.MIN_VALUE;private String lastTitle,lastArtist,pendingTitle,pendingArtist,cachedTitle,cachedArtist;private byte[] pendingArt;private WindowManager wm;private FrameLayout root;private LinearLayout panel;
- /** Melon/Genie art reaches this process through the split status, not the widget broadcast (사용자 2026-12-16):
+ /** Melon/Genie art reaches this process through the split status, not the widget broadcast (the user 2026-12-16):
   the notice waits up to ART_WAIT_MS for it, then shows anyway and fills the cover when it comes. */
  static final long ART_WAIT_MS=600;private String artArtist;private TextView shownArtist;private String artSong;private byte[] artBytes;private long artAt,pendingAt;private ImageView cover;private String shownTitle;
  private final Runnable present=new Runnable(){public void run(){show();}};

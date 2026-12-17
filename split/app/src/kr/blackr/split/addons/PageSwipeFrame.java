@@ -9,7 +9,7 @@ import java.util.ArrayList;
 
 /**
  * Intercepts only decisive swipes; taps remain with the add-on's controls. Up/down changes the page.
- * Left/right changes the page's own screen (1, 2, …) as the stock widgets do (사용자 2026-12-16): the page
+ * Left/right changes the page's own screen (1, 2, …) as the stock widgets do (the user 2026-12-16): the page
  * marks its controls with the content descriptions {@link #NEXT} and {@link #PREVIOUS}, which are clicked.
  */
 public final class PageSwipeFrame extends FrameLayout {

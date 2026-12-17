@@ -34,7 +34,7 @@ enum StockNoticeKind {
     /** Bluetooth settings connect/disconnect OSD; the id is a resource id that differs per message. */
     BLUETOOTH("com.android.btsettings","BT_SETTINGS_OSD",-1,"notice-bluetooth"),
     /**
-     * Built-in cam (DVRS) OSD such as "주차 녹화를 시작합니다." when the engine goes off (사용자 2026-12-16).
+     * Built-in cam (DVRS) OSD such as "주차 녹화를 시작합니다." when the engine goes off (the user 2026-12-16).
      * OsdManager posts with tag DVRS_OSD_TAG (odex string); the id is not known yet, so any id matches.
      */
     BUILTIN_CAM("com.daudio.app.dvrs","DVRS_OSD_TAG",-1,"notice-builtincam");
@@ -100,7 +100,7 @@ enum StockNoticeKind {
         return t==null?null:limit(t);
     }
     /**
-     * Bluetooth banner always uses the short stock wording (사용자 2026-12-16): the first
+     * Bluetooth banner always uses the short stock wording (the user 2026-12-16): the first
      * sentence only, "<기기> 블루투스가 연결되었습니다." becomes "<기기> 연결되었습니다."
      */
     static String shortBluetooth(String m){

@@ -130,9 +130,14 @@ public final class ClimateCard extends LinearLayout {
         if(neutral && r<48)return 0xff313236;
         return light?0xff50616d:0xff354651;
     }
+    /** Pleos: rounder tiles with a thin edge line, like the other Pleos cards (2026-12-17). */
+    public void setPleos(boolean pleos){
+        if(wheel!=null){wheel.round=pleos;wheel.invalidate();}
+        for(Tile tile:seats)if(tile!=null){tile.round=pleos;tile.invalidate();}
+    }
     private static final class Tile extends View {
         final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);final int background;final boolean heat,wheel;
-        int level,steps=3;boolean on,faceRight;
+        int level,steps=3;boolean on,faceRight,round;
         Tile(Context c,int background,boolean heat,boolean wheel){super(c);this.background=background;this.heat=heat;this.wheel=wheel;setClickable(true);}
         @Override public void setPressed(boolean pressed) {
             if (isPressed() == pressed) return;
@@ -159,7 +164,10 @@ public final class ClimateCard extends LinearLayout {
             super.onDraw(canvas);float w=getWidth(),h=getHeight();
             boolean paleTile=pale(background);
             paint.setStyle(Paint.Style.FILL);paint.setColor(isPressed()?(paleTile?0xffd9dade:0xff283840):background);
-            canvas.drawRoundRect(new RectF(0,0,w,h),h*.12f,h*.12f,paint);
+            float corner=round?Math.min(24f,h/2f):h*.12f;
+            canvas.drawRoundRect(new RectF(0,0,w,h),corner,corner,paint);
+            if(round){paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(1);paint.setColor(paleTile?0xffe4e4e8:0xff444549);
+                canvas.drawRoundRect(new RectF(.5f,.5f,w-.5f,h-.5f),corner,corner,paint);}
             int ink=(wheel?on:level>0)?(heat?(paleTile?0xffe46a1f:0xffffbc88):(paleTile?0xff1795c4:0xff8ee2fa)):(paleTile?0xff1b1e22:0xfff3f5f4);
             paint.setColor(ink);paint.setAlpha(isEnabled()?255:100);paint.setStyle(Paint.Style.STROKE);
             paint.setStrokeWidth(Math.max(2,h*.045f));paint.setStrokeCap(Paint.Cap.ROUND);

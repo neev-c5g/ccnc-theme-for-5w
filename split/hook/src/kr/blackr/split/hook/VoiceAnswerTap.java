@@ -19,7 +19,7 @@ import hmgapi.hook.MethodHook;
 /**
  * Reads the stock Kakao i answer card (fragment_amoeba_kakao_view_template: weather picture,
  * location, provider, dictation) off the voice screen and hands it to the custom split's
- * "음성 답변" page (2026-12-16, 사용자: "날씨답변 … 분할화면 커스텀으로"). Read only: the stock
+ * "음성 답변" page (2026-12-16, the user: "날씨답변 … 분할화면 커스텀으로"). Read only: the stock
  * screen is not changed. UI thread of com.mobis.voicehandler.
  */
 final class VoiceAnswerTap {

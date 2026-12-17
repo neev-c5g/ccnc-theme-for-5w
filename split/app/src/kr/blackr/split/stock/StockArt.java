@@ -12,7 +12,7 @@ import java.util.Calendar;
 import java.util.Locale;
 
 /**
- * Drawn stock pages (사용자 2026-12-16: "이미지도 막 넣고 … 이상하게 보이잖아"). Weather, range and calendar
+ * Drawn stock pages (the user 2026-12-16: "이미지도 막 넣고 … 이상하게 보이잖아"). Weather, range and calendar
  * are drawn as one picture so they read like the stock widgets instead of a text list.
  * Values of 9999 are the car's "no value".
  */

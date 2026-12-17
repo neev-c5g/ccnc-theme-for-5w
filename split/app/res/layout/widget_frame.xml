@@ -4,5 +4,5 @@
   <FrameLayout android:id="@+id/fr_prev" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="split.sub.previous" android:clickable="true"/>
   <FrameLayout android:id="@+id/fr_next" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="split.sub.next" android:clickable="true"/>
  </LinearLayout>
- <TextView android:id="@+id/fr_empty" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:textSize="20sp" android:textColor="#ff9ebac0" android:visibility="gone"/>
+ <TextView android:id="@+id/fr_empty" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:padding="40dp" android:lineSpacingExtra="8dp" android:textSize="20sp" android:textColor="#ff9ebac0" android:visibility="gone"/>
 </FrameLayout>

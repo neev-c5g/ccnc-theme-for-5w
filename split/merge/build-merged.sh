@@ -1,7 +1,7 @@
 #!/bin/sh
-# One HMG-API mod for the ccNC theme and the split screen (사용자 2026-12-16).
+# One HMG-API mod for the ccNC theme and the split screen (the user 2026-12-16).
 # Input: a built theme zip (tools/style-release/build.py) and this project's split candidate.
-# Output: dist/merged/new-gen-theme-for-5w-<version>.zip, id new-gen-theme-for-5w (사용자 2026-12-16), signed with the theme key.
+# Output: dist/merged/new-gen-theme-for-5w-<version>.zip, id new-gen-theme-for-5w (the user 2026-12-16), signed with the theme key.
 # Local only: installs nothing.
 set -eu
 PROJECT=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)
@@ -33,10 +33,12 @@ JAVA_HOME="$JDK" "$SDK/build-tools/36.0.0/d8" --min-api 19 --lib "$ANDROID" --ou
 [ ! -f "$OUT/dex/classes2.dex" ] || { echo "merged theme dex split in two" >&2; exit 1; }
 (cd "$OUT/dex" && zip -q "$OUT/mod/hooks.jar" classes.dex)
 cp "$OUT/split/hooks.jar" "$OUT/mod/split.jar"
+# All-in-one (2026-12-17): the code of the two CarPlay mods exactly as it ran on the car (mute-pause 1.1.3, WARMER popup 1.0.1).
+cp "$PROJECT/merge/extra/mutepause.jar" "$OUT/mod/mutepause.jar"; cp "$PROJECT/merge/extra/warmer.jar" "$OUT/mod/warmer.jar"
 cp "$OUT/theme/app/"* "$OUT/split/app/"* "$OUT/mod/app/"
 [ ! -f "$OUT/theme/settings.json" ] || cp "$OUT/theme/settings.json" "$OUT/mod/settings.json"
-python3 - "$OUT/theme/mod.json" "$OUT/split/mod.json" "$OUT/mod/mod.json" "$VERSION" <<'PY'
-import json,sys
+python3 - "$OUT/theme/mod.json" "$OUT/split/mod.json" "$OUT/mod/mod.json" "$VERSION" "$PROJECT/merge/extra" "$OUT/mod/settings.json" <<'PY'
+import json,sys,os
 theme=json.load(open(sys.argv[1],encoding='utf-8'));split=json.load(open(sys.argv[2],encoding='utf-8'))
 theme['version']=sys.argv[4]
 theme['id']='new-gen-theme-for-5w'
@@ -46,7 +48,22 @@ theme['hooks']['entry']='kr.blackr.merged.MergedEntry'
 names={a['package'] for a in theme['apps']}
 theme['apps']+= [a for a in split['apps'] if a['package'] not in names]
 if 'hmgapi' in split and 'hmgapi' not in theme: theme['hmgapi']=split['hmgapi']
+extra=sys.argv[5]
+# hook points of the mute-pause part (the WARMER part declares none)
+points=theme['hooks'].setdefault('points',{})
+for k,v in json.load(open(os.path.join(extra,'mutepause.json'),encoding='utf-8'))['hooks'].get('points',{}).items():
+    points.setdefault(k,v)
+theme['description']='5W 내비게이션의 하단바, 분할 화면 위젯, 알림, 음성인식 화면과 CarPlay 음소거 시 일시정지, CarPlay 열선/통풍 팝업을 하나로 묶은 테마입니다.'
 json.dump(theme,open(sys.argv[3],'w',encoding='utf-8'),ensure_ascii=False,indent=2)
+# settings: the theme's own, then one switch per CarPlay part and the WARMER part's own setting
+sp=sys.argv[6]
+settings=json.load(open(sp,encoding='utf-8')) if os.path.isfile(sp) else {'version':1,'settings':[]}
+have={x['key'] for x in settings['settings']}
+add=[{'key':'mute_pause_enabled','type':'toggle','default':True,'title':'CarPlay 음소거 시 일시정지','description':'음소거하면 CarPlay 음악을 멈추고, 음소거를 풀면 다시 재생합니다.','apply':'restart'},
+     {'key':'warmer_popup_enabled','type':'toggle','default':True,'title':'CarPlay 열선 / 통풍 팝업','description':'CarPlay 화면에서도 열선 / 통풍 팝업을 씁니다.','apply':'restart'}]
+add+=[dict(x,default=True) if x['key']=='experimentalOverlay' else x for x in json.load(open(os.path.join(extra,'warmer-settings.json'),encoding='utf-8'))['settings']]
+settings['settings']+=[x for x in add if x['key'] not in have]
+json.dump(settings,open(sp,'w',encoding='utf-8'),ensure_ascii=False,indent=2)
 PY
 "$JDK/bin/java" -cp "$SIGN" hmgapi.engine.Signing sign "$OUT/mod" "$KEY" >/dev/null
 "$JDK/bin/java" -cp "$SIGN" hmgapi.engine.Signing verify "$OUT/mod"

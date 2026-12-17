@@ -15,7 +15,7 @@ public final class StockFrameWidgetService extends StockCardService {
     @Override protected String kind(){return "frame";}
     @Override protected StockCard card(Bundle data,long ageMs){
         StockCard c=new StockCard();c.title="디지털 액자";
-        c.empty="블루링크 앱에서 디지털 액자 사진을 보내면 여기에 보여요.";
+        c.empty="휴대폰의 마이현대 앱에서 이미지 업로드 후 디지털 액자 설정에서 업데이트 하십시오.";
         return c;
     }
     @Override protected int screens(Bundle data){return Math.max(1,StockFrameStore.pictures(this).size());}
@@ -23,7 +23,7 @@ public final class StockFrameWidgetService extends StockCardService {
     private final Runnable slide=new Runnable(){public void run(){if(subscribed()&&StockFrameStore.pictures(StockFrameWidgetService.this).size()>1)step(1);ui.postDelayed(this,SLIDE_MS);}};
     @Override protected void onStartFeed(){super.onStartFeed();ui.removeCallbacks(slide);ui.postDelayed(slide,SLIDE_MS);}
     @Override protected void onStopFeed(){ui.removeCallbacks(slide);super.onStopFeed();}
-    /** 사용자 2026-12-16: the picture fills the whole page, no title; tap left / right half for the previous / next. */
+    /** the user 2026-12-16: the picture fills the whole page, no title; tap left / right half for the previous / next. */
     @Override protected android.widget.RemoteViews render(){
         int layout=id("widget_frame","layout"),image=id("fr_image","id"),prev=id("fr_prev","id"),next=id("fr_next","id"),empty=id("fr_empty","id");
         if(layout==0||image==0||prev==0||next==0||empty==0)return super.render();
@@ -31,7 +31,11 @@ public final class StockFrameWidgetService extends StockCardService {
         android.widget.RemoteViews v=new android.widget.RemoteViews(getPackageName(),layout);
         if(pics.isEmpty()){
             v.setViewVisibility(image,android.view.View.GONE);v.setViewVisibility(empty,android.view.View.VISIBLE);
-            v.setTextViewText(empty,"블루링크 앱에서 디지털 액자 사진을 보내면 여기에 보여요.");
+            // 2026-12-17: the stock wording, on the panel's own colours (it was grey on black in every style).
+            v.setTextViewText(empty,"휴대폰의 마이현대 앱에서 이미지 업로드 후\n디지털 액자 설정에서 업데이트 하십시오.");
+            int root=id("fr_root","id");
+            if(root!=0)v.setInt(root,"setBackgroundColor",palette.background);
+            v.setTextColor(empty,palette.foreground);
             return v;
         }
         Bitmap pic=picture(pics.get(screen()%pics.size()));

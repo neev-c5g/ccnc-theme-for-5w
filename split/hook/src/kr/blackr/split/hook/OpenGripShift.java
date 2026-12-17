@@ -11,7 +11,7 @@ import java.lang.reflect.Method;
 /**
  * With the widget open the stock handle (SS_Button_Window, 80x192) sits at x 1196..1276, 28px short
  * of the card (x 1304). Moving the window afterwards made it jump back and forth whenever the stock
- * app laid it out again (사용자, 2026-12-16 car). The position is now changed inside the stock
+ * app laid it out again (the user, 2026-12-16 car). The position is now changed inside the stock
  * addView/updateViewLayout call itself, so there is only ever one position. Split screen process.
  */
 final class OpenGripShift {

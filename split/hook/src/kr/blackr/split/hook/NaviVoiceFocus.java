@@ -20,7 +20,7 @@ import java.lang.ref.WeakReference;
 import java.lang.reflect.Method;
 
 /**
- * Voice recognition over the map (사용자 2026-12-16): the ccNC bottom bar must not dim, only the map's
+ * Voice recognition over the map (the user 2026-12-16): the ccNC bottom bar must not dim, only the map's
  * search button at the top left does, and that shade goes as soon as the screen changes.
  * The theme's bar dims whenever the map window loses focus (BottomMediaView mapFocusListener), and
  * the voice window takes that focus. Its focus listener is wrapped here: a focus loss while voice is up
@@ -102,7 +102,7 @@ final class NaviVoiceFocus {
                     }
                 });
             }catch(Exception | LinkageError failure){android.util.Log.w("CustomSplitVoice","bar add hook unavailable: "+failure);}
-            // Parking lot floor list (사용자 2026-12-16 20:00, "현재 위치 선택"): record how it is built, once per boot,
+            // Parking lot floor list (the user 2026-12-16 20:00, "현재 위치 선택"): record how it is built, once per boot,
             // so it can be redrawn in the split style. Read only.
             Bridge.hookMethod(android.widget.TextView.class.getDeclaredMethod("setText",CharSequence.class,android.widget.TextView.BufferType.class,boolean.class,int.class),new MethodHook(){
                 @Override protected void afterHookedMethod(Param p){
@@ -144,7 +144,7 @@ final class NaviVoiceFocus {
             android.util.Log.i("CustomSplitVoice","navi voice focus ready");
         }catch(Exception | LinkageError failure){android.util.Log.w("CustomSplitVoice","navi voice focus unavailable: "+failure);}
     }
-    // 사용자 2026-12-17 car layers (1.1.2, w0-w2): the bar window "ccnc_media" is added through the map activity's
+    // the user 2026-12-17 car layers (1.1.2, w0-w2): the bar window "ccnc_media" is added through the map activity's
     // WindowManager, so it carries the map's app token and sits in the window list right above NaviApp. The voice
     // window above it then restarts the app layer count (21000/21005) and lands under the map (21015/21020): every
     // stock voice screen was invisible, sound only. The old re-add copied the params WITH that token, so the bar
@@ -191,7 +191,7 @@ final class NaviVoiceFocus {
                 lp.token=null;
                 try{wm.addView(bar,lp);}
                 catch(RuntimeException failure){
-                    // Never leave the bar out (사용자 2026-12-16 23:0x): back where it was.
+                    // Never leave the bar out (the user 2026-12-16 23:0x): back where it was.
                     lp.token=token;
                     try{wm.addView(bar,lp);}catch(RuntimeException again){android.util.Log.w("CustomSplitVoice","theme bar lost: "+again);}
                     android.util.Log.w("CustomSplitVoice","theme bar could not leave the map's windows: "+failure);return;
@@ -203,7 +203,7 @@ final class NaviVoiceFocus {
             applyHidden(bar,lp);
         }catch(Exception | LinkageError failure){android.util.Log.w("CustomSplitVoice","bar restack failed: "+failure);}
     }};
-    /** Stock voice screens have no bar (사용자 2026-12-16): the bar window is see-through and passes touches. */
+    /** Stock voice screens have no bar (the user 2026-12-16): the bar window is see-through and passes touches. */
     private static void applyHidden(View bar,android.view.WindowManager.LayoutParams lp){
         boolean hide=voice && barHidden;
         boolean now=lp.alpha==0f;
@@ -271,7 +271,7 @@ final class NaviVoiceFocus {
     }
 
     private static void showShade(){
-        // The voice window dims the search button itself now (사용자 2026-12-16).
+        // The voice window dims the search button itself now (the user 2026-12-16).
         if(true)return;
         Activity a=map.get();
         if(a==null||a.isFinishing()||a.getWindow()==null)return;

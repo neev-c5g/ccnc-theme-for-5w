@@ -20,7 +20,7 @@ public final class CompassWidgetService extends StockCardService {
     };
     @Override protected String kind(){return "compass";}
     /**
-     * 사용자 2026-12-16: the compass must follow the car at once. Every GPS fix is taken (no minimum time)
+     * the user 2026-12-16: the compass must follow the car at once. Every GPS fix is taken (no minimum time)
      * and the dial glides to it at 10 frames a second instead of jumping every 2° / 5 s.
      */
     private float target=-1,shown=-1;private long infoAt;
@@ -42,7 +42,7 @@ public final class CompassWidgetService extends StockCardService {
     }
     @Override protected void onStopFeed(){ui.removeCallbacks(glide);try{((LocationManager)getSystemService(Context.LOCATION_SERVICE)).removeUpdates(listener);}catch(RuntimeException ignored){}}
     @Override protected long refreshEveryMs(){return 0;}
-    /** Rose plus heading and position (사용자 2026-12-16: not text only). Falls back to the plain card. */
+    /** Rose plus heading and position (the user 2026-12-16: not text only). Falls back to the plain card. */
     @Override protected android.widget.RemoteViews render(){
         int layout=id("widget_compass","layout"),root=id("cp_root","id"),title=id("cp_title","id"),dial=id("cp_dial","id"),
                 dir=id("cp_dir","id"),deg=id("cp_deg","id"),info=id("cp_info","id"),
@@ -55,7 +55,7 @@ public final class CompassWidgetService extends StockCardService {
         v.setInt(root,"setBackgroundColor",palette.background);
         v.setTextColor(title,palette.foreground);v.setTextColor(dir,palette.foreground);v.setTextColor(deg,muted());v.setTextColor(info,muted());
         v.setTextViewText(title,"나침반");
-        // Three looks, swiped sideways like the stock compass (사용자 2026-12-16): rose, heading tape, arrow.
+        // Three looks, swiped sideways like the stock compass (the user 2026-12-16): rose, heading tape, arrow.
         float exact=heading?shown:-1;
         v.setImageViewBitmap(dial,look==1?CompassDial.tape(300,exact,palette.foreground,muted(),0xffe5534b)
                 :look==2?CompassDial.arrow(300,exact,palette.foreground,muted(),0xffe5534b)

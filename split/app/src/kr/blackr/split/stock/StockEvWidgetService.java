@@ -6,7 +6,7 @@ import java.util.List;
 import org.json.JSONObject;
 
 /**
- * "주행 가능 거리" as one widget with the stations, like the stock one (사용자 2026-12-16): range gauge, then
+ * "주행 가능 거리" as one widget with the stations, like the stock one (the user 2026-12-16): range gauge, then
  * 가까운 충전소, 즐겨 찾는 충전소, and 경로상 충전소 while the route has some. Stations come from the navi
  * (kind "ev_station", StockExtraFeed).
  */

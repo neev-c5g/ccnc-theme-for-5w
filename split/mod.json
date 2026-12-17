@@ -1,7 +1,7 @@
 {
   "id": "custom-split-main",
   "name": "분할화면 커스텀",
-  "version": "1.0.47",
+  "version": "1.0.55",
   "hmgapi": ">=1.0.2",
   "description": "순정 분할화면에 선택한 외부 앱 위젯을 표시합니다",
   "live": true,
