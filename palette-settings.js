@@ -38,7 +38,7 @@ function setupPaletteSettings(screen, toolbar, splitForm, themeSettings) {
       select.onchange=color.oninput=()=>{preferences[key]=select.value;preferences[key+'-color']=color.value;update();save()};
     }
   }
-  const colors={'샌드':'#ffd99c','스카이':'#72d5f5','민트':'#82dfc1','라벤더':'#b79af4','로즈':'#f39dad','화이트':'#ffffff'};
+  const colors={'샌드':'#ffd99c','스카이':'#72d5f5','민트':'#82c0df','라벤더':'#b79af4','로즈':'#f39dad','화이트':'#ffffff'};
   const select=document.createElement('select');select.name='progress-color';
   select.setAttribute('aria-label','재생바 색상');
   for(const [label,value] of Object.entries(colors))select.add(new Option(label,value));

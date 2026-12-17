@@ -75,12 +75,27 @@
     select.innerHTML = `<option>${off}</option><option>${on}</option>`; select.selectedIndex = chosen;
     return row(label, select);
   };
-  for (const name of ['카플레이 알림', '지능형 공기 순환 알림', '운전자 위치 기억 알림', '빌트인 캠 알림', '음성인식 안내 알림', '블루투스 연결·해제 알림', '전화 안내 알림'])
-    notice.append(choice(name, '순정', '분할 패널'));
+  // 알림마다 "보기": 그 알림을 띄워 오른쪽 미리보기에 같이 보여 줌
+  const noticeButton = text => [...document.querySelectorAll('.test-toolbar .control-group[aria-label="알림 배너"] button')].find(b => b.textContent === text);
+  const withView = (rowEl, text) => {
+    const from = noticeButton(text);
+    if (!from) return rowEl;
+    const view = document.createElement('button');
+    view.type = 'button'; view.className = 'sl-view'; view.textContent = '보기';
+    view.onclick = e => {
+      e.preventDefault();
+      window.simPreviewNotice = true; from.click();
+      for (const ms of [60, 400, 5200, 7000]) setTimeout(() => window.simPreviewRefresh && window.simPreviewRefresh(), ms);
+    };
+    rowEl.append(view);
+    return rowEl;
+  };
+  for (const [name, text] of [['카플레이 알림', '카플레이 연결'], ['지능형 공기 순환 알림', '지능형 공기 순환'], ['운전자 위치 기억 알림', '운전 위치 기억'], ['빌트인 캠 알림', ''], ['음성인식 안내 알림', 'Siri 안내'], ['블루투스 연결·해제 알림', '블루투스 연결'], ['전화 안내 알림', '통화 목록 안내']])
+    notice.append(withView(choice(name, '순정', '분할 패널'), text));
   notice.append(sub('카플레이 · 전화'),
     choice('카플레이 연결 시 화면', '그대로 두기', '카플레이로 이동', 0),
     choice('카플레이 화면 위 분할 패널', '끄기', '오른쪽 손잡이로 열기'),
-    choice('전화 수신', '분할 화면 전체', '위쪽 배너 (받기·끊기)'),
+    withView(choice('전화 수신', '분할 화면 전체', '위쪽 배너 (받기·끊기)'), '전화 수신'),
     choice('카플레이 음소거 시 일시정지', '끄기', '켜기'));
   form.after(style, notice);
 
@@ -106,9 +121,14 @@
         otherPanel.hidden = !active;
       }
       dialog.querySelector('.settings-body').scrollTop = 0;
+      previewMode(id === 'notice' ? 'widget' : '', id === 'notice');
     };
     after.after(tab); after = tab;
   }
+  const previewMode = (only, noticeOn) => { window.simPreviewOnly = only; window.simPreviewNotice = Boolean(noticeOn); setTimeout(() => window.simPreviewRefresh && window.simPreviewRefresh(), 0); };
+  const tabModes = { display: '', widgets: 'widget', climate: 'rail' };
+  for (const tab of stock) tab.addEventListener('click', () => previewMode(tabModes[tab.id.replace('tab-', '')] || ''));
+  dialog.addEventListener('close', () => previewMode(''));
   for (const tab of stock) tab.addEventListener('click', () => {
     for (const [id, , panel] of mine) { panel.hidden = true; tabList.querySelector('#tab-' + id).setAttribute('aria-selected', 'false'); }
   }, true);
@@ -146,6 +166,8 @@
     const tab = document.createElement('button');
     tab.type = 'button'; tab.id = 'tab-bar'; tab.textContent = '하단바'; tab.className = 'sl-only';
     tab.setAttribute('role', 'tab'); tab.setAttribute('aria-selected', 'false');
+    // 볼륨창 미리보기 버튼은 하단바 미리보기 옆에 둠(머리줄에 있어 어느 탭 것인지 알 수 없었음)
+    if (volumeButton) { const cap = barPreview.querySelector('h3'); if (cap) { cap.style.display = 'flex'; cap.style.alignItems = 'center'; cap.style.gap = '12px'; cap.append(volumeButton); } }
     const showBar = on => {
       barPanel.hidden = !on; if (on) barPanel.open = true;
       barPreview.hidden = !on; if (volumeButton) volumeButton.hidden = !on;
@@ -180,10 +202,14 @@
   .vehicle-settings .settings-heading .master-switch{display:flex;align-items:center;border:0;min-height:0;padding:0;gap:8px;flex:none;font-size:14px}
   .vehicle-settings #split-controls .master-switch[hidden]{display:none}
   .vehicle-settings #split-controls>h2{display:none}
-  .vehicle-settings .sl-only h3{margin:10px 8px 2px;font-size:13px;color:var(--accent,#7fd4c6)}
+  .vehicle-settings .sl-only h3{margin:10px 8px 2px;font-size:13px;color:var(--accent,#7fb7d4)}
   .vehicle-settings .sl-only h3:first-child{margin-top:0}
   .vehicle-settings .sl-only>p{margin:2px 8px 6px;font-size:12px;opacity:.75}
   .vehicle-settings .sl-only[hidden],.vehicle-settings.theme-config .sl-only{display:none!important}
+  .vehicle-settings .sl-view{flex:none;min-height:34px;padding:2px 12px;border:1px solid var(--line);border-radius:6px;background:transparent;color:inherit;font:inherit;font-size:13px}
+  .vehicle-settings .sl-view:hover{background:var(--selected)}
+  .vehicle-settings #settings-notice .option-row select{width:min(40%,11em)}
+  .vehicle-settings .theme-bar-preview h3 button{font:inherit;font-size:13px;font-weight:400;padding:3px 10px;border:1px solid var(--line);border-radius:6px;background:transparent;color:inherit}
   `;
   document.head.append(css);
 })(0);

@@ -13,9 +13,9 @@
     .demoPage.clock{align-items:center;gap:14px;font-size:26px}.clock svg{width:330px;height:330px}.clock time{font-size:84px}
     .taxi .top{display:flex;align-items:center;justify-content:space-between}.taxi .horse{background-image:url(./split-assets/taxi-horse.png);width:195px;height:145px;background-size:400% 200%;align-self:center}
     .demoPage.taxi{justify-content:space-between}.taxi .fare{text-align:center;font-size:66px}.taxi .stats,.demoActions{display:flex;justify-content:space-around;gap:12px;text-align:center}
-    .demoActions span,.openApp{padding:18px;border-radius:8px;background:#77899044}.demoActions span{flex:1;font-size:26px}.taxi .status{color:#398c80}
+    .demoActions span,.openApp{padding:18px;border-radius:8px;background:#77899044}.demoActions span{flex:1;font-size:26px}.taxi .status{color:#39708c}
     .demoPage.phone{gap:36px}.contact{display:flex;align-items:center;gap:26px;border-bottom:1px solid #8888;padding-bottom:38px;font-size:40px}.contact small{font-size:24px;display:block}.contact svg{width:116px}.phone .end{background:#ab535e;color:white}.phone .appLink{position:absolute;right:25px;top:25px;border:1px solid #888;border-radius:10px;padding:12px}
-    .demoDots[hidden]{display:none}.demoDots{opacity:0;transition:opacity .4s}.demoDots.show{opacity:1;transition:opacity .15s}.demoDots{position:absolute;left:6px;top:50%;transform:translateY(-50%);display:grid;gap:13px}.demoDots i{width:6px;height:6px;border-radius:50%;background:#879698}.demoDots .current{background:#36a794}
+    .demoDots[hidden]{display:none}.demoDots{opacity:0;transition:opacity .4s}.demoDots.show{opacity:1;transition:opacity .15s}.demoDots{position:absolute;left:6px;top:50%;transform:translateY(-50%);display:grid;gap:13px}.demoDots i{width:6px;height:6px;border-radius:50%;background:#879698}.demoDots .current{background:#3681a7}
     :host(:not([night])) #widget{background:var(--widget-background,#45545f);color:var(--widget-ink,#f5f6f4)}
     :host(:not([night])) #widget.off .now::before,:host(:not([night])) #widget .projection-mark{background:#d5dce0}
     :host([night]) #widget{background:var(--widget-background,#20242b);color:var(--widget-ink,#fff)}
@@ -23,7 +23,7 @@
     .demoPage.clock{color:var(--widget-ink,#d5dce0)}.demoPage.clock circle{fill:#30383c}
     :host([night]) .demoPage.clock{color:var(--widget-ink,#9ebac0)}:host([night]) .demoPage.clock circle{fill:#424950}
     .demoPage.clock circle:last-child{fill:#f5f6f5}
-    .demoPage.taxi{color:var(--widget-ink,#f5f6f4)}.demoPage.taxi .status{color:var(--widget-ink,#a3efdf)}
+    .demoPage.taxi{color:var(--widget-ink,#f5f6f4)}.demoPage.taxi .status{color:var(--widget-ink,#a3d5ef)}
     :host([night]) .demoPage.taxi{color:var(--widget-ink,#f1f5f6)}:host([night]) .demoPage.taxi .status{color:var(--widget-ink,#80ceef)}
     #widget{touch-action:none}
     .demoPage.warmer{padding:0;gap:0;justify-content:flex-start}
@@ -229,7 +229,7 @@
     clock:face+'<span>11월 30일 월요일</span>',
     taxi:'<div class="top"><span class="openApp">앱 열기</span></div><div class="top"><span class="status">서울 - 운행 중</span><strong>46</strong></div><div class="horse"></div><div class="fare">8,000 원</div><div class="stats"><span>거리<br>4.13 km</span><span>운행<br>16:43</span><span>저속<br>11:36</span></div><div class="demoActions"><span>운행 종료</span><span>시외</span></div>',
     warmer:'<div class="warm-title">열선 / 통풍</div><div class="warm-seats"><span>운전석</span><span>동승석</span><button data-seat="0" data-mode="heat" aria-label="운전석 열선"></button><button data-seat="1" data-mode="heat" aria-label="동승석 열선"></button><button class="wheel" aria-label="핸들 열선" aria-pressed="false"></button><button class="cool" data-seat="0" data-mode="cool" aria-label="운전석 통풍"></button><button class="cool" data-seat="1" data-mode="cool" aria-label="동승석 통풍"></button><span>뒷좌석 왼쪽</span><span>뒷좌석 오른쪽</span><button data-seat="2" data-mode="heat" aria-label="뒷좌석 왼쪽 열선"></button><button data-seat="3" data-mode="heat" aria-label="뒷좌석 오른쪽 열선"></button></div>',
-    phone:'<span class="appLink">↗</span><div class="contact"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="49" fill="#99aeb9"/><circle cx="50" cy="38" r="17" fill="#22313b"/><ellipse cx="50" cy="70" rx="30" ry="16" fill="#22313b"/></svg><div><small>전화 수신</small>김민준</div></div><div class="demoActions"><span style="background:#52966b;color:#fff">수신</span><span class="end">거절</span></div>'
+    phone:'<span class="appLink">↗</span><div class="contact"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="49" fill="#99aeb9"/><circle cx="50" cy="38" r="17" fill="#22313b"/><ellipse cx="50" cy="70" rx="30" ry="16" fill="#22313b"/></svg><div><small>전화 수신</small>김민준</div></div><div class="demoActions"><span style="background:#527f96;color:#fff">수신</span><span class="end">거절</span></div>'
   };
   function drawPage(widget,id,temporary){
     const page=widget.querySelector('.demoPage'),dots=widget.querySelector('.demoDots');
@@ -246,7 +246,7 @@
       page.innerHTML='<div class="rw-title">일정</div><div class="cal-month">'+y+'년 '+(m+1)+'월</div><div class="cal-grid"><b class="sun">일</b><b>월</b><b>화</b><b>수</b><b>목</b><b>금</b><b class="sat">토</b>'+cells+'</div><div class="rw-sub">‹ <u class="on"></u><u></u> ›</div>';
     }
     if(id==='power'&&received('power')){
-      const parts=[['구동','#2f9bff',0],['공조','#31c4a0',.90],['전장품','#f0b429',.28],['배터리 관리','#b18cff',0]],sum=parts.reduce((a,p)=>a+p[2],0);
+      const parts=[['구동','#2f9bff',0],['공조','#3193c4',.90],['전장품','#f0b429',.28],['배터리 관리','#b18cff',0]],sum=parts.reduce((a,p)=>a+p[2],0);
       page.className='demoPage real pow';
       page.innerHTML='<div class="rw-title">전력 소비량</div><div class="pow-big"><strong>'+sum.toFixed(2)+'</strong><span>kW 사용 중</span></div><div class="pow-bar">'+parts.filter(p=>p[2]>0).map(p=>'<i style="flex:'+p[2]+';background:'+p[1]+'"></i>').join('')+'</div>'
         +parts.map(p=>'<div class="pow-row"><i style="background:'+p[1]+'"></i><b>'+p[0]+'</b><span>'+p[2].toFixed(2)+' kW</span><em>'+Math.round(p[2]/sum*100)+'%</em></div>').join('');
@@ -612,7 +612,7 @@
   airQuality.setAttribute('aria-pressed','false');
   airQuality.className='rail-air-quality';
   airQuality.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="9" r="4"/><circle cx="17" cy="11" r="2"/><circle cx="13" cy="17" r="3"/></svg>';
-  const grades={good:['좋음','#77c9fa'],normal:['보통','#82d6a3'],poor:['나쁨','#ffab72'],missing:['—','#838e95']};
+  const grades={good:['좋음','#77c9fa'],normal:['보통','#82bad6'],poor:['나쁨','#ffab72'],missing:['—','#838e95']};
   const gradePicker=document.querySelector('#test-air-grade');
   for(const [key,[label]] of Object.entries(grades))gradePicker.add(new Option(key==='missing'?'수신 없음':label,key));
   function showAirQuality(){

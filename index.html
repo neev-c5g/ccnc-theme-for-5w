@@ -27,7 +27,7 @@ footer .navkey{width:8%;flex:none}
 .track::before{content:"";position:absolute;inset:0 0 auto;height:max(1px,.14cqw);background:#f1c384;transform-origin:left;animation:playhead 240s linear -168s infinite}
 @keyframes playhead{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @media(prefers-reduced-motion:reduce){.track::before{animation:none;transform:scaleX(.7)}}
-.art{flex:none;background:radial-gradient(ellipse at 15% 90%,#153742,transparent 65%),linear-gradient(145deg,#263c56,#4a8380 46%,#d3b683 48%,#3c5368 78%);color:transparent}
+.art{flex:none;background:radial-gradient(ellipse at 15% 90%,#153742,transparent 65%),linear-gradient(145deg,#263c56,#4a7083 46%,#d3b683 48%,#3c5368 78%);color:transparent}
 .media b{font-size:1.42cqw;font-weight:550}.media small{font-size:1.18cqw}
 
 .route-strip{display:flex;align-items:center;min-width:0;flex:1;height:89%;margin:0 2.1% 0 3.2%;padding:0 .2cqw;background:#1c2934;border-radius:999px;overflow:hidden;color:#f1f4f3}
@@ -175,7 +175,7 @@ footer{height:11.8055556%;font-family:"Vehicle HD","Hyundai Sans Head Office","H
 .rail-seat [data-mode=cool] i.on{background:#87d4ef}
 .shortcut-editor{margin-top:12px}.shortcut-editor>div>div{display:flex;gap:8px;align-items:center;padding:5px 0}
 .shortcut-editor label{flex:1}.shortcut-editor button{background:#283841;border:1px solid #4a5d67;border-radius:6px;min-width:34px}.shortcut-editor button:disabled{opacity:.35}
-.side-shortcuts [aria-pressed=true]{color:#9ce5dd}
+.side-shortcuts [aria-pressed=true]{color:#9ccce5}
 .route-proposal{position:absolute;inset:2% auto auto 1%;width:39%;max-height:78%;overflow:auto;box-sizing:border-box;padding:1.3cqw 1.8cqw;background:#192332;color:#ebedf0;border-radius:.8cqw;z-index:7;font-size:1.4cqw}.route-proposal h2{margin:0 0 1cqw;font-size:1.8cqw}.route-proposal label,.route-proposal button{display:block;text-align:left;padding:.8cqw 0}.route-proposal button{width:100%;background:none;color:inherit;border-radius:0;border-top:1px solid #62707b}.route-proposal button[aria-pressed=true]{color:#54c8e2}.cancel-notice{position:absolute;inset:0;display:grid;place-items:center;background:#0009;z-index:9999}.cancel-notice span{padding:1.6cqw 3cqw;border-radius:.5cqw;background:#27333f;color:white;font-size:1.65cqw}.route-proposal[hidden],.cancel-notice[hidden]{display:none}
 /* Navigation keys remain simulation-only; their press tint follows foreground contrast. */
 .screen footer .navkey,.screen footer .route-strip #cancel,.screen footer .route-strip #rightApp,.screen footer .point-actions button{position:relative}
@@ -189,12 +189,12 @@ footer{height:11.8055556%;font-family:"Vehicle HD","Hyundai Sans Head Office","H
 .screen footer .point-actions button::before{background:#000}
 .screen footer .navkey:active::before,.screen footer .route-strip #cancel:active::before,.screen footer .route-strip #rightApp:active::before,.screen footer .point-actions button:active::before{opacity:.27}
 .screen footer .point-actions button:disabled{opacity:.42;cursor:default}
-</style><link rel="stylesheet" href="./test-controls.css?v=drag1"><link rel="stylesheet" href="./warmer-preview.css?v=seat-facing"><link rel="stylesheet" href="./voice-preview.css?v=split3"><header><style id="site-nav-style">
+</style><link rel="stylesheet" href="./test-controls.css?v=pv1"><link rel="stylesheet" href="./warmer-preview.css?v=seat-facing"><link rel="stylesheet" href="./voice-preview.css?v=pv1"><header><style id="site-nav-style">
 .site-nav{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 14px;padding:8px 12px;background:#19242b;border:1px solid #36434b;border-radius:12px;font:500 14px/1.2 system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
 .site-nav .brand{color:#b5c4c9;font-weight:600;margin-right:6px}
 .site-nav a{display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border-radius:8px;border:1px solid #41515b;background:#233039;color:#edf3f5;text-decoration:none}
 .site-nav a:hover{background:#31434c}
-.site-nav a.tab[aria-current=page]{background:#194641;border-color:#55988d;color:#dbfff5}
+.site-nav a.tab[aria-current=page]{background:#193746;border-color:#558198;color:#dbfff5}
 .site-nav a.sponsor{background:#5a3d1c;border-color:#b98a4a;color:#ffe8c4}
 .site-nav .spacer{flex:1 1 auto}
 @media(max-width:760px){.site-nav .spacer{flex-basis:100%;height:0}}
@@ -428,4 +428,4 @@ const preview=new URLSearchParams(location.search).get('buttons');
 if(preview==='guide'||preview==='free'){
  guiding=preview==='guide';battery=false;draw();schedule();
 }
-</script><script src="./split-panel.js?v=real2"></script><script src="./app-drawer-preview.js?v=14"></script><script src="./theme-ui-settings.js?v=split3x"></script><script src="./widget-pages.js?v=real3"></script><script src="./warmer-preview.js?v=quick1"></script><script src="./settings-preview.js?v=connection9"></script><script src="./palette-settings.js?v=custom-theme"></script><script src="./vehicle-settings.js?v=name2"></script><script src="./voice-preview.js?v=def1"></script><script src="./stock-notice-preview.js?v=ccncw"></script><script src="./sim-layout.js?v=swipe2"></script><script src="./settings-layout.js?v=def1"></script></html>
+</script><script src="./split-panel.js?v=pv1"></script><script src="./app-drawer-preview.js?v=14"></script><script src="./theme-ui-settings.js?v=split3x"></script><script src="./widget-pages.js?v=pv1"></script><script src="./warmer-preview.js?v=quick1"></script><script src="./settings-preview.js?v=pv2"></script><script src="./palette-settings.js?v=pv1"></script><script src="./vehicle-settings.js?v=name2"></script><script src="./voice-preview.js?v=def1"></script><script src="./stock-notice-preview.js?v=pv1"></script><script src="./sim-layout.js?v=pv1"></script><script src="./settings-layout.js?v=pv1"></script></html>

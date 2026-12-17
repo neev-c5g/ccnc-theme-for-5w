@@ -32,6 +32,8 @@ function createSettingsPreview(dialog, screen) {
   empty.style.cssText='position:absolute;inset:0;display:grid;place-items:center;color:inherit';
   root.append(empty);
   let selected='',pending=0,displayTab=false;
+  const copied=new WeakSet(document.querySelectorAll('head style'));
+  window.simPreviewRefresh=()=>{pending=0;refresh();};
   const warmer=body.querySelector('[name=warmerDisplay]');
   let showWarmer=false;
   warmer.addEventListener('change',()=>{showWarmer=true;refresh()});
@@ -57,10 +59,11 @@ function createSettingsPreview(dialog, screen) {
     const inactive=screen.classList.contains('split-inactive');
     const mode=displayTab&&showWarmer?warmer.value:'';
     const popup=mode==='stock'||mode==='popup';
-    const showWidget=mode?mode==='split'&&!inactive:Boolean(selected)&&!panelClosed&&!inactive;
-    nav.hidden=panelClosed||Boolean(mode);
+    const showWidget=window.simPreviewOnly!=='rail'&&(mode?mode==='split'&&!inactive:Boolean(selected)&&!panelClosed&&!inactive);
+    nav.hidden=panelClosed||Boolean(mode)||window.simPreviewOnly==='rail';
     nav.firstElementChild.disabled=nav.lastElementChild.disabled=pages.length<2;
-    const hasRail=!inactive&&!mode&&enabled.checked&&(!panelClosed||!rail.hidden)&&[...rail.children].some(el=>!el.hidden);
+    // 탭별 미리보기(2026-12-17): window.simPreviewOnly = 'widget'(위젯만) | 'rail'(공조바만) | ''(둘 다)
+    const hasRail=window.simPreviewOnly!=='widget'&&!inactive&&!mode&&enabled.checked&&(!panelClosed||!rail.hidden)&&[...rail.children].some(el=>!el.hidden);
     scene.replaceChildren();
     empty.textContent=showWidget||hasRail||popup?'':inactive?'커스텀 분할화면 사용 안 함':panelClosed?'오른쪽 패널 닫힘':'사용 중인 항목 없음';
     if(!showWidget&&!hasRail&&!popup)return;
@@ -81,6 +84,12 @@ function createSettingsPreview(dialog, screen) {
       panel.drawPreview(card,mode==='split'?'warmer':selected,mode==='split');
       card.hidden=false;
       scene.append(card);
+    }
+    // 알림 미리보기: 화면에 떠 있는 알림을 위젯 위에 같이 그림
+    const live=screen.querySelector('.stock-notice-region');
+    if(window.simPreviewNotice&&showWidget&&live&&!live.hidden){
+      for(const st of document.querySelectorAll('head style'))if(!copied.has(st)){copied.add(st);root.insertBefore(st.cloneNode(true),stage);}
+      scene.append(live.cloneNode(true));
     }
     if(hasRail){
       const bar=rail.cloneNode(true);

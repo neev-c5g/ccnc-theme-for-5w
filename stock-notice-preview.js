@@ -29,7 +29,7 @@
   .stock-notice-region .in-x{animation:sn-x .24s ease-out both}.stock-notice-region .in-y{animation:sn-y .24s ease-out both}.stock-notice-region .in-up{animation:sn-up .24s ease-out both}
   .stock-notice-region .leaving{opacity:0;transition:opacity .2s}.stock-notice-region .in-y.leaving{opacity:1;transform:translateY(-200px)!important;transition:transform .22s ease-in}
   .stock-notice-region .sn-card.dragging{transition:none}.stock-notice-region .sn-card.spring{transition:transform .16s}
-  .stock-notice-region .sn-cp{flex:none;display:inline-flex;align-items:center;justify-content:center;border-radius:14px;background:linear-gradient(#5ee06e,#1fb847)}.stock-notice-region .sn-cp svg{fill:#fff}
+  .stock-notice-region .sn-cp{flex:none;display:inline-flex;align-items:center;justify-content:center;border-radius:14px;background:linear-gradient(#5eb4e0,#1f85b8)}.stock-notice-region .sn-cp svg{fill:#fff}
   @keyframes sn-x{from{transform:translateX(640px)}to{transform:none}}
   @keyframes sn-y{from{transform:translateY(-30px);opacity:0}to{transform:none;opacity:1}}
   @keyframes sn-up{from{transform:translateY(50px);opacity:0}to{transform:none;opacity:1}}
@@ -129,7 +129,7 @@
   function card(kind, g, [, head, body, icon, button, special], ms) {
     if (special === 'call') return `<div class="sn-card in-y" style="left:4px;right:4px;top:4px;min-height:156px;overflow:hidden;border-radius:${g.rounded ? 'var(--ui-corner,10px)' : 0};box-shadow:0 10px 30px #0006;display:flex;align-items:center;gap:14px;padding:20px 22px 20px 26px">
       <div style="flex:1;min-width:0"><div class="sn-hd" style="font-size:23px">${head}</div><div class="sn-dev" style="font-size:32px;margin-top:4px">${body}</div></div>
-      <button type="button" class="sn-call sn-answer" aria-label="받기" style="background:#2fb457"><svg viewBox="0 0 24 24" width="40" height="40">${GLYPHS.answer}</svg></button><button type="button" class="sn-call sn-reject" aria-label="끊기" style="background:#e5484d"><svg viewBox="0 0 24 24" width="40" height="40" style="transform:rotate(135deg)">${GLYPHS.answer}</svg></button></div>`;
+      <button type="button" class="sn-call sn-answer" aria-label="받기" style="background:#2f87b4"><svg viewBox="0 0 24 24" width="40" height="40">${GLYPHS.answer}</svg></button><button type="button" class="sn-call sn-reject" aria-label="끊기" style="background:#e5484d"><svg viewBox="0 0 24 24" width="40" height="40" style="transform:rotate(135deg)">${GLYPHS.answer}</svg></button></div>`;
     if (special === 'aa') return carplay(kind, g, Object.assign(new String(body), { aa: true }), ms, head);
     if (special) return carplay(kind, g, body, ms);
     const mark = { carplay: 'carplay', aa: 'android_auto' }[icon];
