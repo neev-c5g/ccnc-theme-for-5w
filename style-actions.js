@@ -1,5 +1,5 @@
 // 화면 · 스타일 카드(2026-12-18): 요소마다 같은 선택지 하나로 고름.
-//   ccNC / 5W / Pleos / 유저 커스텀 / 하단바와 연동(하단바 제외)
+//   ccNC / 5W / Pleos / 유저 커스텀 / 하단바와 연동(하단바 제외). 음성인식·앱 서랍은 ccNC / Pleos 두 가지.
 // 모양(모서리)은 Pleos일 때만 Pleos, 나머지는 ccNC 모양에 색만 바뀜. 연동은 하단바가 고른 것을 그대로 따라감.
 // 오른쪽 버튼은 그 요소를 바로 띄워 보는 버튼이고, 기존 버튼을 그대로 누름.
 (() => {
@@ -47,7 +47,8 @@
   let saved = {}; try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
   const ELEMENTS = ['bar', 'split', 'notice', 'voice', 'drawer'];
   const OPTIONS = [['ccnc', 'ccNC'], ['5w', '5W'], ['pleos', 'Pleos'], ['custom', '유저 커스텀'], ['linked', '하단바와 연동']];
-  const valid = (el, v) => OPTIONS.some(([k]) => k === v) && !(el === 'bar' && v === 'linked');
+  // 하단바는 연동 없음. 음성인식·앱 서랍은 ccNC 또는 Pleos만(2026-12-18).
+  const valid = (el, v) => OPTIONS.some(([k]) => k === v) && !(el === 'bar' && v === 'linked') && !((el === 'voice' || el === 'drawer') && v !== 'ccnc' && v !== 'pleos');
   // 처음에는 지금 화면에 적용된 값에서 가져옴
   const derive = el => {
     if (el === 'bar') { const v = src.bar[mode()]?.value; return valid('bar', v) ? v : 'ccnc'; }
