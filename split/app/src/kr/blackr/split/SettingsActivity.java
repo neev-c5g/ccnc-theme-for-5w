@@ -200,10 +200,10 @@ public final class SettingsActivity extends Activity {
         final String[] cycles={"열선부터","통풍부터","열선만","통풍만"};
         int selectedCycle=preferences.getInt("seat-cycle",0);
         final Button cycleButton=button("시트 버튼 순서 · "+cycles[Math.max(0,Math.min(cycles.length-1,selectedCycle))]);railCycleButton=cycleButton;railOptions.addView(cycleButton);
-        cycleButton.setOnClickListener(v->new android.app.AlertDialog.Builder(this).setTitle("시트 버튼 순서")
-            .setSingleChoiceItems(cycles,preferences.getInt("seat-cycle",0),(dialog,index)->{
-                preferences.edit().putInt("seat-cycle",index).apply();cycleButton.setText("시트 버튼 순서 · "+cycles[index]);dialog.dismiss();
-            }).show());
+        // Same own list as the other choices: the car's stock list dialog is unreadable (white on white).
+        cycleButton.setOnClickListener(v->chooser("시트 버튼 순서",cycles,preferences.getInt("seat-cycle",0),index->{
+            preferences.edit().putInt("seat-cycle",index).apply();cycleButton.setText("시트 버튼 순서 · "+cycles[index]);
+        }));
         railCycleHelp=text("",14,MUTED);railOptions.addView(railCycleHelp);
         binaryOption(railOptions, "공조바로 하단바 덮기", "NO", "YES", "rail-covers-footer", preferences.getBoolean("rail-covers-footer",true));
         railOptions.addView(text("운전석과 조수석은 각각 2칸, 나머지 버튼은 1칸을 사용합니다.",14,MUTED));
@@ -535,7 +535,7 @@ public final class SettingsActivity extends Activity {
         refresh.run();lookRefresh.add(refresh);
         select.setOnClickListener(v->{
             final String[] names=bar?Arrays.copyOf(LOOK_NAMES,4):LOOK_NAMES;
-            new android.app.AlertDialog.Builder(this).setTitle(label).setItems(names,(dialog,which)->{
+            chooser(label,names,Math.max(0,Arrays.asList(LOOK_VALUES).indexOf(Looks.get(preferences,element))),which->{
                 if(which!=3){applyLook(element,LOOK_VALUES[which],0,false);return;}
                 final android.widget.EditText rgb=new android.widget.EditText(this);rgb.setSingleLine();
                 rgb.setText(String.format(java.util.Locale.ROOT,"#%06X",Looks.rgb(preferences,element)&0xffffff));
@@ -545,16 +545,42 @@ public final class SettingsActivity extends Activity {
                     if(!value.matches("#[0-9a-fA-F]{6}")){rgb.setError("#RRGGBB 형식으로 입력해 주세요");return;}
                     applyLook(element,"custom",Color.parseColor(value),true);picker.dismiss();
                 });
-            }).show();
+            });
         });
         row(parent,label,select);
     }
     // Own callback types: java.util.function is not on the car (Android 4.4).
     private interface IndexPick { void pick(int index); }
     private interface AppPick { void pick(String component); }
+    /**
+     * A list to choose from. The car's stock list dialog showed the items in near-white on a white panel
+     * (car capture 2026-12-18), so the list is this screen's own dark panel with one button per item; the
+     * current one is marked. Touching an item applies it at once; "닫기" leaves it as it is.
+     */
+    private void chooser(String title,String[] names,int current,final IndexPick pick){
+        LinearLayout box=new LinearLayout(this);box.setOrientation(LinearLayout.VERTICAL);box.setPadding(dp(18),dp(14),dp(18),dp(12));box.setBackground(card(CARD));
+        TextView heading=text(title,18,TEXT);heading.setTypeface(Typeface.DEFAULT,Typeface.BOLD);box.addView(heading);
+        LinearLayout list=new LinearLayout(this);list.setOrientation(LinearLayout.VERTICAL);
+        ScrollView scroll=new ScrollView(this);scroll.addView(list);
+        LinearLayout.LayoutParams listParams=new LinearLayout.LayoutParams(-1,0,1);listParams.topMargin=dp(8);box.addView(scroll,listParams);
+        final android.app.Dialog dialog=new android.app.Dialog(this);
+        dialog.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);
+        for(int i=0;i<names.length;i++){
+            final int index=i;
+            TextView item=text((i==current?"●  ":"     ")+names[i],17,i==current?ACCENT:TEXT);
+            item.setGravity(Gravity.CENTER_VERTICAL);item.setPadding(dp(14),0,dp(14),0);item.setBackground(card(BG));item.setClickable(true);
+            item.setOnClickListener(v->{dialog.dismiss();pick.pick(index);});
+            LinearLayout.LayoutParams itemParams=new LinearLayout.LayoutParams(-1,dp(52));itemParams.topMargin=dp(6);list.addView(item,itemParams);
+        }
+        Button close=button("닫기");close.setOnClickListener(v->dialog.dismiss());
+        LinearLayout.LayoutParams closeParams=new LinearLayout.LayoutParams(-1,dp(48));closeParams.topMargin=dp(10);box.addView(close,closeParams);
+        dialog.setContentView(box,new android.view.ViewGroup.LayoutParams(dp(560),Math.min(dp(430),dp(150)+names.length*dp(58))));
+        if(dialog.getWindow()!=null)dialog.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0));
+        dialog.show();
+    }
     private void themeChoice(LinearLayout parent,final String label,final String[] names,final String current,final IndexPick pick){
         final Button select=button(current);
-        select.setOnClickListener(v->new android.app.AlertDialog.Builder(this).setTitle(label).setItems(names,(dialog,which)->pick.pick(which)).show());
+        select.setOnClickListener(v->chooser(label,names,Arrays.asList(names).indexOf(current),pick));
         row(parent,label,select);
     }
     private void pickThemeApp(final String title,final AppPick done){
@@ -562,10 +588,10 @@ public final class SettingsActivity extends Activity {
         final List<android.content.pm.ResolveInfo> apps=getPackageManager().queryIntentActivities(query,0);
         java.util.Collections.sort(apps,new android.content.pm.ResolveInfo.DisplayNameComparator(getPackageManager()));
         String[] labels=new String[apps.size()];for(int i=0;i<labels.length;i++)labels[i]=apps.get(i).loadLabel(getPackageManager()).toString();
-        new android.app.AlertDialog.Builder(this).setTitle(title).setItems(labels,(dialog,which)->{
+        chooser(title,labels,-1,which->{
             android.content.pm.ResolveInfo app=apps.get(which);
             done.pick(new android.content.ComponentName(app.activityInfo.packageName,app.activityInfo.name).flattenToString());
-        }).show();
+        });
     }
     private String appLabel(String component){
         try{android.content.ComponentName c=android.content.ComponentName.unflattenFromString(component);
