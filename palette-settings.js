@@ -70,8 +70,9 @@ function setupPaletteSettings(screen, toolbar, splitForm, themeSettings) {
   function update(){
     screen.classList.toggle('without-theme',!installed.checked);
     screen.classList.toggle('without-split',!splitInstalled.checked);
-    document.querySelector('#split-settings-app').disabled=!splitInstalled.checked;
-    document.querySelector('#theme-settings-app').disabled=!installed.checked;
+    const splitApp=document.querySelector('#split-settings-app'),themeApp=document.querySelector('#theme-settings-app');
+    if(splitApp)splitApp.disabled=!splitInstalled.checked;
+    if(themeApp)themeApp.disabled=!installed.checked;
     const mode=screen.classList.contains('light')?'light':'dark';
     for(const [key,{select,color}] of Object.entries(controls)){
       const linked=select.querySelector('[value=linked]');
