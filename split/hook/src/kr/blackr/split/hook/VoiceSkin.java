@@ -106,19 +106,25 @@ final class VoiceSkin {
                         // Every stock screen tells the map process, also with the custom look switched off: the ccNC bar
                         // leaves the stock voice screens alone (the user 2026-12-16 "하단바도 안 떠도 된다").
                         if(a instanceof Activity && ACTIVITY.equals(a.getClass().getName()) && ((String)tag).startsWith("Scene_") && !VoiceSceneGate.listening((String)tag)
-                                && !(VoiceSceneGate.notice((String)tag) && skin!=null && !skin.scenes.stock() && skin.allowed())){
+                                && !(VoiceSceneGate.notice((String)tag) && skin!=null && !skin.scenes.stock() && skin.allowed())
+                                && !(VoiceSceneGate.answer((String)tag) && answerOpenSetting && skin!=null && !skin.scenes.stock() && skin.allowed())){
                             try{((Activity)a).sendBroadcast(new android.content.Intent(NaviVoiceFocus.STOCK_SCENE));}catch(RuntimeException ignored){}
                         }
                         if(skin==null)return;
                         if(VoiceSceneGate.notice((String)tag) && skin.noticeSince==0)skin.noticeSince=SystemClock.uptimeMillis();
-                        if(skin.scenes.scene((String)tag))android.util.Log.i("CustomSplitVoice","stock scene "+tag+": custom skin off for this session");
+                        if(VoiceSceneGate.answer((String)tag) && skin.answerSince==0)skin.answerSince=SystemClock.uptimeMillis();
+                        if(skin.scenes.scene((String)tag,answerOpenSetting && skin.allowed()))android.util.Log.i("CustomSplitVoice","stock scene "+tag+": custom skin off for this session");
+                        else if(skin.scenes.answer())android.util.Log.i("CustomSplitVoice","answer scene "+tag+": custom look kept, the split shows the card");
                         if(skin.scenes.stock()){skin.stockTaken=true;skin.restore();}
                     }catch(Exception | LinkageError ignored){}
                 }
             });
         }catch(Exception | LinkageError ignored){}
     }
-    private long noticeSince;
+    private long noticeSince,answerSince;
+    /** The split shows the answer card ("voice-answer-open"); off leaves the answer to the stock screen. */
+    private static volatile boolean answerOpenSetting=true;
+    static final long ANSWER_READ_MS=1500,ANSWER_SHOWN_MS=8000;
     private static boolean guidanceHooked;
     private static volatile String guidanceText;private static volatile long guidanceAt;
     /** The sentence the voice app is about to show and speak on its closing notice screen (car log: VUI_ScreenUpdate_Set). */
@@ -250,7 +256,7 @@ final class VoiceSkin {
         new Thread(new Runnable(){public void run(){
             try{
                 Bundle out=context.getContentResolver().call(CONFIG,"voice_skin",null,null);
-                if(out!=null){enabledSetting=out.getBoolean("enabled",true);pleosSetting="pleos".equals(out.getString("style"));modeSetting=out.getString("mode");
+                if(out!=null){enabledSetting=out.getBoolean("enabled",true);pleosSetting="pleos".equals(out.getString("style"));modeSetting=out.getString("mode");answerOpenSetting=out.getBoolean("answer_open",true);
                     tintLight=out.getInt("voice_tint_light",0);tintDark=out.getInt("voice_tint_dark",0);}
             }catch(RuntimeException ignored){}
         }},"CustomSplitVoiceSkin").start();
@@ -312,6 +318,17 @@ final class VoiceSkin {
             }
             if(said==null)return;
             state=new Listening(said,pleosSetting);
+        }
+        if(scenes.answer()){
+            // Nothing could be read off the stock card in time: the stock screen shows the answer after all.
+            // 1.5 s when the stock answer screen never came up; 8 s once it is up (its picture can take 4-5 s, car 15:15:16).
+            if(root==null || ((answerTap==null || !answerTap.sent()) && SystemClock.uptimeMillis()-answerSince>(answerTap!=null && answerTap.seen()?ANSWER_SHOWN_MS:ANSWER_READ_MS))){
+                scenes.giveToStock();stockTaken=true;restore();
+                try{activity.sendBroadcast(new android.content.Intent(NaviVoiceFocus.STOCK_SCENE));}catch(RuntimeException ignored){}
+                android.util.Log.i("CustomSplitVoice","answer scene without a readable card: stock screen");return;
+            }
+            // Keep the pill with what was asked while the answer is spoken; the card itself is in the split.
+            state=new Listening(spokenText==null?"":spokenText,true);
         }
         // Car report 2026-12-16 19:0x: sometimes no animation at all. Log each change of what the skin sees.
         String seen=(state==null?"none":String.valueOf(state))+" root="+(root!=null)+" panel="+(panel!=null)+" area="+(area!=null)

@@ -18,7 +18,7 @@ import android.widget.TextView;
  * 열선 / 통풍 pop-up and is not one of the pages (the user 2026-12-16). Built in the split process (hook).
  */
 public final class VoiceAnswerCard extends LinearLayout {
-    private final TextView title,subtitle,body,footer;private final ImageView image;
+    private final TextView title,subtitle,body,footer;private final ImageView image;private final android.widget.FrameLayout pictureTile;
     private final int ink,muted;
 
     public VoiceAnswerCard(Context context,int surface){
@@ -31,9 +31,16 @@ public final class VoiceAnswerCard extends LinearLayout {
         LayoutParams sub=new LayoutParams(-1,-2);sub.topMargin=6;addView(subtitle,sub);
         image=new ImageView(context);image.setScaleType(ImageView.ScaleType.FIT_CENTER);image.setAdjustViewBounds(true);
         image.setContentDescription("음성 답변 그림");
-        LayoutParams pic=new LayoutParams(-1,0,1);pic.topMargin=12;addView(image,pic);
+        // The picture is a copy of the stock answer block, drawn for the stock dark card (white figures and labels).
+        // On a light card it could not be read (car capture 2026-12-18 15:08), so it sits on its own dark tile
+        // in every theme, as wide as the card.
+        pictureTile=new android.widget.FrameLayout(context);
+        android.graphics.drawable.GradientDrawable tile=new android.graphics.drawable.GradientDrawable();
+        tile.setColor(0xff1d2731);tile.setCornerRadius(14);pictureTile.setBackground(tile);pictureTile.setPadding(14,10,14,10);
+        pictureTile.addView(image,new android.widget.FrameLayout.LayoutParams(-1,-1));
+        LayoutParams pic=new LayoutParams(-1,0,1);pic.topMargin=14;addView(pictureTile,pic);
         body=text(context,19,ink,false);body.setLineSpacing(4,1);
-        LayoutParams words=new LayoutParams(-1,0,1);words.topMargin=12;addView(body,words);
+        LayoutParams words=new LayoutParams(-1,0,1);words.topMargin=14;addView(body,words);
         footer=text(context,13,muted,false);footer.setSingleLine(true);
         LayoutParams foot=new LayoutParams(-1,-2);foot.topMargin=8;addView(footer,foot);
         render(null);
@@ -48,9 +55,26 @@ public final class VoiceAnswerCard extends LinearLayout {
         String t=a==null?"":a.getString("title",""),s=a==null?"":a.getString("subtitle",""),b=a==null?"":a.getString("body",""),f=a==null?"":a.getString("footer","");
         title.setText(t.isEmpty()?"음성 답변":t);
         subtitle.setText(s);subtitle.setVisibility(s.isEmpty()?GONE:VISIBLE);
+        // Answers whose point is one figure (stock price and change, time): that line is the large one.
+        String category=a==null?"":a.getString("category","");
+        boolean figure="stock".equals(category)||"time".equals(category)||"market".equals(category);
+        subtitle.setTextSize(TypedValue.COMPLEX_UNIT_SP,figure?34:16);subtitle.setTextColor(figure?ink:muted);
+        subtitle.setSingleLine(!figure);subtitle.setMaxLines(figure?2:1);
+        // "price   change": the price large, the change on its own line under it (it was cut off on one line,
+        // car capture 2026-12-18 15:15). Down is blue and up is red, as on Korean stock screens.
+        int cut=figure?s.indexOf("   "):-1;
+        if(cut>0){
+            String price=s.substring(0,cut).trim(),change=s.substring(cut).trim();
+            android.text.SpannableString line=new android.text.SpannableString(price+"\n"+change);
+            int from=price.length()+1,to=line.length();
+            line.setSpan(new android.text.style.RelativeSizeSpan(.62f),from,to,android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            int tone=change.indexOf('\u25bc')>=0||change.indexOf('-')>=0?0xff3d8bea:change.indexOf('\u25b2')>=0||change.indexOf('+')>=0?0xffe5484d:muted;
+            line.setSpan(new android.text.style.ForegroundColorSpan(tone),from,to,android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            subtitle.setText(line);
+        }
         Bitmap picture=null;byte[] png=a==null?null:a.getByteArray("image");
         if(png!=null&&png.length>0){try{picture=BitmapFactory.decodeByteArray(png,0,png.length);}catch(RuntimeException|OutOfMemoryError ignored){picture=null;}}
-        image.setImageBitmap(picture);image.setVisibility(picture==null?GONE:VISIBLE);
+        image.setImageBitmap(picture);pictureTile.setVisibility(picture==null?GONE:VISIBLE);
         body.setText(b);body.setVisibility(b.isEmpty()?GONE:VISIBLE);
         body.setMaxLines(picture!=null?3:8);
         LayoutParams words=(LayoutParams)body.getLayoutParams();

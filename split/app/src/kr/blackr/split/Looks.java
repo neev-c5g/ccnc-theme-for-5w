@@ -17,6 +17,8 @@ public final class Looks {
     static boolean element(String el){for(String e:ELEMENTS)if(e.equals(el))return true;return false;}
     static boolean value(String el,String v){
         if(v==null || ("bar".equals(el) && "linked".equals(v)))return false;
+        // the user 2026-12-18: voice recognition and the app drawer are ccNC or Pleos only.
+        if(("voice".equals(el)||"drawer".equals(el)) && !"ccnc".equals(v) && !"pleos".equals(v))return false;
         for(String x:VALUES)if(x.equals(v))return true;
         return false;
     }

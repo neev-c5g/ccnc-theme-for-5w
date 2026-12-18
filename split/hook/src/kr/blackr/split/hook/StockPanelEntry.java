@@ -374,6 +374,7 @@ public final class StockPanelEntry extends ModEntry {
     private int lastVoiceAnswerSeq=-1;private long voiceAnswerAt,voiceAnswerOpenAttempt,voiceShownAt;
     private Bundle voiceAnswer;private boolean voiceOwnsPanel,voiceClosing;
     private kr.blackr.split.voice.VoiceAnswerCard voiceCard;
+    private VoiceAnswerWindow voiceWindow;
     private kr.blackr.split.phone.PhonePanelOverlay voicePopup;
     private TextView status, title;
     private android.widget.Button stockButton;
@@ -436,10 +437,16 @@ public final class StockPanelEntry extends ModEntry {
             // A new Kakao i answer (weather, …): pop the answer card over the split (the user 2026-12-16).
             if(voiceAnswerSeq>=0){
                 if(lastVoiceAnswerSeq>=0 && voiceAnswerSeq>lastVoiceAnswerSeq && voiceAnswerOpen && receivedAnswer!=null && receivedAnswer.containsKey("seq")){
-                    voiceAnswer=receivedAnswer;voiceAnswerAt=SystemClock.elapsedRealtime();voiceAnswerOpenAttempt=0;if(voiceShownAt==0)voiceOwnsPanel=false;
-                    android.util.Log.i("CustomSplitVoice","answer popup requested seq="+voiceAnswerSeq);
-                    if(voiceCard!=null)voiceCard.render(voiceAnswer);
-                    if(voiceShownAt!=0)voiceShownAt=SystemClock.elapsedRealtime(); // already up: show the new one longer
+                    // the user 2026-12-18: the answer comes while voice recognition is on screen, so it is its own card window
+                    // (same place and look), not a page of the split widget; the widget is neither opened nor used.
+                    voiceAnswer=receivedAnswer;
+                    BluetoothNoticeHost.State where=stockNoticeEvidence();
+                    boolean shown=false;
+                    if(where!=null && where.permitted && where.layout!=null && where.layout.valid()){
+                        if(voiceWindow==null)voiceWindow=new VoiceAnswerWindow(context,ui);
+                        shown=voiceWindow.show(receivedAnswer,where.layout);
+                    }
+                    android.util.Log.i("CustomSplitVoice","answer window seq="+voiceAnswerSeq+" shown="+shown);
                 }
                 lastVoiceAnswerSeq=voiceAnswerSeq;
             }
@@ -1523,6 +1530,8 @@ public final class StockPanelEntry extends ModEntry {
         climatePopupCard=null;
         // The panel itself closed (user or stock): the answer pop-up ends with it.
         if(voicePopup!=null){voicePopup.close();voicePopup=null;}
+        // The answer card window is not part of the panel: it stays through a panel detach (car 2026-12-18 15:05,
+        // the card came up and was gone at once because the panel is re-attached during voice recognition).
         if(voiceShownAt!=0){voiceShownAt=0;voiceOwnsPanel=false;}
         voiceCard=null;voiceClosing=false;
         if(phonePanel!=null){phonePanel.close();phonePanel=null;}

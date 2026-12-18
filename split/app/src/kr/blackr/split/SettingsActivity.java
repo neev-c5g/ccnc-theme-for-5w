@@ -534,9 +534,13 @@ public final class SettingsActivity extends Activity {
         }};
         refresh.run();lookRefresh.add(refresh);
         select.setOnClickListener(v->{
-            final String[] names=bar?Arrays.copyOf(LOOK_NAMES,4):LOOK_NAMES;
-            chooser(label,names,Math.max(0,Arrays.asList(LOOK_VALUES).indexOf(Looks.get(preferences,element))),which->{
-                if(which!=3){applyLook(element,LOOK_VALUES[which],0,false);return;}
+            // Bar: no "linked". Voice recognition and app drawer: ccNC or Pleos only (the user 2026-12-18).
+            final boolean two="voice".equals(element)||"drawer".equals(element);
+            final String[] values=two?new String[]{"ccnc","pleos"}:bar?Arrays.copyOf(LOOK_VALUES,4):LOOK_VALUES;
+            final String[] names=new String[values.length];
+            for(int i=0;i<values.length;i++)names[i]=LOOK_NAMES[Arrays.asList(LOOK_VALUES).indexOf(values[i])];
+            chooser(label,names,Arrays.asList(values).indexOf(Looks.get(preferences,element)),which->{
+                if(!"custom".equals(values[which])){applyLook(element,values[which],0,false);return;}
                 final android.widget.EditText rgb=new android.widget.EditText(this);rgb.setSingleLine();
                 rgb.setText(String.format(java.util.Locale.ROOT,"#%06X",Looks.rgb(preferences,element)&0xffffff));
                 final android.app.AlertDialog picker=new android.app.AlertDialog.Builder(this).setTitle(label+" · 색상 #RRGGBB").setView(rgb).setPositiveButton("적용",null).setNegativeButton("취소",null).create();

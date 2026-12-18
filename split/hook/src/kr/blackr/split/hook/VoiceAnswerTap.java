@@ -34,6 +34,12 @@ final class VoiceAnswerTap {
     private String sentKey;private long seenAt;private String seenKey;private boolean sending;
 
     VoiceAnswerTap(Activity activity){this.activity=activity;}
+    /** True once an answer card was read off the stock screen and handed to the split in this voice session. */
+    boolean sent(){return handed;}
+    /** The stock answer screen is up, whether or not anything on it could be handed over yet (its picture comes seconds later). */
+    boolean seen(){return seen;}
+    private boolean seen;
+    private boolean handed;
 
     // From the stock logger (com.mobis.voicehandler.util.g.i): spoken answer and card title.
     private static volatile String heardTts,heardTitle,heardSubtitle;private static volatile long heardAt;
@@ -74,9 +80,13 @@ final class VoiceAnswerTap {
     /** hidden: the stock root the voice skin made invisible (the card is still laid out under it). */
     void observe(View decor,View hidden){
         View template=find(decor,"kakaoi_view_template");
-        if(template==null || !shown(template,hidden)){seenKey=null;return;}
+        if(template!=null && !shown(template,hidden))template=null;
         String category="";View block=null;
         for(String[] b:BLOCKS){View v=find(decor,b[0]);if(v!=null && shown(v,hidden)){category=b[1];block=v;break;}}
+        // Stock, market, date, time, sports and lotto answers are their own layouts (fragment_amoeba_kakao_view_template_stock
+        // …, read from the car's voice app 2026-12-18): their block is not inside "kakaoi_view_template", so it counts alone.
+        if(template==null && block==null){seenKey=null;return;}
+        seen=true;
         if(block==null)block=template;
         java.util.LinkedHashMap<String,String> texts=new java.util.LinkedHashMap<String,String>();
         collect(block,texts);
@@ -86,8 +96,18 @@ final class VoiceAnswerTap {
         if("image".equals(category) && texts.containsKey("provider_weather"))category="weather";
         String subtitle=first(texts,"local_information","lotto_title");
         String body=first(texts,"dictation_result");
+        // The figure of the answer (price and change, time, date) goes on the large line of the card.
+        String figure="";
+        if("stock".equals(category)){
+            figure=(first(texts,"stock_point")+"   "+first(texts,"stock_delta")).trim();
+            texts.remove("stock_point");texts.remove("stock_delta");
+        }else if("time".equals(category)){figure=first(texts,"time_digit");texts.remove("time_digit");}
+        String ownTitle=first(texts,"stock_title","time_title");
+        texts.remove("stock_title");texts.remove("time_title");
         if(body.isEmpty())body=others(texts);
         String title=heardTitle();
+        if((title==null || title.isEmpty()) && !ownTitle.isEmpty())title=ownTitle;
+        if(!figure.isEmpty()){if(subtitle.isEmpty())subtitle=figure;else subtitle=figure+"   "+subtitle;}
         if(title==null || title.isEmpty())title="weather".equals(category)?"오늘 날씨":"";
         if(subtitle.isEmpty() && heardSubtitle()!=null)subtitle=heardSubtitle();
         // The spoken answer reads better than the dictation line ("날씨 알려줘").
@@ -97,9 +117,11 @@ final class VoiceAnswerTap {
         long now=SystemClock.uptimeMillis();
         // Send once the card has settled for 300 ms (the picture arrives a moment after the words).
         if(!key.equals(seenKey)){seenKey=key;seenAt=now;return;}
-        if(now-seenAt<300 || key.equals(sentKey) || sending)return;
+        if(now-seenAt<150 || key.equals(sentKey) || sending)return;
         sentKey=key;
         if(texts.isEmpty() && picture==null)return;
+        // Only the provider line so far (the weather card before its picture and words): nothing worth a card yet.
+        if(picture==null && body.isEmpty() && subtitle.isEmpty())return;
         android.util.Log.i("CustomSplitVoice","answer card "+category+" texts="+texts.keySet()+" picture="+(picture!=null));
         send(activity.getApplicationContext(),category,title,subtitle,body,provider,picture);
     }
@@ -108,7 +130,7 @@ final class VoiceAnswerTap {
         final Bundle b=new Bundle();
         b.putString("category",category);b.putString("title",title);b.putString("subtitle",subtitle);b.putString("body",body);b.putString("provider",provider);
         final Bitmap source=picture;
-        sending=true;
+        sending=true;handed=true;
         new Thread(new Runnable(){public void run(){
             try{
                 if(source!=null && !source.isRecycled()){

@@ -66,6 +66,8 @@ final class BluetoothConnectionNotice {
         return port==null?null:new BluetoothConnectionNotice(context,ui,port);
     }
     boolean showing(){return root!=null;}
+    /** Banners on screen now (the voice answer card goes below them). */
+    static int stacked(){return STACK.size();}
     static void validateAll(boolean permitted,Layout current){
         for(BluetoothConnectionNotice n:new java.util.ArrayList<BluetoothConnectionNotice>(STACK))n.validate(permitted,current);
     }

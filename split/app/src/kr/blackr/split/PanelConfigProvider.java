@@ -297,6 +297,9 @@ public final class PanelConfigProvider extends ContentProvider {
             }
             if(!allowed)throw new SecurityException("voice recognition only");
             Bundle out=new Bundle();out.putBoolean("stored",kr.blackr.split.voice.VoiceAnswerStore.post(extras));
+            // The split process looks for a new answer once a second; wake it now (it re-reads on this URI), so the card
+            // and its picture come up without that wait (car 2026-12-18: about 1 s from the picture to the card).
+            try{getContext().getContentResolver().notifyChange(CLIMATE_HOST_URI,null);}catch(RuntimeException ignored){}
             out.putInt("seq",kr.blackr.split.voice.VoiceAnswerStore.seq());
             return out;
         }
@@ -316,6 +319,8 @@ public final class PanelConfigProvider extends ContentProvider {
             // Keep this name and keep it open to any caller: the theme falls back to ccNC otherwise.
             Bundle out=new Bundle();
             out.putBoolean("enabled",prefs.getBoolean("voice-skin",true));
+            // The answer card (weather, …) is shown by the split: the voice skin keeps its look over that scene.
+            out.putBoolean("answer_open",prefs.getBoolean("voice-answer-open",true));
             // True while the restyled (top pill) voice window is up: the map, bottom bar and split stay usable.
             out.putBoolean("overlay",voiceOverlayShowing());
             // Theme 1.0.13: separate looks; "style" mirrors voice_style for older readers.
@@ -348,6 +353,7 @@ public final class PanelConfigProvider extends ContentProvider {
             out.putInt("seq",a.seq);
             out.putString("title",a.title.isEmpty()?kr.blackr.split.voice.VoiceAnswerText.categoryTitle(a.category):a.title);
             out.putString("subtitle",a.subtitle);out.putString("body",a.body);
+            out.putString("category",a.category);
             out.putString("footer",kr.blackr.split.voice.VoiceAnswerText.footer(a.provider,SystemClock.elapsedRealtime()-a.at));
             if(a.image!=null){
                 java.io.ByteArrayOutputStream png=new java.io.ByteArrayOutputStream();
