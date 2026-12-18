@@ -318,13 +318,7 @@
     if(!temporary&&prev&&prev!==id){dots.classList.add('show');clearTimeout(dots._fade);dots._fade=setTimeout(()=>dots.classList.remove('show'),2000);}
   }
   panel.previewPages=()=>labels.filter(id=>id!=='voice').map(id=>({id,name:names[id]}));
-  // 새 음성 답변이 오면 분할 패널을 열고 "음성 답변" 페이지로(실차 1.0.14)
-  window.addEventListener('ccnc-voice-answer',()=>{
-    if(!labels.includes('voice')||call)return;
-    select.value='voice';rememberPage();
-    if(!form.elements.openPanel.checked){form.elements.openPanel.checked=true;form.elements.openPanel.dispatchEvent(new Event('change',{bubbles:true}));}
-    render();
-  });
+  // 음성 답변은 분할 패널이 아니라 독립 카드로 뜸(실차 1.3.17~, voice-answer-card.js)
   panel.drawPreview=(card,id,temporary=false)=>drawPage(card.shadowRoot.querySelector('#widget'),id,temporary);
   function render(){
     drawPage(widget,call?'phone':warmerOpen?'warmer':select.value,call||warmerOpen);
