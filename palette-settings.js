@@ -25,7 +25,7 @@ function setupPaletteSettings(screen, toolbar, splitForm, themeSettings) {
       label.className='option-row';label.textContent=mode==='light'?'라이트 모드 ':'블랙 모드 ';
       const select=document.createElement('select');
       select.name=key;
-      for(const [value,title] of [['ccnc','ccNC'],['5w','5W'],['custom','유저 커스텀'],...(owner==='split'?[['linked','ccNC 테마와 연동']]:[])]){
+      for(const [value,title] of [['ccnc','ccNC'],['5w','5W'],['pleos','Pleos'],['custom','유저 커스텀'],...(owner==='split'?[['linked','ccNC 테마와 연동']]:[])]){
         select.add(new Option(title,value));
       }
       select.value=preferences[key];
@@ -82,8 +82,9 @@ function setupPaletteSettings(screen, toolbar, splitForm, themeSettings) {
       color.parentElement.hidden=select.value!=='custom';
     }
     const theme=controls['theme-'+mode].select.value;
-    const custom=installed.checked&&theme==='custom';
-    const themeColor=controls['theme-'+mode].color.value;
+    const pleosColor=mode==='light'?'#ffffff':'#131417';
+    const custom=installed.checked&&(theme==='custom'||theme==='pleos');
+    const themeColor=theme==='pleos'?pleosColor:controls['theme-'+mode].color.value;
     screen.classList.toggle('palette-custom',custom);
     screen.classList.toggle('palette-5w',custom||(installed.checked&&theme==='5w'));
     if(custom){
@@ -96,7 +97,7 @@ function setupPaletteSettings(screen, toolbar, splitForm, themeSettings) {
     }else{for(const prop of ['--fivew-base','--fivew-inset','--fivew-text','--custom-inset-text'])screen.style.removeProperty(prop)}
     const split=controls['split-'+mode];
     const choice=split.select.value==='linked'?theme:split.select.value;
-    const bg=choice==='custom'?(split.select.value==='linked'?themeColor:split.color.value):choice==='5w'?(mode==='light'?'#f5f2f0':'#353638'):null;
+    const bg=choice==='custom'?(split.select.value==='linked'?themeColor:split.color.value):choice==='pleos'?pleosColor:choice==='5w'?(mode==='light'?'#f5f2f0':'#353638'):null;
     const barBg=custom?themeColor:screen.classList.contains('palette-5w')?(mode==='light'?'#f5f2f0':'#353638'):(mode==='light'?'#50616d':'#26343e');
     const circle=custom?circleFor(themeColor):screen.classList.contains('palette-5w')?(mode==='light'?'#c6cbcb':'#4a4b4c'):'#485969';
     const circleInk=routeInk(circle),navInk=custom?routeInk(barBg):screen.classList.contains('palette-5w')&&mode==='light'?'#212b2e':'#f3f4f1';
