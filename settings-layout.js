@@ -94,7 +94,7 @@
     notice.append(withView(choice(name, '순정', '테마 배너'), text));
   notice.append(sub('카플레이 · 전화'),
     choice('카플레이 연결 시 화면', '그대로 두기', '카플레이로 이동', 0),
-    choice('카플레이 화면에서 분할 패널 사용', '끄기', '사용'),
+    choice('카플레이 · 안드로이드 오토 화면에서 분할 위젯 사용', '끄기', '사용'),
     withView(choice('전화 수신', '분할 화면 전체', '위쪽 배너 (받기·끊기)'), '전화 수신'),
     choice('카플레이 음소거 시 일시정지', '끄기', '켜기'));
   form.after(style, notice);
