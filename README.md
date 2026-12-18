@@ -15,6 +15,16 @@
 - **설치 파일**: [릴리스](https://github.com/neev-c5g/new-gen-theme-for-5w/releases/latest)에서 받습니다.
 - **후원하기**: <https://fairy.hada.io/@new-gen-theme-for-5w>
 
+## 1.3.24
+
+**미디어 길게 누르기**
+- 하단바 오른쪽의 미디어 영역을 길게(0.6초) 누르면 "테마 설정"이 열립니다. 짧게 누르면 이전처럼 미디어 화면으로 들어갑니다.
+
+**Apps 진입 경고**
+- 하단 중앙 스와이프와 우측 원형 버튼 중 마지막으로 남은 Apps를 다른 동작으로 바꾸려 하면 경고가 뜹니다. "취소"와 "변경" 중에 고릅니다.
+- Apps가 없으면 NEMESIS에 진입할 수 없습니다. 그 뒤에는 미디어 영역을 길게 눌러 테마 설정에 들어가 다시 Apps로 바꿀 수 있습니다.
+- 처음 설치하면 하단 중앙을 위로 밀 때 Apps가 열립니다.
+
 ## 1.3.22
 
 **음성 답변 카드** (음성인식으로 날씨, 주식 등을 물었을 때)
@@ -101,9 +111,9 @@
 1. [웹 시뮬레이터](https://neev-c5g.github.io/new-gen-theme-for-5w/)에서 화면과 설정을 먼저 눌러 봅니다.
 2. [릴리스](https://github.com/neev-c5g/new-gen-theme-for-5w/releases/latest)에서 `new-gen-theme-for-5w-<버전>.zip`을 받습니다. 압축은 풀지 않습니다.
 3. 예전 **ccNC Theme for 5W**, **분할화면 커스텀**, **CarPlay Mute Pause**, **CarPlay WARMER Popup** 모드를 쓰고 있었다면 HMG-API에서 먼저 지웁니다. 함께 두면 서로 겹칩니다. 지우면 그 모드의 설정은 초기화됩니다.
-4. ZIP을 USB의 `HMGAPI/updates/` 폴더에 넣고, 차에서 HMG-API를 열어 설치한 뒤 Apply 합니다.
+4. ZIP을 USB 메모리의 `HMGAPI/updates/` 폴더에 넣고, 차에서 HMG-API 앱을 열어 **Check USB updates**로 설치한 뒤 Apply 합니다. 처음 설치할 때와 업데이트할 때의 방법이 같습니다.
 5. 헤드유닛을 다시 시작합니다.
-6. 앱 목록의 테마 설정 앱과 분할화면 커스텀 앱에서 스타일, 위젯, 공조바를 고릅니다.
+6. 앱 목록의 **테마 설정**에서 스타일, 위젯, 공조바, 하단바를 고릅니다. 하단바의 미디어 영역을 길게 눌러도 열립니다.
 
 아이오닉 5(NEEV)의 Gen5W Android 4.4에서 확인했습니다. 반드시 정차(P단) 상태에서 설치하세요.
 

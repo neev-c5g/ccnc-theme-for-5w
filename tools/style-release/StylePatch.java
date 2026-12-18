@@ -122,7 +122,8 @@ public final class StylePatch {
         if(HOLD_SITES.contains(cls.getType()))for(Instruction i:m.getImplementation().getInstructions())if(warmerCheck(i))reads=true;
         for(Instruction i:m.getImplementation().getInstructions())if(colorConst(cls.getType(),i))reads=true;
         if(cls.getType().equals(TRANSIENT))for(Instruction i:m.getImplementation().getInstructions())if(noticeWidth(i)||noticeLeft(i))reads=true;
-        if(sites.isEmpty()&&!reads)return m;
+        boolean mediaHold=holdSite(cls,m);
+        if(sites.isEmpty()&&!reads&&!mediaHold)return m;
         MutableMethodImplementation impl=new MutableMethodImplementation(m.getImplementation());
         ImmutableMethodReference mode=new ImmutableMethodReference(STYLE,"uiMode",Collections.singletonList("I"),"I");
         for(int i=0;i<impl.getInstructions().size();i++){
@@ -189,9 +190,23 @@ public final class StylePatch {
                 s.hits++;i++;break;
             }
         }
+        if(mediaHold){
+            // 5. Long press on the media area: MediaHold.touch(this,event) first; true = used up, return true.
+            int self=impl.getRegisterCount()-2;
+            com.android.tools.smali.dexlib2.builder.Label rest=impl.newLabelForIndex(0);
+            impl.addInstruction(0,new BuilderInstruction35c(Opcode.INVOKE_STATIC,2,self,self+1,0,0,0,new ImmutableMethodReference(HOLD,"touch",Arrays.asList("Landroid/view/View;","Landroid/view/MotionEvent;"),"Z")));
+            impl.addInstruction(1,new BuilderInstruction11x(Opcode.MOVE_RESULT,0));
+            impl.addInstruction(2,new com.android.tools.smali.dexlib2.builder.instruction.BuilderInstruction21t(Opcode.IF_EQZ,0,rest));
+            impl.addInstruction(3,new com.android.tools.smali.dexlib2.builder.instruction.BuilderInstruction11n(Opcode.CONST_4,0,1));
+            impl.addInstruction(4,new BuilderInstruction11x(Opcode.RETURN,0));
+            holdPatchHits++;
+        }
         return new ImmutableMethod(m.getDefiningClass(),m.getName(),m.getParameters(),m.getReturnType(),
                 m.getAccessFlags(),m.getAnnotations(),m.getHiddenApiRestrictions(),impl);
     }
+    static final String HOLD="Ldev/neev/ccnc_media/MediaHold;";
+    static int holdPatchHits;
+    static boolean holdSite(ClassDef cls,Method m){return cls.getType().equals("Ldev/neev/ccnc_media/BottomMediaView;")&&m.getName().equals("onTouchEvent");}
     static byte[] canonical(ClassDef cls)throws Exception{
         DexPool pool=new DexPool(Opcodes.forApi(19));pool.internClass(cls);
         MemoryDataStore data=new MemoryDataStore();pool.writeTo(data);return data.getData();
@@ -204,7 +219,7 @@ public final class StylePatch {
         DexPool pool=new DexPool(op);
         Set<String> addedTypes=new HashSet<>();
         for(ClassDef cls:added.getClasses()){
-            if(!cls.getType().equals(STYLE)&&!cls.getType().startsWith("Ldev/neev/ccnc_media/NavResume")&&!sheet(cls.getType())&&!notice(cls.getType()))throw new IllegalStateException("Unexpected replacement "+cls.getType());
+            if(!cls.getType().equals(STYLE)&&!cls.getType().startsWith("Ldev/neev/ccnc_media/NavResume")&&!sheet(cls.getType())&&!notice(cls.getType())&&!cls.getType().startsWith("Ldev/neev/ccnc_media/MediaHold"))throw new IllegalStateException("Unexpected replacement "+cls.getType());
             addedTypes.add(cls.getType());pool.internClass(cls);
         }
         if(!addedTypes.contains(RESUME)||!addedTypes.contains(STYLE)||!addedTypes.contains(SHEET+";")||!addedTypes.contains(SHEET+"$Listener;")||!addedTypes.contains(NOTICE+";"))throw new IllegalStateException("Missing replacement classes");
@@ -221,6 +236,7 @@ public final class StylePatch {
         for(Site s:SITES)if(s.hits!=s.expected)throw new IllegalStateException(s.type+s.method+" "+s.from+" hits="+s.hits);
         if(holdHits!=2)throw new IllegalStateException("bar holds "+holdHits+" expected 2");
         if(noticeWidthHits!=1||noticeLeftHits!=1)throw new IllegalStateException("notice width "+noticeWidthHits+" left "+noticeLeftHits+" expected 1 and 1");
+        if(holdPatchHits!=1||!addedTypes.contains(HOLD))throw new IllegalStateException("media hold patch "+holdPatchHits);
         if(retargetHits!=1)throw new IllegalStateException("render-mode checks "+retargetHits+" expected 1");
         if(!colorHits.equals(COLOR_SITES))throw new IllegalStateException("color consts "+colorHits+" expected "+COLOR_SITES);
         if(!uiModeHits.equals(UI_MODE))throw new IllegalStateException("uiMode reads "+uiModeHits+" expected "+UI_MODE);
@@ -254,6 +270,12 @@ public final class StylePatch {
                 if(m.getImplementation()!=null)for(Instruction i:m.getImplementation().getInstructions())a.add(i);
                 if(n.getImplementation()!=null)for(Instruction i:n.getImplementation().getInstructions())b.add(i);
                 int j=0;
+                if(holdSite(c,m)){
+                    MethodReference r=(MethodReference)((ReferenceInstruction)b.get(0)).getReference();
+                    if(!r.getDefiningClass().equals(HOLD)||b.get(1).getOpcode()!=Opcode.MOVE_RESULT||b.get(2).getOpcode()!=Opcode.IF_EQZ||b.get(3).getOpcode()!=Opcode.CONST_4||b.get(4).getOpcode()!=Opcode.RETURN)throw new IllegalStateException("media hold prologue missing");
+                    System.out.println("  "+c.getType()+"->"+m.getName()+": MediaHold.touch() first");
+                    j=5;
+                }
                 for(int i=0;i<a.size();i++,j++){
                     Instruction x=a.get(i),y=b.get(j);
                     if(x.getOpcode()==y.getOpcode()&&warmerCheck(x)){

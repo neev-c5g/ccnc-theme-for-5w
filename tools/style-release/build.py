@@ -73,7 +73,7 @@ def main():
         d8 = tools / 'android-sdk/build-tools/36.0.0/d8'
         src = HERE.parents[1] / 'src/dev/neev/ccnc_media'
         theme = tmp / 'theme'; theme.mkdir(); (tmp / 'themedex').mkdir()
-        run(jdk / 'javac', '-source', '8', '-target', '8', '-cp', android, '-d', theme, src / 'UiStyle.java', src / 'NavResume.java', src / 'AppSlotSheet.java')
+        run(jdk / 'javac', '-source', '8', '-target', '8', '-cp', android, '-d', theme, src / 'UiStyle.java', src / 'NavResume.java', src / 'AppSlotSheet.java', src / 'MediaHold.java')
         # GlobalMediaNotice: compiled against the HMG-API runtime and stand-ins for base-only classes (stubs/, not shipped).
         hmg = args.workspace / 'analysis/hmgapi-v1.0.2-official/source/HMG-API-1.0.2/core/runtime/java'
         runtime = tmp / 'hmgrt'; stubs = tmp / 'stubs'; runtime.mkdir(); stubs.mkdir()
@@ -83,7 +83,7 @@ def main():
         run(jdk / 'javac', '-cp', str(theme) + os.pathsep + str(android), '-d', theme, HERE / 'tests/UiStyleTest.java')
         run(jdk / 'java', '-cp', str(theme) + os.pathsep + str(android), 'dev.neev.ccnc_media.UiStyleTest')
         run(d8, '--min-api', '19', '--lib', android, '--output', tmp / 'themedex',
-            *sorted(p for p in (theme / 'dev/neev/ccnc_media').glob('*.class') if p.stem.split('$')[0] in ('UiStyle', 'NavResume', 'AppSlotSheet', 'GlobalMediaNotice')),
+            *sorted(p for p in (theme / 'dev/neev/ccnc_media').glob('*.class') if p.stem.split('$')[0] in ('UiStyle', 'NavResume', 'AppSlotSheet', 'GlobalMediaNotice', 'MediaHold')),
             env=dict(os.environ, JAVA_HOME=str(jdk.parent)))
         run(jdk / 'javac', '-cp', cp, '-d', tmp / 'classes', HERE / 'StylePatch.java')
         run(jdk / 'java', '-cp', os.pathsep.join((str(tmp / 'classes'), cp)), 'StylePatch', tmp / 'original.dex', tmp / 'themedex/classes.dex', tmp / 'patched.dex')

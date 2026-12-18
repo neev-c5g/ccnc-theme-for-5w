@@ -613,23 +613,45 @@ public final class SettingsActivity extends Activity {
         int color=Math.max(0,Arrays.asList(colors).indexOf(theme.getString("progress-color",colors[0])));
         themeChoice(barBox,"재생바 색상",colorNames,colorNames[color],i->{if(themeSet("progress-color",colors[i]))barOptions();});
         final boolean right="RIGHT".equals(theme.getString("route_button_style","STOCK"));
-        themeChoice(barBox,"우측 원형 버튼",new String[]{"끄기","켜기"},right?"켜기":"끄기",i->{if(themeSet("route_button_style",i==1?"RIGHT":"STOCK"))barOptions();});
+        // Apps is the way to NEMESIS: a change that leaves neither the swipe nor the round button on Apps gets a warning first.
+        final boolean swipeApps="apps".equals(theme.getString("mode","apps")),buttonApps="Apps".equals(theme.getString("route_button_target","Apps"));
+        final boolean hasApps=swipeApps||(right&&buttonApps);
+        themeChoice(barBox,"우측 원형 버튼",new String[]{"끄기","켜기"},right?"켜기":"끄기",i->appsGuard(hasApps&&!swipeApps&&!(i==1&&buttonApps),()->{if(themeSet("route_button_style",i==1?"RIGHT":"STOCK"))barOptions();}));
         if(right){
             final String[] targets={"Apps","설정","미디어 재생·일시정지"},targetNames={"Apps","Setting","미디어 재생/일시정지","선택 App 바로가기"};
             String target=theme.getString("route_button_target","Apps");int t=Arrays.asList(targets).indexOf(target);
-            themeChoice(barBox,"버튼 동작",targetNames,t<0?appLabel(target):targetNames[t],i->{
+            themeChoice(barBox,"버튼 동작",targetNames,t<0?appLabel(target):targetNames[t],i->appsGuard(hasApps&&!swipeApps&&i!=0,()->{
                 if(i==3)pickThemeApp("선택 App 바로가기",component->{if(themeSet("route_button_target",component))barOptions();});
                 else if(themeSet("route_button_target",targets[i]))barOptions();
-            });
+            }));
         }
         section(barBox,"하단 중앙 스와이프");
         final String[] actions={"none","apps","favorite","control","warm"},actionNames={"사용 안 함","Apps","특정 앱","미디어 재생·일시정지","열선 / 통풍"};
         int action=Math.max(0,Arrays.asList(actions).indexOf(theme.getString("mode","apps")));
         String favorite=theme.getString("favorite","");
-        themeChoice(barBox,"아래에서 위로 밀기",actionNames,action==2&&!favorite.isEmpty()?"특정 앱 · "+appLabel(favorite):actionNames[action],i->{
+        themeChoice(barBox,"아래에서 위로 밀기",actionNames,action==2&&!favorite.isEmpty()?"특정 앱 · "+appLabel(favorite):actionNames[action],i->appsGuard(hasApps&&i!=1&&!(right&&buttonApps),()->{
             if(i==2)pickThemeApp("특정 앱",component->{if(themeSet("favorite",component)&&themeSet("mode","favorite"))barOptions();});
             else if(themeSet("mode",actions[i]))barOptions();
-        });
+        }));
+    }
+    /** Runs the change at once, or after the driver confirms the warning when it removes the last way into Apps. */
+    private void appsGuard(boolean losesApps,final Runnable change){
+        if(!losesApps){change.run();return;}
+        LinearLayout box=new LinearLayout(this);box.setOrientation(LinearLayout.VERTICAL);box.setPadding(dp(22),dp(18),dp(22),dp(14));box.setBackground(card(CARD));
+        TextView heading=text("Apps로 들어가는 방법이 없어집니다",19,TEXT);heading.setTypeface(Typeface.DEFAULT,Typeface.BOLD);box.addView(heading);
+        TextView body=text("Apps가 없으면 NEMESIS에 진입할 수 없습니다.\n이후에는 홈 화면 우측 하단의 미디어 영역을 길게 눌러 테마 설정에 들어갈 수 있습니다.",16,TEXT);
+        LinearLayout.LayoutParams bodyParams=new LinearLayout.LayoutParams(-1,0,1);bodyParams.topMargin=dp(12);box.addView(body,bodyParams);
+        final android.app.Dialog dialog=new android.app.Dialog(this);
+        dialog.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);
+        LinearLayout buttons=new LinearLayout(this);buttons.setOrientation(LinearLayout.HORIZONTAL);
+        Button cancel=button("취소");cancel.setOnClickListener(v->dialog.dismiss());
+        Button ok=button("변경");ok.setOnClickListener(v->{dialog.dismiss();change.run();});
+        LinearLayout.LayoutParams left=new LinearLayout.LayoutParams(0,dp(48),1);left.rightMargin=dp(10);buttons.addView(cancel,left);
+        buttons.addView(ok,new LinearLayout.LayoutParams(0,dp(48),1));
+        LinearLayout.LayoutParams buttonParams=new LinearLayout.LayoutParams(-1,-2);buttonParams.topMargin=dp(12);box.addView(buttons,buttonParams);
+        dialog.setContentView(box,new android.view.ViewGroup.LayoutParams(dp(600),dp(250)));
+        if(dialog.getWindow()!=null)dialog.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0));
+        dialog.show();
     }
     private void syncPaletteOptions(){
         boolean pleos="pleos".equals(preferences.getString("ui-style","pleos"));
