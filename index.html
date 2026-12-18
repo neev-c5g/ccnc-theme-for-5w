@@ -394,12 +394,12 @@ function toggleMediaPlayback(){
 }
 function runTarget(){
  if(targetSelect.value==='미디어')toggleMediaPlayback();
- else if(targetSelect.value==='설정')openVehicleSettings(true);
+ else if(targetSelect.value==='설정')openVehicleSettings();
  else if(targetSelect.value==='app'){if(el('#shortcut').value==='split')openVehicleSettings();else showPanel('택시미터기')}
  else showPanel(targetSelect.value);
 }
 el('#rightApp').onclick=runTarget;
-el('#appList').onclick=e=>{if(['설정','테마'].includes(e.target.dataset.app)){showPanel('');openVehicleSettings(e.target.dataset.app==='테마')}else if(e.target.dataset.app)showPanel(e.target.dataset.app)};
+el('#appList').onclick=e=>{if(['설정','테마'].includes(e.target.dataset.app)){showPanel('');openVehicleSettings()}else if(e.target.dataset.app)showPanel(e.target.dataset.app)};
 el('#cancel').onclick=()=>{if(guiding){showPanel('');el('#guide').click();const notice=el('.cancel-notice');notice.hidden=false;setTimeout(()=>{notice.hidden=true;},2000)}};
 el('#mapReturn').onclick=()=>showPanel('');
 const warmerLayer=el('#warmerLayer'), warmerButton=el('#warmerPreview');
@@ -433,4 +433,4 @@ const preview=new URLSearchParams(location.search).get('buttons');
 if(preview==='guide'||preview==='free'){
  guiding=preview==='guide';battery=false;draw();schedule();
 }
-</script><script src="./split-panel.js?v=pv1"></script><script src="./app-drawer-preview.js?v=15"></script><script src="./theme-ui-settings.js?v=split3x"></script><script src="./widget-pages.js?v=hd3"></script><script src="./warmer-preview.js?v=quick1"></script><script src="./settings-preview.js?v=pv2"></script><script src="./palette-settings.js?v=pv5"></script><script src="./vehicle-settings.js?v=name3"></script><script src="./voice-preview.js?v=hd1"></script><script src="./stock-notice-preview.js?v=hd2"></script><script src="./sim-layout.js?v=demo2"></script><script src="./settings-layout.js?v=tab3a"></script><script src="./style-actions.js?v=6"></script><script src="./voice-answer-card.js?v=1"></script><script src="./apps-access.js?v=1"></script></html>
+</script><script src="./split-panel.js?v=pv1"></script><script src="./app-drawer-preview.js?v=15"></script><script src="./theme-ui-settings.js?v=split3x"></script><script src="./widget-pages.js?v=hd3"></script><script src="./warmer-preview.js?v=quick1"></script><script src="./settings-preview.js?v=pv2"></script><script src="./palette-settings.js?v=pv5"></script><script src="./vehicle-settings.js?v=name3"></script><script src="./voice-preview.js?v=hd1so"></script><script src="./stock-notice-preview.js?v=hd2"></script><script src="./sim-layout.js?v=demo2"></script><script src="./settings-layout.js?v=tab3a"></script><script src="./style-actions.js?v=6"></script><script src="./voice-answer-card.js?v=1s"></script><script src="./apps-access.js?v=1"></script><script src="./settings-match.js?v=2"></script></html>

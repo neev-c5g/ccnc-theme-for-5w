@@ -54,17 +54,24 @@
       body:'현재 봉래동은 비가 와요. 이후에도 비가 오겠어요. 기온은 7도예요. 미세먼지 농도는 좋음이에요. 우산 챙기세요.',provider:'카카오 i'};
     window.dispatchEvent(new Event('ccnc-voice-answer'));
   }
-  const SAID=[['그','그는','근처','근처 충전소','근처 충전소 찾아줘'],['현대','현대자동차에','현대자동차에 전화해','현대자동차에 전화해 줘'],['오늘','오늘 날씨','오늘 날씨 어때']];
+  // 주식 답변 예시(실차 1.3.20~): 종목명, 현재가(큰 글자), 등락(내리면 파랑, 오르면 빨강). 숫자는 예시 값
+  function answerStock(){
+    window.ccncVoiceAnswer={title:'현대차',subtitle:'주식 시세',stock:{price:'213,500',change:'▼ 1,500 (-0.70%)',down:true},body:'',provider:'카카오 i'};
+    window.dispatchEvent(new Event('ccnc-voice-answer'));
+  }
+  const SAID=[['그','그는','근처','근처 충전소','근처 충전소 찾아줘'],['현대','현대자동차에','현대자동차에 전화해','현대자동차에 전화해 줘'],['오늘','오늘 날씨','오늘 날씨 어때'],['현대차','현대차 주가','현대차 주가 알려','현대차 주가 알려 줘']];
   const GAP=[110,200,800,400];
+  // 누를 때마다 순서대로: 날씨 → 주식 → 충전소 → 전화 (무작위면 답변 카드 예시를 못 보고 지나감)
+  const ORDER=[2,3,0,1];let turn=0;
   talk.addEventListener('click',()=>{
     if(overlay.hidden)open();
     timers.forEach(clearTimeout);timers=[];
-    const said=SAID[Math.floor(Math.random()*SAID.length)];
+    const said=SAID[ORDER[turn++%ORDER.length]];
     text.classList.add('heard');let n=0;text.textContent='';
     // 말소리 크기 흉내: 말하는 동안 가운데 빛이 커졌다 작아짐(실차는 마이크 크기를 아직 못 읽어 단어가 들어올 때마다 부풂)
     let lvl=0,target=0;const pulse=setInterval(()=>{if(!text.classList.contains('heard')){clearInterval(pulse);overlay.style.removeProperty('--lvl');return;}if(Math.random()<.35)target=.25+Math.random()*.75;target*=.9;lvl+=(target-lvl)*.35;overlay.style.setProperty('--lvl',lvl.toFixed(3));},60);
     if(style.value!=='pleos')speak(true);
-    const step=()=>{if(n===0)drop();text.textContent=said[n];n++;if(n<said.length)timers.push(setTimeout(step,GAP[(n-1)%GAP.length]+150));else timers.push(setTimeout(()=>{speak(false);if(/날씨/.test(said[said.length-1]))answerWeather();if(style.value==='pleos'){overlay.classList.add('done');text.classList.remove('heard');timers.push(setTimeout(close,2200));}else{text.classList.remove('heard');close();}},style.value==='pleos'?900:2500));};
+    const step=()=>{if(n===0)drop();text.textContent=said[n];n++;if(n<said.length)timers.push(setTimeout(step,GAP[(n-1)%GAP.length]+150));else timers.push(setTimeout(()=>{speak(false);if(/날씨/.test(said[said.length-1]))answerWeather();else if(/주가/.test(said[said.length-1]))answerStock();if(style.value==='pleos'){overlay.classList.add('done');text.classList.remove('heard');timers.push(setTimeout(close,2200));}else{text.classList.remove('heard');close();}},style.value==='pleos'?900:2500));};
     step();
   });
   // 분할 위젯·알림 배너 스타일(ui-style): 창 모서리·색. 실차는 분할화면 설정 '스타일'.

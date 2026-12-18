@@ -18,6 +18,10 @@
   .voice-answer-card .va-tile strong{font-size:58px;font-weight:400}
   .voice-answer-card .va-tile span{font-size:26px;line-height:1.35}
   .voice-answer-card .va-tile small{font-size:20px;opacity:.75}
+  .voice-answer-card .va-fig{font-size:58px;line-height:1.15;margin-top:14px}
+  .voice-answer-card .va-chg{font-size:30px;margin-top:4px;font-weight:700}
+  .voice-answer-card .va-chg.down{color:#3d8bea}.voice-answer-card .va-chg.up{color:#e5484d}
+  .voice-answer-card .va-b:empty,.voice-answer-card .va-s:empty{display:none}
   .voice-answer-card .va-b{font-size:28px;line-height:1.3;margin:14px 0 0}
   .voice-answer-card .va-f{font-size:19px;margin-top:8px;opacity:.66}
   @keyframes va-in{from{transform:translateX(640px) scale(var(--va-scale))}to{transform:scale(var(--va-scale))}}
@@ -57,6 +61,7 @@
     card.innerHTML = '<div class="va-t">' + esc(a.title) + '</div><div class="va-s">' + esc(a.subtitle) + '</div>'
       + (a.weather ? '<div class="va-tile"><span class="va-ic" aria-hidden="true">' + a.weather.icon + '</span><strong>' + a.weather.temp + '°</strong><span>' + esc(a.weather.state)
         + '<br><small>최고 ' + a.weather.high + '° · 최저 ' + a.weather.low + '° · 미세먼지 ' + esc(a.weather.dust) + '</small></span></div>' : '')
+      + (a.stock ? '<div class="va-fig">' + esc(a.stock.price) + '</div><div class="va-chg ' + (a.stock.down ? 'down' : 'up') + '">' + esc(a.stock.change) + '</div>' : '')
       + '<p class="va-b">' + esc(a.body) + '</p><div class="va-f">' + esc(a.provider) + ' · 방금</div>';
     colours(); place();
     card.hidden = false; card.style.animation = 'none'; void card.offsetWidth; card.style.animation = '';
