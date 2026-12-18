@@ -123,7 +123,7 @@ public final class StylePatch {
         for(Instruction i:m.getImplementation().getInstructions())if(colorConst(cls.getType(),i))reads=true;
         if(cls.getType().equals(TRANSIENT))for(Instruction i:m.getImplementation().getInstructions())if(noticeWidth(i)||noticeLeft(i))reads=true;
         boolean mediaHold=holdSite(cls,m);
-        if(sites.isEmpty()&&!reads&&!mediaHold)return m;
+        if(sites.isEmpty()&&!reads&&!mediaHold&&!settingsSite(cls,m)&&!progressSite(cls,m))return m;
         MutableMethodImplementation impl=new MutableMethodImplementation(m.getImplementation());
         ImmutableMethodReference mode=new ImmutableMethodReference(STYLE,"uiMode",Collections.singletonList("I"),"I");
         for(int i=0;i<impl.getInstructions().size();i++){
@@ -190,6 +190,26 @@ public final class StylePatch {
                 s.hits++;i++;break;
             }
         }
+        if(progressSite(cls,m)){
+            // 7. Playback line on the bar's media area: 3 px -> 4 px, the stock ccNC thickness (owner's manual picture, 2026-12-18).
+            for(int i=0;i<impl.getInstructions().size();i++){
+                Instruction x=impl.getInstructions().get(i);
+                if(x.getOpcode()==Opcode.CONST_HIGH16&&((Instruction21ih)x).getNarrowLiteral()==0x40400000){
+                    impl.replaceInstruction(i,new com.android.tools.smali.dexlib2.builder.instruction.BuilderInstruction21ih(Opcode.CONST_HIGH16,((Instruction21ih)x).getRegisterA(),0x40800000));
+                    progressHits++;
+                }
+            }
+        }
+        if(settingsSite(cls,m)){
+            // 6. The round button's "Setting" opens the merged theme settings app (was the hidden dev.neev.ccnc.settings).
+            for(int i=0;i<impl.getInstructions().size();i++){
+                Instruction x=impl.getInstructions().get(i);
+                if(x.getOpcode()==Opcode.CONST_STRING&&"dev.neev.ccnc.settings".equals(((com.android.tools.smali.dexlib2.iface.reference.StringReference)((ReferenceInstruction)x).getReference()).getString())){
+                    impl.replaceInstruction(i,new com.android.tools.smali.dexlib2.builder.instruction.BuilderInstruction21c(Opcode.CONST_STRING,((com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction)x).getRegisterA(),new com.android.tools.smali.dexlib2.immutable.reference.ImmutableStringReference("kr.blackr.customsplit")));
+                    settingsHits++;
+                }
+            }
+        }
         if(mediaHold){
             // 5. Long press on the media area: MediaHold.touch(this,event) first; true = used up, return true.
             int self=impl.getRegisterCount()-2;
@@ -205,7 +225,9 @@ public final class StylePatch {
                 m.getAccessFlags(),m.getAnnotations(),m.getHiddenApiRestrictions(),impl);
     }
     static final String HOLD="Ldev/neev/ccnc_media/MediaHold;";
-    static int holdPatchHits;
+    static int holdPatchHits,settingsHits,progressHits;
+    static boolean progressSite(ClassDef cls,Method m){return cls.getType().equals("Ldev/neev/ccnc_media/BottomMediaView;")&&m.getName().equals("dispatchDraw");}
+    static boolean settingsSite(ClassDef cls,Method m){return cls.getType().equals("Ldev/neev/ccnc_media/AppSlot;")&&m.getName().equals("showSettings");}
     static boolean holdSite(ClassDef cls,Method m){return cls.getType().equals("Ldev/neev/ccnc_media/BottomMediaView;")&&m.getName().equals("onTouchEvent");}
     static byte[] canonical(ClassDef cls)throws Exception{
         DexPool pool=new DexPool(Opcodes.forApi(19));pool.internClass(cls);
@@ -236,6 +258,8 @@ public final class StylePatch {
         for(Site s:SITES)if(s.hits!=s.expected)throw new IllegalStateException(s.type+s.method+" "+s.from+" hits="+s.hits);
         if(holdHits!=2)throw new IllegalStateException("bar holds "+holdHits+" expected 2");
         if(noticeWidthHits!=1||noticeLeftHits!=1)throw new IllegalStateException("notice width "+noticeWidthHits+" left "+noticeLeftHits+" expected 1 and 1");
+        if(progressHits!=1)throw new IllegalStateException("progress line "+progressHits);
+        if(settingsHits!=1)throw new IllegalStateException("settings target "+settingsHits);
         if(holdPatchHits!=1||!addedTypes.contains(HOLD))throw new IllegalStateException("media hold patch "+holdPatchHits);
         if(retargetHits!=1)throw new IllegalStateException("render-mode checks "+retargetHits+" expected 1");
         if(!colorHits.equals(COLOR_SITES))throw new IllegalStateException("color consts "+colorHits+" expected "+COLOR_SITES);

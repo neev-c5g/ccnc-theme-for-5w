@@ -466,7 +466,9 @@ public final class StockPanelEntry extends ModEntry {
                 || "com.mobis.voicehandler".equals(top.getPackageName())
                 ? null : Boolean.valueOf("com.mnsoft.navi".equals(top.getPackageName()));
         final Boolean newBoot=readNewBoot();
-        final Boolean carplayTop=top==null?null:Boolean.valueOf("com.daudio.app.dipo".equals(top.getPackageName()));
+        // Phone projection in front: CarPlay (dipo) or Android Auto (projection.sink, its one activity ui.MainActivity). Both are
+        // full-screen and hide the stock split handle, so both get the own overlay panel (the user 2026-12-18).
+        final Boolean carplayTop=top==null?null:Boolean.valueOf("com.daudio.app.dipo".equals(top.getPackageName())||"com.google.android.projection.sink".equals(top.getPackageName()));
         int currentPhoneCaps=0,currentPrivacy=-1;long currentPhoneSession=0;String currentCaller="";
         try{Bundle beat=new Bundle();beat.putBoolean("ready",phonePanelReady);beat.putBoolean("willing",phoneHostWilling);beat.putLong("session",phoneSession);Bundle phone=context.getContentResolver().call(CONFIG,"phone_bridge_panel",null,beat);if(phone!=null){currentPhoneCaps=phone.getInt("capabilities",0);currentCaller=phone.getString("caller","");currentPrivacy=phone.getInt("privacy",-1);currentPhoneSession=phone.getLong("session",0);}}catch(RuntimeException ignored){}
         final int receivedPhoneCaps=currentPhoneCaps;
@@ -769,6 +771,7 @@ public final class StockPanelEntry extends ModEntry {
         }
         if("com.daudio.app.dipo".equals(app.packageName)){
             kr.blackr.split.media.CarPlayControlBridge.install(m,app);
+            kr.blackr.split.media.CarPlayCallKeyHook.install(m,app);
             StockNoticeRelay.install(m,app);
             return;
         }

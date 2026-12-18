@@ -15,7 +15,10 @@ trap 'rm -rf "$OUT"' EXIT HUP INT TERM
   "$PROJECT/hook/src/splitmedia/MediaState.java" \
   "$PROJECT/hook/src/splitmedia/StockMediaAdapter.java" \
   "$PROJECT/tests/CarPlayTransportTest.java" \
+  "$PROJECT/hook/src/kr/blackr/split/media/CarPlayCallKey.java" \
+  "$PROJECT/tests/CarPlayCallKeyTest.java" \
   "$PROJECT/tests/CarPlayPartialStateTest.java"
 "$JDK/bin/java" -cp "$OUT" kr.blackr.split.media.CarPlayTransportTest
+"$JDK/bin/java" -cp "$OUT" kr.blackr.split.media.CarPlayCallKeyTest
 "$JDK/bin/java" -cp "$OUT" splitmedia.CarPlayPartialStateTest
 printf '%s\n' 'CarPlayPartialStateTest PASS: partial metadata preserves playback state'

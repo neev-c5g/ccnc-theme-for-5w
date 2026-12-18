@@ -1,9 +1,7 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="dev.neev.ccnc.settings" android:versionCode="8" android:versionName="1.0.6">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="dev.neev.ccnc.settings" android:versionCode="9" android:versionName="1.0.6">
   <uses-sdk android:minSdkVersion="19" android:targetSdkVersion="19"/>
-  <application android:label="테마 설정 (하단바)" android:icon="@drawable/ic_launcher" android:allowBackup="false" android:theme="@android:style/Theme.DeviceDefault">
-    <activity android:name=".SettingsActivity" android:exported="true">
-      <!-- No launcher icon (2026-12-18): the one "테마 설정" icon is the merged settings screen in the split app. -->
-    </activity>
+  <application android:label="테마 설정 저장소" android:icon="@drawable/ic_launcher" android:allowBackup="false" android:theme="@android:style/Theme.DeviceDefault">
+    <!-- No screen of its own (2026-12-18): the one settings screen is "테마 설정" in the split app. This app only keeps the bar values (provider). -->
     <provider android:name=".ThemeSettings" android:authorities="dev.neev.ccnc.settings" android:exported="true"/>
   </application>
 </manifest>

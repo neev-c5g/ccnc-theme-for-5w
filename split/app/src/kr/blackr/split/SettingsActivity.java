@@ -164,7 +164,7 @@ public final class SettingsActivity extends Activity {
         binaryOption(noticeBox,"전화 안내 알림","순정","테마 배너","notice-phone",preferences.getBoolean("notice-phone",true));
         section(noticeBox,"카플레이 · 전화");
         binaryOption(noticeBox,"카플레이 연결 시 화면","그대로 두기","카플레이로 이동","carplay-auto-open",preferences.getBoolean("carplay-auto-open",false));
-        binaryOption(noticeBox,"카플레이 화면에서 분할 패널 사용","끄기","사용","carplay-overlay",preferences.getBoolean("carplay-overlay",true));
+        binaryOption(noticeBox,"카플레이 · 안드로이드 오토 화면에서 분할 위젯 사용","끄기","사용","carplay-overlay",preferences.getBoolean("carplay-overlay",true));
         binaryOption(noticeBox,"전화 수신","분할 화면 전체","위쪽 배너 (받기·끊기)","call-banner",preferences.getBoolean("call-banner",true));
         section(styleBox,"스타일");
         // One look per element (the user 2026-12-18): ccNC / 5W / Pleos / 유저 커스텀 / 하단바와 연동.
@@ -522,6 +522,7 @@ public final class SettingsActivity extends Activity {
         SharedPreferences.Editor e=preferences.edit();Looks.store(preferences,e,element,value,rgb,hasRgb);e.apply();
         getContentResolver().notifyChange(PanelConfigProvider.URI,null);
         for(Runnable r:lookRefresh)r.run();
+        if("bar".equals(element))barOptions();
         previewCorner=Looks.pleos(preferences,"split")?24:10;
         if(previewPager!=null)previewPager.setStyle(preferences.getString("ui-style","pleos"));
     }
@@ -541,14 +542,7 @@ public final class SettingsActivity extends Activity {
             for(int i=0;i<values.length;i++)names[i]=LOOK_NAMES[Arrays.asList(LOOK_VALUES).indexOf(values[i])];
             chooser(label,names,Arrays.asList(values).indexOf(Looks.get(preferences,element)),which->{
                 if(!"custom".equals(values[which])){applyLook(element,values[which],0,false);return;}
-                final android.widget.EditText rgb=new android.widget.EditText(this);rgb.setSingleLine();
-                rgb.setText(String.format(java.util.Locale.ROOT,"#%06X",Looks.rgb(preferences,element)&0xffffff));
-                final android.app.AlertDialog picker=new android.app.AlertDialog.Builder(this).setTitle(label+" · 색상 #RRGGBB").setView(rgb).setPositiveButton("적용",null).setNegativeButton("취소",null).create();
-                picker.show();picker.getButton(-1).setOnClickListener(ok->{
-                    String value=rgb.getText().toString().trim();
-                    if(!value.matches("#[0-9a-fA-F]{6}")){rgb.setError("#RRGGBB 형식으로 입력해 주세요");return;}
-                    applyLook(element,"custom",Color.parseColor(value),true);picker.dismiss();
-                });
+                colorDialog(label+" · 유저 커스텀 색상",Looks.rgb(preferences,element),rgb->applyLook(element,"custom",rgb,true));
             });
         });
         row(parent,label,select);
@@ -556,6 +550,48 @@ public final class SettingsActivity extends Activity {
     // Own callback types: java.util.function is not on the car (Android 4.4).
     private interface IndexPick { void pick(int index); }
     private interface AppPick { void pick(String component); }
+    /**
+     * Custom colour: a sample and one slider each for red, green and blue (0-255), on this screen's own dark panel.
+     * "적용" hands over the opaque colour; "취소" changes nothing.
+     */
+    private void colorDialog(String title,int initial,final IndexPick result){
+        LinearLayout box=new LinearLayout(this);box.setOrientation(LinearLayout.VERTICAL);box.setPadding(dp(22),dp(16),dp(22),dp(14));box.setBackground(card(CARD));
+        TextView heading=text(title,18,TEXT);heading.setTypeface(Typeface.DEFAULT,Typeface.BOLD);box.addView(heading);
+        final TextView sample=text("",18,TEXT);sample.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams sampleParams=new LinearLayout.LayoutParams(-1,dp(56));sampleParams.topMargin=dp(10);box.addView(sample,sampleParams);
+        final int[] channels={Color.red(initial),Color.green(initial),Color.blue(initial)};
+        final TextView[] labels=new TextView[3];final String[] names={"빨강","초록","파랑"};
+        final Runnable refresh=new Runnable(){public void run(){
+            int rgb=Color.rgb(channels[0],channels[1],channels[2]);
+            GradientDrawable fill=card(rgb);fill.setStroke(dp(1),0x66ffffff);sample.setBackground(fill);
+            sample.setText(String.format(java.util.Locale.ROOT,"#%06X",rgb&0xffffff));
+            sample.setTextColor(kr.blackr.split.bar.RouteButtonPalette.ink(rgb));
+            for(int i=0;i<3;i++)labels[i].setText(names[i]+"  "+channels[i]);
+        }};
+        for(int i=0;i<3;i++){
+            final int channel=i;
+            labels[i]=text("",15,TEXT);LinearLayout.LayoutParams labelParams=new LinearLayout.LayoutParams(-1,-2);labelParams.topMargin=dp(10);box.addView(labels[i],labelParams);
+            android.widget.SeekBar slider=new android.widget.SeekBar(this);slider.setContentDescription(names[i]);slider.setMax(255);slider.setProgress(channels[i]);
+            box.addView(slider,new LinearLayout.LayoutParams(-1,dp(44)));
+            slider.setOnSeekBarChangeListener(new android.widget.SeekBar.OnSeekBarChangeListener(){
+                public void onProgressChanged(android.widget.SeekBar b,int value,boolean user){channels[channel]=value;refresh.run();}
+                public void onStartTrackingTouch(android.widget.SeekBar b){} public void onStopTrackingTouch(android.widget.SeekBar b){}
+            });
+        }
+        refresh.run();
+        final android.app.Dialog dialog=new android.app.Dialog(this);
+        dialog.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);
+        LinearLayout buttons=new LinearLayout(this);buttons.setOrientation(LinearLayout.HORIZONTAL);
+        Button cancel=button("취소");cancel.setOnClickListener(v->dialog.dismiss());
+        Button ok=button("적용");ok.setOnClickListener(v->{dialog.dismiss();result.pick(Color.rgb(channels[0],channels[1],channels[2]));});
+        LinearLayout.LayoutParams left=new LinearLayout.LayoutParams(0,dp(48),1);left.rightMargin=dp(10);buttons.addView(cancel,left);
+        buttons.addView(ok,new LinearLayout.LayoutParams(0,dp(48),1));
+        LinearLayout.LayoutParams buttonParams=new LinearLayout.LayoutParams(-1,-2);buttonParams.topMargin=dp(12);box.addView(buttons,buttonParams);
+        dialog.setContentView(box,new android.view.ViewGroup.LayoutParams(dp(600),-2));
+        if(dialog.getWindow()!=null)dialog.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0));
+        dialog.show();
+    }
+    private boolean barPreviewLight;private boolean barPreviewModeSet;
     /**
      * A list to choose from. The car's stock list dialog showed the items in near-white on a white panel
      * (car capture 2026-12-18), so the list is this screen's own dark panel with one button per item; the
@@ -608,8 +644,29 @@ public final class SettingsActivity extends Activity {
         barBox.removeAllViews();
         final Bundle theme=themeValues();
         if(theme==null){barBox.addView(text("하단바 설정을 불러오지 못했어요.",14,MUTED));return;}
+        // Bar preview (the old theme settings screen had it): the bar as the car draws it, for the mode shown on its button.
+        if(!barPreviewModeSet){barPreviewLight=(getResources().getConfiguration().uiMode&48)==16;barPreviewModeSet=true;}
+        section(barBox,"하단바 미리보기");
+        Button previewMode=button((barPreviewLight?"화이트":"블랙")+" 모드 미리보기");
+        previewMode.setOnClickListener(v->{barPreviewLight=!barPreviewLight;barOptions();});
+        barBox.addView(previewMode);
+        kr.blackr.split.bar.BarPreview barPreview=new kr.blackr.split.bar.BarPreview(this);
+        barPreview.setContentDescription("하단바 미리보기");
+        int previewProgress;try{previewProgress=Color.parseColor(theme.getString("progress-color","#F7B563"));}catch(RuntimeException bad){previewProgress=0xfff7b563;}
+        barPreview.setTheme(barPreviewLight,theme.getString(barPreviewLight?"palette-light":"palette-dark","ccnc"),previewProgress);
+        final boolean previewRight="RIGHT".equals(theme.getString("route_button_style","STOCK"));
+        final String previewTarget=theme.getString("route_button_target","Apps");
+        android.graphics.drawable.Drawable previewIcon=null;
+        if(previewRight&&!Arrays.asList("Apps","설정","미디어 재생·일시정지").contains(previewTarget))try{
+            android.content.ComponentName component=android.content.ComponentName.unflattenFromString(previewTarget);
+            previewIcon=component==null?getPackageManager().getApplicationIcon(previewTarget):getPackageManager().getActivityIcon(component);
+        }catch(android.content.pm.PackageManager.NameNotFoundException gone){}
+        barPreview.setShortcut(previewRight,previewTarget,previewIcon);
+        LinearLayout.LayoutParams previewParams=new LinearLayout.LayoutParams(-1,-2);previewParams.topMargin=dp(6);previewParams.bottomMargin=dp(6);
+        barBox.addView(barPreview,previewParams);
         section(barBox,"하단바");
-        final String[] colors={"#FFD99C","#72D5F5","#82DFC1","#B79AF4","#F39DAD","#FFFFFF"},colorNames={"샌드","스카이","민트","라벤더","로즈","화이트"};
+        // First colour: the stock ccNC playback line (owner's manual picture, 2026-12-18); it replaced the old sand #FFD99C.
+        final String[] colors={"#F7B563","#72D5F5","#82C0DF","#B79AF4","#F39DAD","#FFFFFF"},colorNames={"순정","스카이","민트","라벤더","로즈","화이트"};
         int color=Math.max(0,Arrays.asList(colors).indexOf(theme.getString("progress-color",colors[0])));
         themeChoice(barBox,"재생바 색상",colorNames,colorNames[color],i->{if(themeSet("progress-color",colors[i]))barOptions();});
         final boolean right="RIGHT".equals(theme.getString("route_button_style","STOCK"));
@@ -674,14 +731,9 @@ public final class SettingsActivity extends Activity {
                 item.setOnClickListener(view->{
                     dialog.dismiss();
                     if(choice==2){
-                        android.widget.EditText rgb=new android.widget.EditText(this);
-                        rgb.setSingleLine();rgb.setText(String.format(java.util.Locale.ROOT,"#%06X",preferences.getInt(key+"-rgb",PanelPalette.color(preferences,light))&0xffffff));
-                        android.app.AlertDialog picker=new android.app.AlertDialog.Builder(this).setTitle("커스텀 색상 · #RRGGBB").setView(rgb).setPositiveButton("적용",null).setNegativeButton("취소",null).create();
-                        picker.show();picker.getButton(-1).setOnClickListener(ok->{
-                            String value=rgb.getText().toString().trim();
-                            if(!value.matches("#[0-9a-fA-F]{6}")){rgb.setError("#RRGGBB 형식으로 입력해 주세요");return;}
-                            preferences.edit().putInt(key+"-rgb",Color.parseColor(value)).putInt(key,choice).apply();
-                            select.setText(caption+" · "+PanelPalette.NAMES[choice]);picker.dismiss();
+                        colorDialog(caption+" · 유저 커스텀 색상",preferences.getInt(key+"-rgb",PanelPalette.color(preferences,light)),rgb->{
+                            preferences.edit().putInt(key+"-rgb",rgb|0xff000000).putInt(key,choice).apply();
+                            select.setText(caption+" · "+PanelPalette.NAMES[choice]);
                         });
                     }else{
                         preferences.edit().putInt(key,choice).apply();

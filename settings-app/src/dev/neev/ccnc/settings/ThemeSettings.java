@@ -56,6 +56,8 @@ public final class ThemeSettings extends ContentProvider {
                     value=seed.getString(key);editor.putString(key,value);
                 }
                 // First install (2026-12-17): the centre swipe opens Apps unless something was chosen before.
+                // Playback line: the stock ccNC colour by default (2026-12-18); the old default sand moves to it.
+                if ("progress-color".equals(key) && (value==null || "#FFD99C".equalsIgnoreCase(value))) { value="#F7B563"; editor.putString(key,value); }
                 if (value==null && "mode".equals(key)) { value="apps"; editor.putString(key,value); }
                 if (value!=null) out.putString(key,value);
             }
