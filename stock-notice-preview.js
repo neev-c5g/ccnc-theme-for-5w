@@ -172,6 +172,11 @@
                  : '--sn-mono:#f4f5f8;--sn-bg:#313236;--sn-ink:#f4f5f8;--sn-sub:#9e9fa4;--sn-accent:#35a8ed;--sn-on:#fff;--sn-edge:#444549')
         : (light ? '--sn-mono:#f5f6f4;--sn-bg:#45545f;--sn-ink:#f5f6f4;--sn-sub:#d5dce0;--sn-accent:#8edcf4;--sn-on:#10202a'
                  : '--sn-mono:#fff;--sn-bg:#34445a;--sn-ink:#f1f5f7;--sn-sub:#aebdc6;--sn-accent:#80ceef;--sn-on:#10202a'));
+    // 색만 바꾸는 선택(5W·유저 커스텀·하단바와 연동): 카드 배경과 글자색만 덮어씀(style-actions.js)
+    if (screen.classList.contains('notice-tint')) {
+      const bg = screen.style.getPropertyValue('--notice-bg'), fg = screen.style.getPropertyValue('--notice-ink');
+      if (bg && fg) region.style.cssText += `;--sn-bg:${bg};--sn-ink:${fg};--sn-sub:color-mix(in srgb,${fg} 72%,${bg});--sn-mono:${fg};--sn-edge:transparent`;
+    }
     const ms = notice[5] === 'call' ? 0 : notice[4] ? 6500 : 4750;
     region.innerHTML = card(design.value, g, notice, ms);
     region.hidden = false;
