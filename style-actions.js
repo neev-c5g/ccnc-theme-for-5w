@@ -56,7 +56,29 @@
   colorRow('theme', '하단바 색상');
 
   // 분할 위젯 스타일 + 분할 위젯 열기/닫기
-  row(label('분할 위젯 스타일'), mirror(button('분할 위젯')));
+  // 분할 위젯 스타일: ccNC / Pleos / 하단바와 연동(ccNC 모양에 하단바 색을 따라감)을 한 번에 고름
+  const splitLabel = label('분할 위젯 스타일'), splitStyle = splitLabel?.querySelector('select');
+  const splitColors = ['light', 'dark'].map(m => document.querySelector('select[name=split-' + m + ']')).filter(Boolean);
+  if (splitStyle && splitColors.length) {
+    const combo = document.createElement('select'); combo.setAttribute('aria-label', '분할 위젯 스타일 선택');
+    combo.innerHTML = '<option value="ccnc">ccNC</option><option value="pleos">Pleos</option><option value="linked">하단바와 연동</option>';
+    const fire = el => el.dispatchEvent(new Event('change', { bubbles: true }));
+    const current = () => splitColors.find(c => c.name === 'split-' + (screen.classList.contains('light') ? 'light' : 'dark')) || splitColors[0];
+    const syncCombo = () => { combo.value = splitStyle.value === 'pleos' ? 'pleos' : current().value === 'linked' ? 'linked' : 'ccnc'; };
+    combo.onchange = () => {
+      const want = combo.value;
+      if (splitStyle.value !== (want === 'pleos' ? 'pleos' : 'ccnc')) { splitStyle.value = want === 'pleos' ? 'pleos' : 'ccnc'; fire(splitStyle); }
+      if (want === 'linked') for (const c of splitColors) { if (c.value !== 'linked' && !c.querySelector('[value=linked]')?.disabled) { c.value = 'linked'; fire(c); } }
+      if (want === 'ccnc') for (const c of splitColors) { if (c.value === 'linked') { c.value = 'ccnc'; fire(c); } }
+      syncCombo();
+    };
+    splitStyle.addEventListener('change', syncCombo);
+    for (const c of splitColors) c.addEventListener('change', syncCombo);
+    new MutationObserver(syncCombo).observe(screen, { attributes: true, attributeFilter: ['class'] });
+    splitStyle.hidden = true; splitStyle.style.display = 'none';
+    splitLabel.append(combo); syncCombo();
+  }
+  row(splitLabel, mirror(button('분할 위젯')));
   // 분할 위젯 색상: 하단바와 연동 포함
   colorRow('split', '분할 위젯 색상');
 
