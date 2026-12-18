@@ -37,6 +37,17 @@ public final class UiStyle {
         return parse(reply);
     }
     public static boolean drawerPleos(Context context) { refresh(context); return cachedDrawer; }
+    /**
+     * Colour-only drawer looks (5W, custom, linked to the bar; 2026-12-18): the ccNC sheet takes this
+     * background. 0 keeps its own colours; the Pleos drawer is never tinted.
+     */
+    private static volatile int drawerTintLight, drawerTintDark;
+    public static int drawerTint(Context context, boolean light) { refresh(context); return light ? drawerTintLight : drawerTintDark; }
+    /** Readable text colour on a background. */
+    public static int ink(int background) {
+        int r = (background >> 16) & 255, g = (background >> 8) & 255, b = background & 255;
+        return r * 299 + g * 587 + b * 114 > 145000 ? 0xff121619 : 0xffffffff;
+    }
     static boolean parse(Bundle reply) {
         // Pleos is the default: only an explicit "ccnc" selects the ccNC style.
         return reply == null || !CCNC.equals(reply.getString("style"));
@@ -62,7 +73,10 @@ public final class UiStyle {
                     reply = context.getContentResolver().call(android.net.Uri.parse("content://" + THEME_SETTINGS), "ui", null, null);
             } catch (RuntimeException unavailable) { reply = null; }
         }
-        cached = parse(reply); cachedDrawer = parseDrawer(reply); cachedMode = parseMode(reply); cachedAt = now;
+        cached = parse(reply); cachedDrawer = parseDrawer(reply); cachedMode = parseMode(reply);
+        drawerTintLight = reply == null ? 0 : reply.getInt("drawer_tint_light", 0);
+        drawerTintDark = reply == null ? 0 : reply.getInt("drawer_tint_dark", 0);
+        cachedAt = now;
     }
     public static boolean pleos(Context context) { refresh(context); return cached; }
 

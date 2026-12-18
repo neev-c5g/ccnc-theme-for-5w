@@ -325,6 +325,13 @@ final class BluetoothConnectionNotice {
         if(next==CORNER)return false;
         CORNER=next;return true;
     }
+    /** The split widget keeps its own shape now that notices have their own look (the user 2026-12-18). */
+    static volatile int WIDGET_CORNER=10;
+    static boolean widgetStyle(String name){
+        int next="pleos".equals(name)?24:10;
+        if(next==WIDGET_CORNER)return false;
+        WIDGET_CORNER=next;return true;
+    }
     static final int MIN_BANNER_HEIGHT=112,MAX_BANNER_HEIGHT=260;
     /** Height that fits the card's content at this width; the fixed height when it cannot be measured. */
     static int fitHeight(View card,int width){

@@ -55,6 +55,21 @@ final class BluetoothNoticeWindow implements BluetoothConnectionNotice.WindowPor
             return false;
         }
     }
+    /** Card-sized window that never takes input (restyled stock OSD: the stock owner keeps dismissal). */
+    boolean attachPassive(View root,int x,int y,int width,int height){
+        if(manager==null || root==null || owned!=null || width<=0 || height<=0
+                || x<1280 || x+width>1920 || y<0 || y+height>720)return false;
+        WindowManager.LayoutParams p=new WindowManager.LayoutParams(width,height,VEHICLE_OSD_TYPE,
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
+                        | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+                PixelFormat.TRANSLUCENT);
+        p.gravity=Gravity.TOP|Gravity.LEFT;p.x=x;p.y=y;p.setTitle("CustomSplitAirNotice");
+        try{manager.addView(root,p);owned=root;return true;}
+        catch(RuntimeException | LinkageError failure){
+            try{manager.removeViewImmediate(root);}catch(RuntimeException | LinkageError ignored){}
+            return false;
+        }
+    }
     @Override public void remove(View root){
         if(root==null || owned!=root || manager==null)return;
         owned=null;

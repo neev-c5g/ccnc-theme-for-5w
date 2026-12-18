@@ -339,7 +339,8 @@ public final class ClimateRail extends LinearLayout {
             if(snapshot[4]==1&&snapshot[5]==1)anyHeat=true;
         }
         PressText wam=(PressText)warmerButton;
-        int nextMark=anyHeat?0xffffb181:anyCool?0xff87d4ef:0xff596267;
+        // the user 2026-12-18: WAM only opens the popup, so it carries no state bar.
+        int nextMark=0;
         if(wam.mark!=nextMark){wam.mark=nextMark;wam.invalidate();}
         wam.setContentDescription("열선 / 통풍 열기"+(anyHeat?", 열선 켜짐":anyCool?", 통풍 켜짐":""));
         wheel.update(ClimateCard.ClimateArtwork.WHEEL,1,wheel.isEnabled()&&snapshot[5]==1?1:0,0xffffb181);

@@ -148,6 +148,7 @@ final class StockNoticeRelay {
         final NotificationManager manager;volatile Notification stock;final ResultReceiver target;
         final int id;final long version,expires;final AtomicBoolean done=new AtomicBoolean();
         volatile byte[] nonce;volatile boolean shown;
+        volatile String text;
         Pending(NotificationManager manager,int id,Notification stock,ResultReceiver target,long version,long expires){
             this.manager=manager;this.id=id;this.stock=stock;this.target=target;this.version=version;this.expires=expires;
         }
@@ -170,8 +171,10 @@ final class StockNoticeRelay {
         Pending next;Pending superseded;
         if(coalesces() && body!=null){
             synchronized(this){
-                if(pending!=null && pending.id==id && !pending.done.get()){pending.stock=stock;return true;}
-                if(accepted!=null && accepted.id==id && now-acceptedAt<COALESCE_MS)return true;
+                // Same id, different message ("설정 1로 변경합니다" -> "…일시 정지되었습니다", car 2026-12-18): that is a
+                // new notice and must replace the card; only an identical repost is folded into the one on screen.
+                if(pending!=null && pending.id==id && !pending.done.get() && body.equals(pending.text)){pending.stock=stock;return true;}
+                if(accepted!=null && accepted.id==id && now-acceptedAt<COALESCE_MS && body.equals(accepted.text))return true;
             }
         }
         synchronized(this){
@@ -182,6 +185,7 @@ final class StockNoticeRelay {
                 next=null;
             }else{
                 next=new Pending(manager,id,stock,target,version,now+ACK_WINDOW_MS);
+                next.text=body;
                 pending=next;
             }
         }

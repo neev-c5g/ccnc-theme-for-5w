@@ -99,8 +99,11 @@ public final class SettingsActivity extends Activity {
             getContentResolver().notifyChange(ThemeSettings.URI,null);render();
         });
     }
+    private interface ColorResult { void set(String hex); }
     private void pickColor(String key,boolean light){
-        String saved=read(key+"-last",light?"#50616D":"#26343E");
+        colorDialog(read(key+"-last",light?"#50616D":"#26343E"),hex->{prefs.edit().putString(key+"-last",hex).apply();previewLight=light;store(key,hex);});
+    }
+    private void colorDialog(String saved,ColorResult result){
         int initial=Color.parseColor(saved);
         LinearLayout box=new LinearLayout(this);box.setOrientation(1);box.setPadding(32,12,32,12);
         TextView sample=new TextView(this);sample.setGravity(Gravity.CENTER);box.addView(sample,-1,64);
@@ -117,7 +120,7 @@ public final class SettingsActivity extends Activity {
         }
         refresh.run();
         dialogBuilder().setTitle("유저 커스텀 색상").setView(box).setNegativeButton("취소",null)
-            .setPositiveButton("적용",(dialog,which)->{String hex=sample.getText().toString();prefs.edit().putString(key+"-last",hex).apply();previewLight=light;store(key,hex);}).show();
+            .setPositiveButton("적용",(dialog,which)->result.set(sample.getText().toString())).show();
     }
     private int ink(int bg){
         double l=0;double[] weights={.2126,.7152,.0722};
@@ -131,7 +134,7 @@ public final class SettingsActivity extends Activity {
         root.setBackgroundColor(day?0xffe8eef0:0xff19242b);
         header.addView(heading("ccNC 테마 설정",32),new LinearLayout.LayoutParams(0,-1,1));
         TextView status=heading(connections,19);rows.addView(status,-1,38);
-        String mode=previewLight?"라이트":"블랙";
+        String mode=previewLight?"화이트":"블랙";
         String palette=read(previewLight?"palette-light":"palette-dark","ccnc");
         int color=Color.parseColor(read("progress-color",COLORS[0]));
         header.addView(control(mode+" 모드 미리보기",()->{previewLight=!previewLight;render();}));
@@ -152,11 +155,18 @@ public final class SettingsActivity extends Activity {
         header.addView(control("볼륨창 미리보기",()->{preview.removeCallbacks(hideVolume);preview.setVolume(true,pleosVolume);preview.postDelayed(hideVolume,2000);}));
         header.addView(control("닫기",this::finish));
         previewDock.addView(heading("하단바 미리보기",18),-1,32);previewDock.addView(preview,-1,-2);
-        for(boolean light:new boolean[]{true,false}){
-            String key=light?"palette-light":"palette-dark", title=(light?"라이트":"블랙")+" 모드 배경";
-            String value=read(key,"ccnc");int pos=value.startsWith("#")?2:("5w".equals(value)?1:0);
-            String[] options={"ccNC","5W","유저 커스텀"};
-            button(title+" · "+options[pos],()->choice(title,options,pos,i->{if(i==2)pickColor(key,light);else{previewLight=light;store(key,i==0?"ccnc":"5w");}}));
+        final Bundle looks=looks();
+        if(looks!=null)lookRows(looks);
+        else{
+            for(boolean light:new boolean[]{true,false}){
+                String key=light?"palette-light":"palette-dark", title=(light?"화이트":"블랙")+" 모드 배경";
+                // Pleos (the user 2026-12-18): the Pleos background of that mode, stored as a fixed colour so the
+                // installed bar draws it through its own custom-colour path.
+                final String pleos=light?"#FFFFFF":"#131417";
+                String value=read(key,"ccnc");int pos=pleos.equalsIgnoreCase(value)?2:value.startsWith("#")?3:("5w".equals(value)?1:0);
+                String[] options={"ccNC","5W","Pleos","유저 커스텀"};
+                button(title+" · "+options[pos],()->choice(title,options,pos,i->{if(i==3)pickColor(key,light);else{previewLight=light;store(key,i==0?"ccnc":i==1?"5w":pleos);}}));
+            }
         }
         int col=Math.max(0,index(COLORS,read("progress-color",COLORS[0])));
         button("재생바 색상 · "+NAMES[col],()->choice("재생바 색상",NAMES,col,i->store("progress-color",COLORS[i])));
@@ -200,7 +210,71 @@ public final class SettingsActivity extends Activity {
         }
         getContentResolver().notifyChange(ThemeSettings.URI,null);render();
     }
+    // ---- One look per element (the user 2026-12-18): ccNC / 5W / Pleos / 유저 커스텀 / 하단바와 연동 ----
+    private static final String[] LOOKS={"ccnc","5w","pleos","custom","linked"}, LOOK_NAMES={"ccNC","5W","Pleos","유저 커스텀","하단바와 연동"};
+    private static final String[][] LOOK_ROWS={{"bar","하단바 스타일"},{"split","분할 위젯 스타일"},{"notice","알림 스타일"},{"voice","음성인식 스타일"},{"drawer","앱 서랍 스타일"}};
+    private static final String PLEOS_LIGHT="#FFFFFF",PLEOS_DARK="#131417";
+    /** The bar's look as the installed bar draws it now (its palette is kept per mode by this app). */
+    private String barLook(){
+        String l=read("palette-light","ccnc"),d=read("palette-dark","ccnc");
+        if("ccnc".equals(l)&&"ccnc".equals(d))return "ccnc";
+        if("5w".equals(l)&&"5w".equals(d))return "5w";
+        if(PLEOS_LIGHT.equalsIgnoreCase(l)&&PLEOS_DARK.equalsIgnoreCase(d))return "pleos";
+        return "custom";
+    }
+    private Bundle looks(){
+        if(!splitInstalled())return null;
+        try{
+            Bundle state=getContentResolver().call(SPLIT,"get_look",null,null);
+            if(state==null||state.getString("split")==null)return null;
+            // Keep the split mod's copy of the bar look in step, so "linked" elements follow the real bar.
+            String bar=barLook();
+            if(!bar.equals(state.getString("bar"))){
+                Bundle request=new Bundle();request.putString("element","bar");request.putString("value",bar);
+                String l=read("palette-light","ccnc");
+                if("custom".equals(bar)&&l.startsWith("#"))request.putInt("rgb",Color.parseColor(l));
+                Bundle next=getContentResolver().call(SPLIT,"set_look",null,request);
+                if(next!=null)state=next;
+            }
+            return state;
+        }catch(RuntimeException old){return null;}
+    }
+    private void setLook(String element,String value,String hex){
+        if("bar".equals(element)){
+            String l="pleos".equals(value)?PLEOS_LIGHT:"custom".equals(value)?hex:value, d="pleos".equals(value)?PLEOS_DARK:"custom".equals(value)?hex:value;
+            synchronized(ThemeSettings.class){prefs.edit().putString("palette-light",l).putString("palette-dark",d).apply();}
+        }
+        try{
+            Bundle request=new Bundle();request.putString("element",element);request.putString("value",value);
+            if(hex!=null)request.putInt("rgb",Color.parseColor(hex));
+            getContentResolver().call(SPLIT,"set_look",null,request);
+        }catch(RuntimeException old){
+            Toast.makeText(this,"분할화면 모드가 이 설정을 받지 못했어요. 분할화면을 업데이트하세요.",Toast.LENGTH_LONG).show();
+        }
+        getContentResolver().notifyChange(ThemeSettings.URI,null);render();
+    }
+    private void lookRows(Bundle looks){
+        for(final String[] row:LOOK_ROWS){
+            final String element=row[0],title=row[1];
+            final boolean bar="bar".equals(element);
+            final String[] names=bar?Arrays.copyOf(LOOK_NAMES,4):LOOK_NAMES;
+            final String value=bar?barLook():looks.getString(element,"ccnc");
+            final int position=Math.max(0,index(LOOKS,value));
+            final String saved=String.format(Locale.ROOT,"#%06X",looks.getInt(element+"_rgb",0xff3a82e4)&0xffffff);
+            button(title+" · "+LOOK_NAMES[position],()->choice(title,names,Math.min(position,names.length-1),i->{
+                if(i==3)colorDialog(bar&&read("palette-light","ccnc").startsWith("#")?read("palette-light","ccnc"):saved,hex->setLook(element,"custom",hex));
+                else setLook(element,LOOKS[i],null);
+            }));
+        }
+    }
     private void uiRows(){
+        if(looks()!=null){
+            // Style rows are the looks above; only the screen mode is left here.
+            String[] modeNames={"자동 (차량 주야간)","블랙","화이트"};
+            int mode=Math.max(0,index(MODES,ui("mode","auto")));
+            button("화면 모드 · "+modeNames[mode],()->choice("화면 모드",modeNames,mode,i->storeUi("mode",MODES[i])));
+            return;
+        }
         String[] styles={"ccNC","Pleos"}, modes={"자동 (차량 주야간)","블랙","화이트"};
         // The app drawer and voice recognition each have their own style (both default to Pleos).
         int dr=Math.max(0,index(STYLES,ui("drawer_style","pleos")));

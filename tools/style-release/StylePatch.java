@@ -81,7 +81,7 @@ public final class StylePatch {
         0xff8edcf4,0xff155575,0xff17617a,0xff63d6f6,0xff82929a,0xff72869a,0xff303941,0xffe7e9ea,0xff303a42,0xffe4e8ea,0xff79878d,0xff91a0a8));
     static final Map<String,Integer> COLOR_SITES=new HashMap<>();
     static{
-        // Volume window keeps its own ccNC colors in every style (사용자 2026-12-16: "색깔 돌려줘").
+        // Volume window keeps its own ccNC colors in every style (the user 2026-12-16: "색깔 돌려줘").
         COLOR_SITES.put("Ldev/neev/ccnc_media/StockMapButtons$Key;",2);
         COLOR_SITES.put("Ldev/neev/ccnc_media/GuideOverlay;",4);
     }
@@ -105,6 +105,14 @@ public final class StylePatch {
         Object ref=((ReferenceInstruction)next).getReference();
         return ref instanceof MethodReference && expected.equals(((MethodReference)ref).getName());
     }
+    /**
+     * The media notice inside navigation screens that hide the bar (TransientNotice) was 515 px wide and started
+     * 519 px from the right; the bar's own media area is 470 px (the user 2026-12-18: it stuck out to the left).
+     */
+    static final String TRANSIENT="Ldev/neev/ccnc_media/TransientNotice;";
+    static int noticeWidthHits,noticeLeftHits;
+    static boolean noticeWidth(Instruction i){return i.getOpcode()==Opcode.CONST_16&&((com.android.tools.smali.dexlib2.iface.instruction.formats.Instruction21s)i).getNarrowLiteral()==515;}
+    static boolean noticeLeft(Instruction i){return i.getOpcode()==Opcode.ADD_INT_LIT16&&((com.android.tools.smali.dexlib2.iface.instruction.formats.Instruction22s)i).getNarrowLiteral()==-519;}
     static Method patch(ClassDef cls,Method m){
         List<Site> sites=new ArrayList<>();
         for(Site s:SITES)if(s.type.equals(cls.getType())&&s.method.equals(m.getName()))sites.add(s);
@@ -113,6 +121,7 @@ public final class StylePatch {
         if(cls.getType().equals(POLL))for(Instruction i:m.getImplementation().getInstructions())if(renderCheck(i))reads=true;
         if(HOLD_SITES.contains(cls.getType()))for(Instruction i:m.getImplementation().getInstructions())if(warmerCheck(i))reads=true;
         for(Instruction i:m.getImplementation().getInstructions())if(colorConst(cls.getType(),i))reads=true;
+        if(cls.getType().equals(TRANSIENT))for(Instruction i:m.getImplementation().getInstructions())if(noticeWidth(i)||noticeLeft(i))reads=true;
         if(sites.isEmpty()&&!reads)return m;
         MutableMethodImplementation impl=new MutableMethodImplementation(m.getImplementation());
         ImmutableMethodReference mode=new ImmutableMethodReference(STYLE,"uiMode",Collections.singletonList("I"),"I");
@@ -142,6 +151,19 @@ public final class StylePatch {
                 Instruction35c c=(Instruction35c)insn;
                 impl.replaceInstruction(i,new BuilderInstruction35c(Opcode.INVOKE_STATIC,1,c.getRegisterC(),0,0,0,0,hold));
                 holdHits++;
+            }
+        }
+        if(cls.getType().equals(TRANSIENT)){
+            for(int i=0;i<impl.getInstructions().size();i++){
+                Instruction insn=impl.getInstructions().get(i);
+                if(noticeWidth(insn)){
+                    impl.replaceInstruction(i,new com.android.tools.smali.dexlib2.builder.instruction.BuilderInstruction21s(Opcode.CONST_16,((com.android.tools.smali.dexlib2.iface.instruction.formats.Instruction21s)insn).getRegisterA(),470));
+                    noticeWidthHits++;
+                }else if(noticeLeft(insn)){
+                    com.android.tools.smali.dexlib2.iface.instruction.formats.Instruction22s a=(com.android.tools.smali.dexlib2.iface.instruction.formats.Instruction22s)insn;
+                    impl.replaceInstruction(i,new com.android.tools.smali.dexlib2.builder.instruction.BuilderInstruction22s(Opcode.ADD_INT_LIT16,a.getRegisterA(),a.getRegisterB(),-470));
+                    noticeLeftHits++;
+                }
             }
         }
         ImmutableMethodReference color=new ImmutableMethodReference(STYLE,"color",Collections.singletonList("I"),"I");
@@ -174,7 +196,7 @@ public final class StylePatch {
         DexPool pool=new DexPool(Opcodes.forApi(19));pool.internClass(cls);
         MemoryDataStore data=new MemoryDataStore();pool.writeTo(data);return data.getData();
     }
-    static boolean target(String type){if(type.equals(POLL)||HOLD_SITES.contains(type))return true;if(UI_MODE.containsKey(type)||COLOR_SITES.containsKey(type))return true;for(Site s:SITES)if(s.type.equals(type))return true;return false;}
+    static boolean target(String type){if(type.equals(POLL)||HOLD_SITES.contains(type)||type.equals(TRANSIENT))return true;if(UI_MODE.containsKey(type)||COLOR_SITES.containsKey(type))return true;for(Site s:SITES)if(s.type.equals(type))return true;return false;}
     public static void main(String[] args)throws Exception{
         Opcodes op=Opcodes.forApi(19);
         DexBackedDexFile base=DexFileFactory.loadDexFile(new File(args[0]),op);
@@ -198,6 +220,7 @@ public final class StylePatch {
         }
         for(Site s:SITES)if(s.hits!=s.expected)throw new IllegalStateException(s.type+s.method+" "+s.from+" hits="+s.hits);
         if(holdHits!=2)throw new IllegalStateException("bar holds "+holdHits+" expected 2");
+        if(noticeWidthHits!=1||noticeLeftHits!=1)throw new IllegalStateException("notice width "+noticeWidthHits+" left "+noticeLeftHits+" expected 1 and 1");
         if(retargetHits!=1)throw new IllegalStateException("render-mode checks "+retargetHits+" expected 1");
         if(!colorHits.equals(COLOR_SITES))throw new IllegalStateException("color consts "+colorHits+" expected "+COLOR_SITES);
         if(!uiModeHits.equals(UI_MODE))throw new IllegalStateException("uiMode reads "+uiModeHits+" expected "+UI_MODE);

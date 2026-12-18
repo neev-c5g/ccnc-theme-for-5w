@@ -485,7 +485,7 @@ public final class SettingsActivity extends Activity {
         if(paletteHint!=null)paletteHint.setVisibility(pleos?View.VISIBLE:View.GONE);
     }
     private void paletteOption(LinearLayout parent,boolean light){
-        String key=PanelPalette.key(light),caption=(light?"라이트":"블랙")+" 모드 배경";
+        String key=PanelPalette.key(light),caption=(light?"화이트":"블랙")+" 모드 배경";
         Button select=button(caption+" · "+PanelPalette.NAMES[preferences.getInt(key,0)]);
         parent.addView(select);paletteButtons.add(select);
         select.setOnClickListener(v->{

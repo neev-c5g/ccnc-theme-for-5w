@@ -147,9 +147,11 @@ public final class AppSlotSheet {
  private static View ccncContent(final Context context,final Dialog dialog,boolean light,String heading,
          final ArrayList<String> labels,final ArrayList<String> keys,final int[] selection){
   final Typeface font=stockFont();
-  final int foreground=0xfff5f6f4;
-  final int surface=light?0xff45545f:0xff202a32;
-  final int buttonColor=0xff50616d;
+  // Colour-only looks (5W, custom, linked to the bar): the sheet takes that background and a readable ink.
+  final int tint=UiStyle.drawerTint(context,light);
+  final int foreground=tint!=0?UiStyle.ink(tint):0xfff5f6f4;
+  final int surface=tint!=0?tint:light?0xff45545f:0xff202a32;
+  final int buttonColor=tint!=0?android.graphics.Color.rgb(Math.round(android.graphics.Color.red(tint)*.84f),Math.round(android.graphics.Color.green(tint)*.84f),Math.round(android.graphics.Color.blue(tint)*.84f)):0xff50616d;
   final LinearLayout content=new LinearLayout(context);
   content.setOrientation(LinearLayout.VERTICAL);
   content.setPadding(32,24,32,24);

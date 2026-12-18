@@ -494,7 +494,11 @@ public final class StockPanelEntry extends ModEntry {
                 carplayOverlayEnabled=result.getBoolean("carplay_overlay",true);
                 callBannerEnabled=result.getBoolean("call_banner",true);
                 noticeCarplay=result.getBoolean("notice_carplay",true);carplayAutoOpen=result.getBoolean("carplay_auto_open",false);
-                boolean styleChanged=BluetoothConnectionNotice.style(result.getString("ui_style"));
+                // Widget and notices have their own looks (the user 2026-12-18); an older provider has only ui_style.
+                boolean styleChanged=BluetoothConnectionNotice.widgetStyle(result.getString("ui_style"));
+                String noticeStyle=result.getString("notice_style");
+                if(BluetoothConnectionNotice.style(noticeStyle!=null?noticeStyle:result.getString("ui_style")))styleChanged=true;
+                UiColors.tintLight=result.getInt("notice_tint_light",0);UiColors.tintDark=result.getInt("notice_tint_dark",0);
                 int nextColor=UiColors.background(nextLight,result.getInt(nextLight?"palette_light":"palette_dark",nextLight?0xff45545f:0xff20242b));
                 boolean nextWheel=result.getBoolean("wheel_button",true);
                 if(nextColor!=panelColor || nextWheel!=showWheel || nextRail!=railEnabled || nextCoverage!=railCoversFooter || nextLight!=lightTheme || styleChanged || nextMedia!=mediaBottom || nextPage!=mediaPage || nextClimate!=climatePage || nextStockButton!=showStockButton){panelColor=nextColor;showWheel=nextWheel;railEnabled=nextRail;railCoversFooter=nextCoverage;closeRailEdge();lightTheme=nextLight;mediaBottom=nextMedia;mediaPage=nextPage;climatePage=nextClimate;showStockButton=nextStockButton;detach();}
@@ -819,7 +823,7 @@ public final class StockPanelEntry extends ModEntry {
             }
             public void cancel(int type){StockNoticeHost host=stockNoticeHost;if((type==ConnectedOsdHook.CARPLAY || type==ConnectedOsdHook.ANDROID_AUTO) && host!=null)host.clearLocal();}
         });
-        if(airBlockNotice==null)airBlockNotice=new AirBlockNotice(ui,()->airBlockAnchor());
+        if(airBlockNotice==null)airBlockNotice=new AirBlockNotice(ui,context,()->airBlockLayout());
         if(airSafetyReceiver==null){
             airSafetyReceiver=new android.content.BroadcastReceiver(){@Override public void onReceive(Context c,android.content.Intent i){
                 long now=SystemClock.elapsedRealtime(),sent=i.getLongExtra("time",-1);
@@ -1100,7 +1104,7 @@ public final class StockPanelEntry extends ModEntry {
                     // 2026-12-17: the green dot did not belong to either style; the current page uses the style's accent.
                     boolean paleBg=android.graphics.Color.red(panelColor)*299+android.graphics.Color.green(panelColor)*587+android.graphics.Color.blue(panelColor)*114>145000;
                     // 1.3.0 on the car: the sky blue still read as green on the slate panel; a plain blue now.
-                    circle.setColor(i==current?(UiColors.pleos()?0xff35a8ed:paleBg?0xff1f6fd6:0xff4aa3ff):(paleBg?0xff93a4a6:0xff657680));
+                    circle.setColor(i==current?(UiColors.widgetPleos()?0xff35a8ed:paleBg?0xff1f6fd6:0xff4aa3ff):(paleBg?0xff93a4a6:0xff657680));
                     dot.setBackground(circle);
                     LinearLayout.LayoutParams size=new LinearLayout.LayoutParams(6,6);size.setMargins(0,7,0,7);
                     indicator.addView(dot,size); }
@@ -1129,7 +1133,7 @@ public final class StockPanelEntry extends ModEntry {
         }
         pager.setLightTheme(lightTheme);
         pager.setPanelColor(panelColor);
-        pager.setStyle(BluetoothConnectionNotice.CORNER==24?kr.blackr.split.sdk.WidgetProtocol.STYLE_PLEOS:kr.blackr.split.sdk.WidgetProtocol.STYLE_CCNC);
+        pager.setStyle(BluetoothConnectionNotice.WIDGET_CORNER==24?kr.blackr.split.sdk.WidgetProtocol.STYLE_PLEOS:kr.blackr.split.sdk.WidgetProtocol.STYLE_CCNC);
         gesture.setOnPage(new PageSwipeFrame.OnPage() { public boolean onMove(int delta) { if(pager==null || climateRequest!=0 || (climateOverlay!=null&&climateOverlay.isShowing()) || (voicePopup!=null&&voicePopup.isShowing()) || !pager.move(delta))return false;
             String selected=pager.selectedKey();
             if(selected!=null)context.getSharedPreferences("custom_split_pages",0).edit().putString("last_page",selected).apply();
@@ -1142,7 +1146,7 @@ public final class StockPanelEntry extends ModEntry {
     }
     private kr.blackr.split.climate.ClimateCard createClimateCard(){
         kr.blackr.split.climate.ClimateCard card=new kr.blackr.split.climate.ClimateCard(context,lightTheme,climateActions(),panelColor);
-        card.setPleos(UiColors.pleos());return card;
+        card.setPleos(UiColors.widgetPleos());return card;
     }
     private void wakeConfigWorker(){
         final Handler target=worker;
@@ -1543,6 +1547,16 @@ public final class StockPanelEntry extends ModEntry {
             }
         } catch (ReflectiveOperationException ignored) { } catch (RuntimeException ignored) { }
         return false;
+    }
+    /** Banner layout when the outside-air notice may show as its own window (split open or closed); null keeps stock. */
+    private BluetoothConnectionNotice.Layout airBlockLayout(){
+        try{
+            long now=SystemClock.elapsedRealtime();
+            if(!airSafetyKnown||airSafetyReverse||!reverseEvidence.confirmedForward(now)||airSafetyFullscreen||now<airSafetyAt||now-airSafetyAt>1000
+                    ||!canShowApps())return null;
+            BluetoothNoticeHost.State state=stockNoticeEvidence();
+            return state!=null && state.permitted && state.layout!=null && state.layout.valid()?state.layout:null;
+        }catch(RuntimeException | LinkageError ignored){return null;}
     }
     private ViewGroup airBlockAnchor(){
         try{

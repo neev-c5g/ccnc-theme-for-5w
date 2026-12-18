@@ -193,7 +193,7 @@ public final class StockPanelCover {
             outline.reset();
             int x = rounded ? INSET_X : SQUARE_X, y = rounded ? INSET_Y : SQUARE_Y;
             if (w > 2*x && h > 2*y) {
-                if (rounded) outline.addRoundRect(new android.graphics.RectF(x, y, w-x, h-y), BluetoothConnectionNotice.CORNER, BluetoothConnectionNotice.CORNER, android.graphics.Path.Direction.CW);
+                if (rounded) outline.addRoundRect(new android.graphics.RectF(x, y, w-x, h-y), BluetoothConnectionNotice.WIDGET_CORNER, BluetoothConnectionNotice.WIDGET_CORNER, android.graphics.Path.Direction.CW);
                 else outline.addRect(x, y, w-x, h-y, android.graphics.Path.Direction.CW);
             } else {
                 outline.addRect(0,0,w,h,android.graphics.Path.Direction.CW);

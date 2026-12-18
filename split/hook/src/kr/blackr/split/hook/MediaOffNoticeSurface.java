@@ -81,7 +81,7 @@ final class MediaOffNoticeSurface implements MediaOffNoticeLease.Surface {
         CardHost(ViewGroup owner,boolean roundedCard){super(owner.getContext());this.roundedCard=roundedCard;}
         @Override protected void dispatchDraw(Canvas canvas){
             int save=canvas.save();
-            if(roundedCard){clip.reset();clip.addRoundRect(new RectF(0,0,getWidth(),getHeight()),BluetoothConnectionNotice.CORNER,BluetoothConnectionNotice.CORNER,Path.Direction.CW);canvas.clipPath(clip);}
+            if(roundedCard){clip.reset();clip.addRoundRect(new RectF(0,0,getWidth(),getHeight()),BluetoothConnectionNotice.WIDGET_CORNER,BluetoothConnectionNotice.WIDGET_CORNER,Path.Direction.CW);canvas.clipPath(clip);}
             super.dispatchDraw(canvas);canvas.restoreToCount(save);
             if(card==this && rendered!=null && !callbackQueued){
                 callbackQueued=true;final CardHost drawn=this;

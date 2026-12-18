@@ -61,6 +61,9 @@ final class VoiceSkin {
     private static volatile boolean enabledSetting=true;
     /** ccNC (bubble under four dots, dimmed screen) or Pleos (teal pill at the top centre, no dim). */
     private static volatile boolean pleosSetting=false;
+    /** Colour-only looks for the ccNC bubble (5W, custom, linked to the bar; the user 2026-12-18); 0 = its own colours. */
+    private static volatile int tintLight,tintDark;
+    private int appliedTint;
     /** "black" | "white" | "auto"; auto follows the car's day/night setting. */
     private static volatile String modeSetting="auto";
     private Boolean appliedPleos;
@@ -247,7 +250,8 @@ final class VoiceSkin {
         new Thread(new Runnable(){public void run(){
             try{
                 Bundle out=context.getContentResolver().call(CONFIG,"voice_skin",null,null);
-                if(out!=null){enabledSetting=out.getBoolean("enabled",true);pleosSetting="pleos".equals(out.getString("style"));modeSetting=out.getString("mode");}
+                if(out!=null){enabledSetting=out.getBoolean("enabled",true);pleosSetting="pleos".equals(out.getString("style"));modeSetting=out.getString("mode");
+                    tintLight=out.getInt("voice_tint_light",0);tintDark=out.getInt("voice_tint_dark",0);}
             }catch(RuntimeException ignored){}
         }},"CustomSplitVoiceSkin").start();
     }
@@ -335,13 +339,15 @@ final class VoiceSkin {
                 ==android.content.res.Configuration.UI_MODE_NIGHT_NO;
         if("white".equals(modeSetting))light=true;else if("black".equals(modeSetting))light=false;
         boolean pleos=pleosSetting;
-        if(appliedLight==null || appliedLight!=light || appliedPleos==null || appliedPleos!=pleos){
-            appliedLight=light;appliedPleos=pleos;lastShown=null;
+        int tint=pleos?0:(light?tintLight:tintDark);
+        if(appliedLight==null || appliedLight!=light || appliedPleos==null || appliedPleos!=pleos || appliedTint!=tint){
+            appliedLight=light;appliedPleos=pleos;appliedTint=tint;lastShown=null;
             applyStyle(pleos);
             highlight=light?ACCENT_LIGHT:ACCENT_DARK;
             line.setTextColor(pleos?0xffffffff:light?TEXT_LIGHT:TEXT_DARK);
             wave.setColor(DOT_DARK); // the user 2026-12-17: white dots in both modes, the top is darkened anyway
             if(pleos)highlight=0xffffffff;
+            if(tint!=0){int ink=UiColors.ink(tint);line.setTextColor(ink);highlight=ink;}
         }
         String key=(state.heard?"H":"E")+state.text;
         if(!key.equals(lastShown)){
@@ -361,7 +367,7 @@ final class VoiceSkin {
             }else{
                 boolean wasHeard=lastHeard;lastHeard=state.heard;
                 line.setVisibility(TextUtils.isEmpty(state.text)?View.INVISIBLE:View.VISIBLE);
-                bubble.setColor(state.heard?(appliedLight?HEARD_LIGHT:HEARD_DARK):(appliedLight?BG_LIGHT:BG_DARK));
+                bubble.setColor(appliedTint!=0?appliedTint:state.heard?(appliedLight?HEARD_LIGHT:HEARD_DARK):(appliedLight?BG_LIGHT:BG_DARK));
                 line.setBackground(bubble);
                 line.setText(state.heard?state.text:styled(state.text));
                 if(state.heard)wave.speak();else wave.quiet();

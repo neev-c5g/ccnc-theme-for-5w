@@ -30,6 +30,14 @@ final class AirCleaningNotice {
     private ViewGroup host;
     private LinearLayout card;
     private TextView body;
+    /**
+     * the user 2026-12-18: the card is its own small window over whatever is on screen, like the other
+     * banners; the stock 644x720 OSD window is made fully transparent while the card stands in for it,
+     * so nothing of the stock window (background, edge) is left behind on any screen.
+     */
+    private FrameLayout shell;
+    private BluetoothNoticeWindow port;
+    private View stockRoot;
     private final java.util.ArrayList<View> hiddenChildren=new java.util.ArrayList<>();
     private final java.util.ArrayList<Float> childAlphas=new java.util.ArrayList<>();
     private Drawable hiddenHostBackground;
@@ -186,10 +194,16 @@ final class AirCleaningNotice {
         BluetoothConnectionNotice.fillBanner(card,icon,"공조",text,light,rounded);
         body=null;
         height=BluetoothConnectionNotice.fitHeight(card,width);
+        stockRoot=window;
+        shell=new FrameLayout(next.getContext());
+        shell.addView(card,new FrameLayout.LayoutParams(width,height));
         card.measure(View.MeasureSpec.makeMeasureSpec(width,View.MeasureSpec.EXACTLY),View.MeasureSpec.makeMeasureSpec(height,View.MeasureSpec.EXACTLY));
-        card.layout(geometry[0],geometry[1],geometry[2],geometry[1]+height);
-        host.getOverlay().add(card);
-        card.setTranslationY(-(geometry[1]+height));
+        card.layout(0,0,width,height);
+        port=new BluetoothNoticeWindow(next.getContext());
+        if(!port.attachPassive(shell,1280+geometry[0],geometry[1],width,height)){
+            FrameLayout failed=source;clear();blockedSource=failed;return;
+        }
+        card.setTranslationY(-height);
         card.animate().translationY(0).setDuration(240).start();
         final FrameLayout candidate=source;
         visibilityDeadline=()->{
@@ -239,14 +253,12 @@ final class AirCleaningNotice {
             else restoreStock();
             return;
         }
-        // The stock OSD's dedicated root draws a separate opaque background.
-        // Hide it only when its identity and exclusive ownership are certain.
-        if(!suppressHostBackground()){
-            FrameLayout unsupported=source;clear();blockedSource=unsupported;return;
-        }
-        if(host==source){
-            for(int i=0;i<source.getChildCount();i++)hide(source.getChildAt(i));
-        }else hide(source);
+        // The card is in its own window, so the whole stock OSD window goes transparent.
+        // Only when this window shows nothing but the air-cleaning OSD: another OSD sharing it stays visible.
+        int osdId=host.getResources().getIdentifier("osd_view","id","com.mobis.splitscreen.right");
+        boolean dedicated=host==source || (osdId!=0 && host.getId()==osdId && host.getChildCount()==1 && host.getChildAt(0)==source);
+        if(stockRoot==null || !dedicated){FrameLayout unsupported=source;clear();blockedSource=unsupported;return;}
+        hide(stockRoot);
         stockSuppressed=true;
     }
 
@@ -320,9 +332,11 @@ final class AirCleaningNotice {
         if(card!=null){
             try { if(visibilityDeadline!=null)card.removeCallbacks(visibilityDeadline); } catch(RuntimeException ignored) { } catch(LinkageError ignored) { }
             try { card.animate().cancel(); } catch(RuntimeException ignored) { } catch(LinkageError ignored) { }
-            try { if(host!=null)host.getOverlay().remove(card); } catch(RuntimeException ignored) { } catch(LinkageError ignored) { }
         }
+        if(port!=null && shell!=null){try{port.remove(shell);}catch(RuntimeException ignored){}catch(LinkageError ignored){}}
+        shell=null;port=null;
         restoreStock();
+        stockRoot=null;
         host=null;source=null;card=null;body=null;message=null;rendered=false;lastDrawAt=0;exiting=false;visibilityDeadline=null;
     }
 }

@@ -227,6 +227,29 @@ public final class PanelConfigProvider extends ContentProvider {
             synchronized (PanelConfigProvider.class) {long now=SystemClock.elapsedRealtime();if(now-closeAt>=1000)closeAt=now;}
             return new Bundle();
         }
+        if ("get_look".equals(method) || "set_look".equals(method)) {
+            // One look per element (the user 2026-12-18): written by the theme settings app, read by it too.
+            boolean allowed=caller==Process.SYSTEM_UID||caller==Process.myUid();
+            if(!allowed){
+                for(String writer:new String[]{"dev.neev.ccnc.settings","kr.neev.soundstage"}){
+                    try{if(getContext().getPackageManager().getApplicationInfo(writer,0).uid==caller){allowed=true;break;}}
+                    catch(PackageManager.NameNotFoundException ignored){}
+                }
+            }
+            if(!allowed)throw new SecurityException("theme or sound stage settings only");
+            if("set_look".equals(method)){
+                String el=extras==null?null:extras.getString("element"),value=extras==null?null:extras.getString("value");
+                if(!Looks.element(el) || !Looks.value(el,value))throw new IllegalArgumentException("element / value");
+                android.util.Log.i("CustomSplitUi","set_look uid="+caller+" "+el+"="+value+" was "+Looks.get(prefs,el));
+                SharedPreferences.Editor edit=prefs.edit();
+                Looks.store(prefs,edit,el,value,extras.getInt("rgb",0),extras.containsKey("rgb"));
+                edit.commit();
+                getContext().getContentResolver().notifyChange(URI,null);
+            }
+            Bundle out=new Bundle();
+            for(String el:Looks.ELEMENTS){out.putString(el,Looks.get(prefs,el));out.putInt(el+"_rgb",Looks.rgb(prefs,el));}
+            return out;
+        }
         if ("set_ui".equals(method)) {
             // The ccNC theme settings app changes the shared style / screen mode here (the user 2026-12-16).
             // Only that app, the system and this mod may write; one key per call.
@@ -299,6 +322,9 @@ public final class PanelConfigProvider extends ContentProvider {
             out.putString("drawer_style",prefs.getString(DRAWER_STYLE,"pleos"));
             out.putString("voice_style",prefs.getString(VOICE_STYLE,"pleos"));
             out.putString("style",prefs.getString(VOICE_STYLE,"pleos"));
+            // Colour-only looks (5W, custom, linked to the bar): 0 keeps the element's own colours.
+            out.putInt("voice_tint_light",Looks.tint(prefs,"voice",true));out.putInt("voice_tint_dark",Looks.tint(prefs,"voice",false));
+            out.putInt("drawer_tint_light",Looks.tint(prefs,"drawer",true));out.putInt("drawer_tint_dark",Looks.tint(prefs,"drawer",false));
             // Shared screen mode: "black" | "white" | "auto" (follow the car's day/night setting).
             out.putString("mode",prefs.getString("ui-mode","auto"));
             return out;
@@ -358,6 +384,8 @@ public final class PanelConfigProvider extends ContentProvider {
         boolean keepBar = MediaOptions.keepBar(prefs);
         result.putBoolean("media_page_enabled", page);
         result.putString("ui_style",prefs.getString("ui-style","pleos"));
+        result.putString("notice_style",Looks.pleos(prefs,"notice")?"pleos":"ccnc");
+        result.putInt("notice_tint_light",Looks.tint(prefs,"notice",true));result.putInt("notice_tint_dark",Looks.tint(prefs,"notice",false));
         result.putString("drawer_style",prefs.getString(DRAWER_STYLE,"pleos"));
         result.putString("voice_style",prefs.getString(VOICE_STYLE,"pleos"));
         result.putString("ui_mode",prefs.getString("ui-mode","auto"));
