@@ -172,7 +172,7 @@ header:has(.simulation-note){display:block}.simulation-note{margin:4px 0 0;font-
 .screen.palette-5w .track small,.screen.palette-5w footer button{color:var(--fivew-text)}
 .screen.palette-5w.media-off .art::before{background:var(--fivew-text)}
 
-.screen .track::before,.sample-media i{background:var(--progress-color,#ffd99c)}
+.screen .track::before,.sample-media i{background:var(--progress-color,#f7b563)}
 .screen.palette-5w .volume-preview{background:#292a2b;color:#f1f5f8}
 .screen.light.palette-5w .volume-preview{background:#e1deda;color:#212b2e}
 .screen.light.palette-5w .volume-preview strong{color:#17617a}
