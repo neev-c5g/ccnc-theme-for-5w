@@ -22,7 +22,7 @@ function setupPaletteSettings(screen, toolbar, splitForm, themeSettings) {
     for(const mode of ['light','dark']){
       const key=owner+'-'+mode;
       const label=document.createElement('label');
-      label.className='option-row';label.textContent=mode==='light'?'라이트 모드 ':'블랙 모드 ';
+      label.className='option-row';label.textContent=mode==='light'?'화이트 모드 ':'블랙 모드 ';
       const select=document.createElement('select');
       select.name=key;
       for(const [value,title] of [['ccnc','ccNC'],['5w','5W'],['pleos','Pleos'],['custom','유저 커스텀'],...(owner==='split'?[['linked','하단바와 연동']]:[])]){

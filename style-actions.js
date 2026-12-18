@@ -37,7 +37,7 @@
     bar: { light: document.querySelector('select[name=theme-light]'), dark: document.querySelector('select[name=theme-dark]') },
     splitColor: { light: document.querySelector('select[name=split-light]'), dark: document.querySelector('select[name=split-dark]') },
   };
-  const colorInput = s => s?.closest('fieldset')?.querySelector('input[type=color][aria-label^="' + (s.name.endsWith('-light') ? '라이트' : '블랙') + '"]');
+  const colorInput = s => s?.closest('fieldset')?.querySelector('input[type=color][aria-label^="' + (s.name.endsWith('-light') ? '화이트' : '블랙') + '"]');
   const FIVE = { light: '#f5f2f0', dark: '#353638' }, PLEOS = { light: '#ffffff', dark: '#131417' }, BAR_CC = { light: '#50616d', dark: '#26343e' };
   const DRAWER_CC = { light: '#45545f', dark: '#202a32' };
   const lum = hex => { const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b; };
@@ -105,7 +105,7 @@
     return [l, c];
   };
 
-  // 화면 모드: 라이트 / 블랙 전환 버튼을 맨 오른쪽으로
+  // 화면 모드: 화이트 / 블랙 전환 버튼을 맨 오른쪽으로
   row(label('화면 모드'), card.querySelector('#theme'));
   row(...control('bar'));
 
