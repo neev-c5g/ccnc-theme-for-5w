@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>5W 시뮬레이터 방문 통계</title>
+<style>
+body{color:#edf3f5;font:400 15px/1.5 system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+main{max-width:1600px;margin:0 auto}
+h1{font-size:22px;margin:6px 2px 14px}h2{font-size:16px;margin:0 0 10px;color:#b5c4c9;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.card{background:#19242b;border:1px solid #36434b;border-radius:12px;padding:16px}
+.big{font-size:40px;font-weight:700;line-height:1.1}.sub{color:#acbac2;font-size:13px}
+table{width:100%;border-collapse:collapse}td,th{padding:7px 4px;border-bottom:1px solid #2b3840;text-align:left;font-weight:400}
+th{color:#acbac2;font-size:13px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.bar{height:8px;border-radius:4px;background:#4aa3ff;min-width:2px}
+td.b{width:45%}
+button{min-height:36px;padding:0 14px;border-radius:8px;border:1px solid #41515b;background:#233039;color:#edf3f5;font:inherit;cursor:pointer}
+</style></head><body>
+<style id="site-nav-style">
+html{overflow-y:scroll}
+body{margin:0!important;padding:clamp(14px,3vw,48px)!important;background:#11191e!important}
+body>header{display:block!important;max-width:1600px!important;margin:0 auto!important}
+.site-top{max-width:1600px;margin:0 auto 18px;display:block}
+.site-nav{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0;width:100%;box-sizing:border-box;padding:8px 12px;background:#19242b;border:1px solid #36434b;border-radius:12px;font:500 14px/1.2 system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+.site-nav .brand{color:#b5c4c9;font-weight:600;margin-right:6px}
+.site-nav a{display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border-radius:8px;border:1px solid #41515b;background:#233039;color:#edf3f5;text-decoration:none;box-sizing:border-box}
+.site-nav a:hover{background:#31434c}
+.site-nav a.tab[aria-current=page]{background:#193746;border-color:#558198;color:#dbfff5}
+.site-nav a.sponsor{background:#5a3d1c;border-color:#b98a4a;color:#ffe8c4}
+.site-nav .spacer{flex:1 1 auto}
+.site-note{margin:8px 2px 0;padding:0;font:400 13px/1.45 system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#acbac2}
+@media(max-width:760px){.site-nav .spacer{flex-basis:100%;height:0}}
+</style><div class="site-top"><nav class="site-nav" aria-label="시뮬레이터 이동"><span class="brand">5W 시뮬레이터</span><a class="tab" href="https://neev-c5g.github.io/new-gen-theme-for-5w/">New Generation Theme</a><a class="tab" href="https://neev-c5g.github.io/sound-stage/">사운드 스테이지</a><a class="tab" href="https://neev-c5g.github.io/new-gen-theme-for-5w/taxi.html">택시미터기</a><a class="tab" href="https://neev-c5g.github.io/new-gen-theme-for-5w/precon.html">프리컨디셔닝</a><a class="tab" href="https://neev-c5g.github.io/new-gen-theme-for-5w/dongle.html">외장 동글 폰 프로젝션</a><span class="spacer"></span><a href="https://github.com/neev-c5g/new-gen-theme-for-5w/issues" target="_blank" rel="noopener">피드백</a><a class="sponsor" href="https://fairy.hada.io/@new-gen-theme-for-5w" target="_blank" rel="noopener">후원하기</a></nav><p class="site-note">시뮬레이터 페이지가 열린 횟수입니다. 한 브라우저에서 같은 페이지는 하루 한 번만 셉니다.</p></div>
+<main>
+<h1>방문 통계 <button id="re" type="button">새로 고침</button></h1>
+<div class="grid">
+<section class="card"><h2>오늘</h2><div class="big" id="today">–</div><div class="sub" id="todayDate"></div></section>
+<section class="card"><h2>전체 누적</h2><div class="big" id="all">–</div><div class="sub">집계 시작: 2026-12-18</div></section>
+</div>
+<div class="grid" style="margin-top:14px">
+<section class="card"><h2>페이지별</h2><table><thead><tr><th>페이지</th><th class="n">오늘</th><th class="n">누적</th></tr></thead><tbody id="pages"></tbody></table></section>
+<section class="card"><h2>최근 10일</h2><table><thead><tr><th>날짜</th><th class="b"></th><th class="n">횟수</th></tr></thead><tbody id="days"></tbody></table></section>
+</div>
+<p class="sub" style="margin:14px 2px">오늘·누적은 하루에 한 번 이상 시뮬레이터를 연 브라우저 수이고, 페이지별은 그 페이지를 연 브라우저 수입니다. 날짜는 한국 시간 기준입니다.</p>
+</main>
+<script>
+(function(){
+var B="https://abacus.jasoncameron.dev/get/neev5w-sim/";
+var P=[["theme","New Generation Theme"],["sound","사운드 스테이지"],["taxi","택시미터기"],["precon","프리컨디셔닝"],["dongle","외장 동글 폰 프로젝션"]];
+function day(o){return new Date(Date.now()+324e5-o*864e5).toISOString().slice(0,10)}
+function get(k){return fetch(B+k,{cache:"no-store"}).then(function(r){return r.status==404?{value:0}:r.json()}).then(function(j){return typeof j.value=="number"?j.value:null}).catch(function(){return null})}
+function t(v){return v==null?"?":String(v)}
+function load(){
+ var d0=day(0),k0=d0.replace(/-/g,"");
+ document.getElementById("todayDate").textContent=d0;
+ get("all").then(function(v){document.getElementById("all").textContent=t(v)});
+ var tb=document.getElementById("pages");tb.textContent="";
+ P.forEach(function(p){var tr=document.createElement("tr"),a=document.createElement("td"),b=document.createElement("td"),c=document.createElement("td");a.textContent=p[1];b.className=c.className="n";b.textContent=c.textContent="–";tr.appendChild(a);tr.appendChild(b);tr.appendChild(c);tb.appendChild(tr);
+  get("day-"+k0+"-"+p[0]).then(function(v){b.textContent=t(v)});get("page-"+p[0]).then(function(v){c.textContent=t(v)})});
+ var ds=[];for(var i=0;i<10;i++)ds.push(day(i));
+ Promise.all(ds.map(function(d){return get("day-"+d.replace(/-/g,""))})).then(function(vs){
+  document.getElementById("today").textContent=t(vs[0]);
+  var m=Math.max.apply(null,vs.map(function(v){return v||0}).concat([1])),tb=document.getElementById("days");tb.textContent="";
+  ds.forEach(function(d,i){var tr=document.createElement("tr"),a=document.createElement("td"),b=document.createElement("td"),c=document.createElement("td"),bar=document.createElement("div");a.textContent=d;b.className="b";c.className="n";c.textContent=t(vs[i]);bar.className="bar";bar.style.width=Math.round((vs[i]||0)/m*100)+"%";if(vs[i])b.appendChild(bar);tr.appendChild(a);tr.appendChild(b);tr.appendChild(c);tb.appendChild(tr)})})
+}
+document.getElementById("re").onclick=load;load();
+})();
+</script>
+</body></html>
