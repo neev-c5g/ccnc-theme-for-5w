@@ -68,7 +68,7 @@
 
   const notice = section('settings-notice', '순정 알림 팝업');
   const note = document.createElement('p');
-  note.textContent = '분할 패널을 고르면 순정 팝업 대신 오른쪽 카드로 보여 줍니다. 시뮬레이터에서는 아래 "알림 배너" 버튼으로 모양을 볼 수 있고, 이 탭의 선택은 표시만 됩니다.';
+  note.textContent = '테마 배너를 고르면 순정 팝업 대신 화면 오른쪽 위에 배너 카드로 보여 줍니다. 분할 위젯이 접혀 있어도 뜹니다. 시뮬레이터에서는 아래 "알림 배너" 버튼으로 모양을 볼 수 있고, 이 탭의 선택은 표시만 됩니다.';
   notice.append(note);
   const choice = (label, off, on, chosen = 1) => {
     const select = document.createElement('select');
@@ -91,7 +91,7 @@
     return rowEl;
   };
   for (const [name, text] of [['카플레이 알림', '카플레이 연결'], ['지능형 공기 순환 알림', '지능형 공기 순환'], ['운전자 위치 기억 알림', '운전 위치 기억'], ['빌트인 캠 알림', ''], ['음성인식 안내 알림', 'Siri 안내'], ['블루투스 연결·해제 알림', '블루투스 연결'], ['전화 안내 알림', '통화 목록 안내']])
-    notice.append(withView(choice(name, '순정', '분할 패널'), text));
+    notice.append(withView(choice(name, '순정', '테마 배너'), text));
   notice.append(sub('카플레이 · 전화'),
     choice('카플레이 연결 시 화면', '그대로 두기', '카플레이로 이동', 0),
     choice('카플레이 화면에서 분할 패널 사용', '끄기', '사용'),
