@@ -137,7 +137,11 @@ public final class SettingsActivity extends Activity {
         LinearLayout page=new LinearLayout(this);page.setOrientation(LinearLayout.VERTICAL);page.setPadding(dp(20),dp(8),dp(20),dp(10));page.setBackgroundColor(BG);
         // 2026-12-17: title, tabs and the on/off switch share one row; the settings below get the height.
         LinearLayout header=new LinearLayout(this);header.setOrientation(LinearLayout.HORIZONTAL);header.setGravity(Gravity.CENTER_VERTICAL);page.addView(header,new LinearLayout.LayoutParams(-1,dp(52)));
-        TextView heading=text("분할화면 커스텀",20,TEXT);heading.setTypeface(Typeface.DEFAULT,Typeface.BOLD);LinearLayout.LayoutParams headingParams=new LinearLayout.LayoutParams(-2,-2);headingParams.rightMargin=dp(18);header.addView(heading,headingParams);
+        // One settings screen (the user 2026-12-18): "테마 설정" with the installed version under the title.
+        LinearLayout titles=new LinearLayout(this);titles.setOrientation(LinearLayout.VERTICAL);titles.setGravity(Gravity.CENTER_VERTICAL);
+        TextView heading=text("테마 설정",20,TEXT);heading.setTypeface(Typeface.DEFAULT,Typeface.BOLD);titles.addView(heading);
+        TextView version=text("New Generation Theme "+BuildInfo.MOD_VERSION,11,MUTED);version.setContentDescription("설치된 버전 "+BuildInfo.MOD_VERSION);titles.addView(version);
+        LinearLayout.LayoutParams headingParams=new LinearLayout.LayoutParams(-2,-2);headingParams.rightMargin=dp(18);header.addView(titles,headingParams);
         LinearLayout tabs=new LinearLayout(this);header.addView(tabs,new LinearLayout.LayoutParams(0,dp(48),1));
         LinearLayout columns=new LinearLayout(this);columns.setOrientation(LinearLayout.HORIZONTAL);LinearLayout.LayoutParams body=new LinearLayout.LayoutParams(-1,0,1);body.topMargin=dp(8);page.addView(columns,body);
         LinearLayout options=optionBox();LinearLayout.LayoutParams left=new LinearLayout.LayoutParams(0,-1,6);left.rightMargin=dp(14);ScrollView optionsScroll=new ScrollView(this);optionsScroll.addView(options);columns.addView(optionsScroll,left);
@@ -163,16 +167,17 @@ public final class SettingsActivity extends Activity {
         binaryOption(noticeBox,"카플레이 화면에서 분할 패널 사용","끄기","사용","carplay-overlay",preferences.getBoolean("carplay-overlay",true));
         binaryOption(noticeBox,"전화 수신","분할 화면 전체","위쪽 배너 (받기·끊기)","call-banner",preferences.getBoolean("call-banner",true));
         section(styleBox,"스타일");
-        styleOption(styleBox);
-        partStyleOption(styleBox,"앱 서랍 스타일",PanelConfigProvider.DRAWER_STYLE);
-        partStyleOption(styleBox,"음성인식 스타일",PanelConfigProvider.VOICE_STYLE);
+        // One look per element (the user 2026-12-18): ccNC / 5W / Pleos / 유저 커스텀 / 하단바와 연동.
+        syncBarLook();
+        lookOption(styleBox,"하단바 스타일","bar");
+        lookOption(styleBox,"분할 위젯 스타일","split");
+        lookOption(styleBox,"알림 스타일","notice");
+        lookOption(styleBox,"음성인식 스타일","voice");
+        lookOption(styleBox,"앱 서랍 스타일","drawer");
+        previewCorner=Looks.pleos(preferences,"split")?24:10;
         binaryOption(styleBox,"음성인식 화면","순정","스타일에 맞춤","voice-skin",preferences.getBoolean("voice-skin",true));
-        section(styleBox,"화면 모드와 배경색 (배경색은 ccNC 스타일)");
+        section(styleBox,"화면 모드");
         modeOption(styleBox);
-        paletteOption(styleBox,true);
-        paletteOption(styleBox,false);
-        paletteHint=text("Pleos 스타일은 자체 배경색(화이트 / 블랙)을 씁니다. 배경색은 ccNC 스타일에서만 적용됩니다.",12,MUTED);styleBox.addView(paletteHint);
-        syncPaletteOptions();
         ScrollView railScroll=new ScrollView(this);
         LinearLayout railOptions=new LinearLayout(this);
         railOptions.setOrientation(LinearLayout.VERTICAL);railOptions.setPadding(dp(16),dp(12),dp(16),dp(12));railOptions.setBackground(card(CARD));
@@ -224,8 +229,12 @@ public final class SettingsActivity extends Activity {
         TextView listTitle=text("위젯 선택 및 순서",18,TEXT);listTitle.setTypeface(Typeface.DEFAULT,Typeface.BOLD);right.addView(listTitle);right.addView(text("길게 눌러 이동하거나 버튼으로 켜고 끄세요",13,MUTED));
         LinearLayout groups=new LinearLayout(this);groups.setOrientation(LinearLayout.HORIZONTAL);right.addView(groups,new LinearLayout.LayoutParams(-1,0,1));disabledItems=widgetColumn(groups,"사용 안 함",false);enabledItems=widgetColumn(groups,"사용 중",true);
         createPreview(columns);
-        View[] pages={optionsScroll,styleScroll,noticeScroll,right,railScroll};
-        String[] labels={"화면","스타일","알림 · 전화","위젯","공조바"};
+        // 하단바 tab: what the separate ccNC theme settings app had (its values stay in that app; see barOptions).
+        ScrollView barScroll=new ScrollView(this);barBox=optionBox();barScroll.addView(barBox);
+        LinearLayout.LayoutParams barParams=new LinearLayout.LayoutParams(0,-1,6);barParams.rightMargin=dp(14);columns.addView(barScroll,columns.indexOfChild(railScroll)+1,barParams);
+        barOptions();
+        View[] pages={optionsScroll,styleScroll,noticeScroll,right,railScroll,barScroll};
+        String[] labels={"화면","스타일","알림 · 전화","위젯","공조바","하단바"};
         for(int i=0;i<labels.length;i++){
             final int index=i;
             Button tab=button(labels[i]);tab.setPadding(0,0,0,0);tabs.addView(tab,new LinearLayout.LayoutParams(0,dp(46),1));
@@ -240,7 +249,7 @@ public final class SettingsActivity extends Activity {
                 refreshPreview();
             });
         }
-        tabs.getChildAt(state==null?0:Math.max(0,Math.min(4,state.getInt("tab5")))).performClick();
+        tabs.getChildAt(state==null?0:Math.max(0,Math.min(5,state.getInt("tab5")))).performClick();
         tabBar=tabs;setContentView(page);render();renderRailItems();preferences.registerOnSharedPreferenceChangeListener(preferenceListener);
     }
     private LinearLayout tabBar;
@@ -266,6 +275,7 @@ public final class SettingsActivity extends Activity {
             if(previewPager!=null)previewPager.setStyle(prefs.getString("ui-style","pleos"));
         }
         if("ui-style".equals(key))syncPaletteOptions();
+        if(key!=null&&(key.startsWith("look-")||key.endsWith("-style")||key.startsWith("palette-"))){for(Runnable r:this.lookRefresh)r.run();previewCorner=Looks.pleos(prefs,"split")?24:10;}
         if("ui-mode".equals(key)&&modeSpinner!=null){
             String m=prefs.getString("ui-mode","auto");int want="black".equals(m)?1:"white".equals(m)?2:0;
             if(modeSpinner.getSelectedItemPosition()!=want)modeSpinner.setSelection(want);
@@ -479,6 +489,118 @@ public final class SettingsActivity extends Activity {
     /** 2026-12-17: Pleos paints its own white / black panel, so the background colours only apply to the ccNC style. */
     private final List<Button> paletteButtons=new ArrayList<Button>();
     private TextView paletteHint;
+    // ---- looks (스타일 tab) and the bar tab ----
+    private static final android.net.Uri THEME=android.net.Uri.parse("content://dev.neev.ccnc.settings");
+    private static final String[] LOOK_VALUES={"ccnc","5w","pleos","custom","linked"},LOOK_NAMES={"ccNC","5W","Pleos","유저 커스텀","하단바와 연동"};
+    private static final String PLEOS_LIGHT="#FFFFFF",PLEOS_DARK="#131417";
+    private final ArrayList<Runnable> lookRefresh=new ArrayList<Runnable>();
+    private LinearLayout barBox;
+    private Bundle themeValues(){
+        try{return getPackageManager().resolveContentProvider(THEME.getAuthority(),0)==null?null:getContentResolver().call(THEME,"get",null,null);}
+        catch(RuntimeException unavailable){return null;}
+    }
+    private boolean themeSet(String key,String value){
+        try{Bundle b=new Bundle();b.putString("key",key);b.putString("value",value);getContentResolver().call(THEME,"set",null,b);return true;}
+        catch(RuntimeException unavailable){android.widget.Toast.makeText(this,"하단바 설정을 저장하지 못했어요.",android.widget.Toast.LENGTH_LONG).show();return false;}
+    }
+    /** The bar draws from the theme's own palette values: keep this app's copy of the bar look in step with them. */
+    private void syncBarLook(){
+        Bundle theme=themeValues();if(theme==null)return;
+        String l=theme.getString("palette-light","ccnc"),d=theme.getString("palette-dark","ccnc");
+        String look="ccnc".equals(l)&&"ccnc".equals(d)?"ccnc":"5w".equals(l)&&"5w".equals(d)?"5w":PLEOS_LIGHT.equalsIgnoreCase(l)&&PLEOS_DARK.equalsIgnoreCase(d)?"pleos":"custom";
+        boolean hex="custom".equals(look)&&l.matches("#[0-9a-fA-F]{6}");
+        if(look.equals(Looks.get(preferences,"bar"))&&(!hex||Color.parseColor(l)==Looks.rgb(preferences,"bar")))return;
+        SharedPreferences.Editor e=preferences.edit();Looks.store(preferences,e,"bar",look,hex?Color.parseColor(l):0,hex);e.apply();
+    }
+    private void applyLook(String element,String value,int rgb,boolean hasRgb){
+        if("bar".equals(element)){
+            String hex=String.format(java.util.Locale.ROOT,"#%06X",rgb&0xffffff);
+            String l="pleos".equals(value)?PLEOS_LIGHT:"custom".equals(value)?hex:value,d="pleos".equals(value)?PLEOS_DARK:"custom".equals(value)?hex:value;
+            if(!themeSet("palette-light",l)||!themeSet("palette-dark",d))return;
+        }
+        android.util.Log.i("CustomSplitUi","settings look "+element+"="+value);
+        SharedPreferences.Editor e=preferences.edit();Looks.store(preferences,e,element,value,rgb,hasRgb);e.apply();
+        getContentResolver().notifyChange(PanelConfigProvider.URI,null);
+        for(Runnable r:lookRefresh)r.run();
+        previewCorner=Looks.pleos(preferences,"split")?24:10;
+        if(previewPager!=null)previewPager.setStyle(preferences.getString("ui-style","pleos"));
+    }
+    private void lookOption(LinearLayout parent,final String label,final String element){
+        final boolean bar="bar".equals(element);
+        final Button select=button("");
+        final Runnable refresh=new Runnable(){public void run(){
+            String value=Looks.get(preferences,element);int i=Math.max(0,Arrays.asList(LOOK_VALUES).indexOf(value));
+            select.setText(LOOK_NAMES[i]+("custom".equals(value)?String.format(java.util.Locale.ROOT," · #%06X",Looks.rgb(preferences,element)&0xffffff):""));
+        }};
+        refresh.run();lookRefresh.add(refresh);
+        select.setOnClickListener(v->{
+            final String[] names=bar?Arrays.copyOf(LOOK_NAMES,4):LOOK_NAMES;
+            new android.app.AlertDialog.Builder(this).setTitle(label).setItems(names,(dialog,which)->{
+                if(which!=3){applyLook(element,LOOK_VALUES[which],0,false);return;}
+                final android.widget.EditText rgb=new android.widget.EditText(this);rgb.setSingleLine();
+                rgb.setText(String.format(java.util.Locale.ROOT,"#%06X",Looks.rgb(preferences,element)&0xffffff));
+                final android.app.AlertDialog picker=new android.app.AlertDialog.Builder(this).setTitle(label+" · 색상 #RRGGBB").setView(rgb).setPositiveButton("적용",null).setNegativeButton("취소",null).create();
+                picker.show();picker.getButton(-1).setOnClickListener(ok->{
+                    String value=rgb.getText().toString().trim();
+                    if(!value.matches("#[0-9a-fA-F]{6}")){rgb.setError("#RRGGBB 형식으로 입력해 주세요");return;}
+                    applyLook(element,"custom",Color.parseColor(value),true);picker.dismiss();
+                });
+            }).show();
+        });
+        row(parent,label,select);
+    }
+    // Own callback types: java.util.function is not on the car (Android 4.4).
+    private interface IndexPick { void pick(int index); }
+    private interface AppPick { void pick(String component); }
+    private void themeChoice(LinearLayout parent,final String label,final String[] names,final String current,final IndexPick pick){
+        final Button select=button(current);
+        select.setOnClickListener(v->new android.app.AlertDialog.Builder(this).setTitle(label).setItems(names,(dialog,which)->pick.pick(which)).show());
+        row(parent,label,select);
+    }
+    private void pickThemeApp(final String title,final AppPick done){
+        Intent query=new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER);
+        final List<android.content.pm.ResolveInfo> apps=getPackageManager().queryIntentActivities(query,0);
+        java.util.Collections.sort(apps,new android.content.pm.ResolveInfo.DisplayNameComparator(getPackageManager()));
+        String[] labels=new String[apps.size()];for(int i=0;i<labels.length;i++)labels[i]=apps.get(i).loadLabel(getPackageManager()).toString();
+        new android.app.AlertDialog.Builder(this).setTitle(title).setItems(labels,(dialog,which)->{
+            android.content.pm.ResolveInfo app=apps.get(which);
+            done.pick(new android.content.ComponentName(app.activityInfo.packageName,app.activityInfo.name).flattenToString());
+        }).show();
+    }
+    private String appLabel(String component){
+        try{android.content.ComponentName c=android.content.ComponentName.unflattenFromString(component);
+            return c==null?component:getPackageManager().getActivityInfo(c,0).loadLabel(getPackageManager()).toString();}
+        catch(android.content.pm.PackageManager.NameNotFoundException gone){return component;}
+    }
+    /** 하단바 tab. The values live in the theme settings app; that app has no icon of its own any more. */
+    private void barOptions(){
+        if(barBox==null)return;
+        barBox.removeAllViews();
+        final Bundle theme=themeValues();
+        if(theme==null){barBox.addView(text("하단바 설정을 불러오지 못했어요.",14,MUTED));return;}
+        section(barBox,"하단바");
+        final String[] colors={"#FFD99C","#72D5F5","#82DFC1","#B79AF4","#F39DAD","#FFFFFF"},colorNames={"샌드","스카이","민트","라벤더","로즈","화이트"};
+        int color=Math.max(0,Arrays.asList(colors).indexOf(theme.getString("progress-color",colors[0])));
+        themeChoice(barBox,"재생바 색상",colorNames,colorNames[color],i->{if(themeSet("progress-color",colors[i]))barOptions();});
+        final boolean right="RIGHT".equals(theme.getString("route_button_style","STOCK"));
+        themeChoice(barBox,"우측 원형 버튼",new String[]{"끄기","켜기"},right?"켜기":"끄기",i->{if(themeSet("route_button_style",i==1?"RIGHT":"STOCK"))barOptions();});
+        if(right){
+            final String[] targets={"Apps","설정","미디어 재생·일시정지"},targetNames={"Apps","Setting","미디어 재생/일시정지","선택 App 바로가기"};
+            String target=theme.getString("route_button_target","Apps");int t=Arrays.asList(targets).indexOf(target);
+            themeChoice(barBox,"버튼 동작",targetNames,t<0?appLabel(target):targetNames[t],i->{
+                if(i==3)pickThemeApp("선택 App 바로가기",component->{if(themeSet("route_button_target",component))barOptions();});
+                else if(themeSet("route_button_target",targets[i]))barOptions();
+            });
+        }
+        section(barBox,"하단 중앙 스와이프");
+        final String[] actions={"none","apps","favorite","control","warm"},actionNames={"사용 안 함","Apps","특정 앱","미디어 재생·일시정지","열선 / 통풍"};
+        int action=Math.max(0,Arrays.asList(actions).indexOf(theme.getString("mode","apps")));
+        String favorite=theme.getString("favorite","");
+        themeChoice(barBox,"아래에서 위로 밀기",actionNames,action==2&&!favorite.isEmpty()?"특정 앱 · "+appLabel(favorite):actionNames[action],i->{
+            if(i==2)pickThemeApp("특정 앱",component->{if(themeSet("favorite",component)&&themeSet("mode","favorite"))barOptions();});
+            else if(themeSet("mode",actions[i]))barOptions();
+        });
+    }
     private void syncPaletteOptions(){
         boolean pleos="pleos".equals(preferences.getString("ui-style","pleos"));
         for(Button b:paletteButtons){b.setEnabled(!pleos);b.setAlpha(pleos?.45f:1f);}

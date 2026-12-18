@@ -1,7 +1,7 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="kr.blackr.customsplit" android:versionCode="62" android:versionName="1.0.56">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="kr.blackr.customsplit" android:versionCode="63" android:versionName="1.0.57">
   <uses-sdk android:minSdkVersion="19" android:targetSdkVersion="19" />
   <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
-  <application android:label="분할화면 커스텀" android:allowBackup="false" android:icon="@drawable/ic_launcher" android:theme="@android:style/Theme.Holo.NoActionBar">
+  <application android:label="테마 설정" android:allowBackup="false" android:icon="@drawable/ic_theme_settings" android:theme="@android:style/Theme.Holo.NoActionBar">
     <service android:name="kr.blackr.split.clock.ClockWidgetService" android:exported="true" android:label="시계">
       <intent-filter><action android:name="kr.blackr.customsplit.action.WIDGET_PROVIDER"/></intent-filter>
       <meta-data android:name="kr.blackr.customsplit.widget.ID" android:value="clock"/>
@@ -53,7 +53,7 @@
     <provider android:name="kr.blackr.split.PanelConfigProvider" android:authorities="kr.blackr.customsplit.config" android:exported="true" />
     <activity android:name="kr.blackr.split.PanelPreviewActivity" android:exported="false" />
     <activity android:name="kr.blackr.split.AddonPreviewActivity" android:exported="false" />
-    <activity android:name="kr.blackr.split.SettingsActivity" android:label="분할화면 커스텀" android:exported="true">
+    <activity android:name="kr.blackr.split.SettingsActivity" android:label="테마 설정" android:exported="true">
       <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
     </activity>
   </application>

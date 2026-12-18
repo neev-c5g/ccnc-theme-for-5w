@@ -27,6 +27,22 @@ public final class ThemeSettings extends ContentProvider {
             out.putString("mode",prefs.getString("ui-mode","auto"));
             return out;
         }
+        if ("get".equals(method) || "set".equals(method)) {
+            // One settings screen (2026-12-18): the merged "테마 설정" screen in the split app shows and changes these.
+            int caller=Binder.getCallingUid();
+            boolean allowed=caller==android.os.Process.myUid()||caller==android.os.Process.SYSTEM_UID;
+            if(!allowed)try{allowed=getContext().getPackageManager().getApplicationInfo("kr.blackr.customsplit",0).uid==caller;}
+            catch(android.content.pm.PackageManager.NameNotFoundException e){allowed=false;}
+            if(!allowed)throw new SecurityException("theme settings screen only");
+            if("set".equals(method)){
+                String key=seed==null?null:seed.getString("key"),value=seed==null?null:seed.getString("value");
+                if(key==null||value==null||!java.util.Arrays.asList(KEYS).contains(key))throw new IllegalArgumentException("key / value");
+                synchronized(ThemeSettings.class){prefs.edit().putString(key,value).commit();}
+                getContext().getContentResolver().notifyChange(URI,null);
+            }
+            for(String key:KEYS){String value=prefs.getString(key,null);if(value!=null)out.putString(key,value);}
+            return out;
+        }
         if (!"sync".equals(method)) throw new UnsupportedOperationException(method);
         try {
             if (Binder.getCallingUid()!=getContext().getPackageManager().getApplicationInfo("com.mnsoft.navi",0).uid)

@@ -13,6 +13,8 @@ SIGN="$WORKSPACE/simulation_source/build/signclasses"; KEY="$WORKSPACE/simulatio
 ANDROID="$SDK/platforms/android-37.0/android.jar"
 OUT=$(mktemp -d "${TMPDIR:-/tmp}/ccnc-merged.XXXXXX"); trap 'rm -rf "$OUT"' EXIT HUP INT TERM
 SPLIT_VERSION=$(sed -n 's/.*"version": "\([^"]*\)".*/\1/p' "$PROJECT/mod.json")
+# The settings screen shows the version of this all-in-one mod (2026-12-18).
+printf 'package kr.blackr.split;\n/** Written by merge/build-merged.sh: the version of the installed all-in-one mod, shown on the settings screen. */\nfinal class BuildInfo { static final String MOD_VERSION = "%s"; private BuildInfo() {} }\n' "$VERSION" > "$PROJECT/app/src/kr/blackr/split/BuildInfo.java"
 sh "$PROJECT/tools/build-candidate.sh" >/dev/null
 SPLIT_ZIP="$PROJECT/dist/candidate/custom-split-main-$SPLIT_VERSION.zip"
 mkdir -p "$OUT/theme" "$OUT/split" "$OUT/mod/app" "$OUT/runtime" "$OUT/entry" "$OUT/entrydex" "$OUT/dex"
