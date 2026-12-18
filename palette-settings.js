@@ -25,7 +25,7 @@ function setupPaletteSettings(screen, toolbar, splitForm, themeSettings) {
       label.className='option-row';label.textContent=mode==='light'?'라이트 모드 ':'블랙 모드 ';
       const select=document.createElement('select');
       select.name=key;
-      for(const [value,title] of [['ccnc','ccNC'],['5w','5W'],['pleos','Pleos'],['custom','유저 커스텀'],...(owner==='split'?[['linked','ccNC 테마와 연동']]:[])]){
+      for(const [value,title] of [['ccnc','ccNC'],['5w','5W'],['pleos','Pleos'],['custom','유저 커스텀'],...(owner==='split'?[['linked','하단바와 연동']]:[])]){
         select.add(new Option(title,value));
       }
       select.value=preferences[key];

@@ -278,3 +278,6 @@ header:has(.simulation-note){display:block}.simulation-note{margin:4px 0 0;font-
 .composition-list button.compose-on{background:#1f465a;border-color:#558198;color:#e6fff6}
 .composition-list button.compose-off{opacity:.85}
 @media(max-width:760px){.composition-list,.settings-body .shortcut-editor>.composition-list{grid-template-columns:1fr}}
+
+/* 미디어 꺼짐 + 라이트: 5W·Pleos·커스텀이면 재생바 자리도 하단바 색(실차 BottomMediaView와 같음, 2026-12-18) */
+.screen.media-off.light.palette-5w .track{background:var(--fivew-base)}

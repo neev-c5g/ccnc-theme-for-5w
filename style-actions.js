@@ -30,28 +30,35 @@
   // 화면 모드: 라이트 / 블랙 전환 버튼을 맨 오른쪽으로
   row(label('화면 모드'), card.querySelector('#theme'));
 
-  // 하단바 색상: 지금 보이는 모드(라이트/블랙)의 값을 바꿈. 설정 창의 같은 항목과 연결.
-  const source = () => document.querySelector('select[name=theme-' + (screen.classList.contains('light') ? 'light' : 'dark') + ']');
-  if (source()) {
+  // 색상 줄: 지금 보이는 모드(라이트/블랙)의 값을 바꿈. 설정 창의 같은 항목과 연결.
+  const colorRow = (owner, title) => {
+    const source = () => document.querySelector('select[name=' + owner + '-' + (screen.classList.contains('light') ? 'light' : 'dark') + ']');
+    if (!source()) return;
     const l = document.createElement('label');
     const name = document.createElement('span');
-    const sel = document.createElement('select'); sel.setAttribute('aria-label', '하단바 색상');
+    const sel = document.createElement('select'); sel.setAttribute('aria-label', title);
     sel.innerHTML = source().innerHTML;
-    const color = document.createElement('input'); color.type = 'color'; color.setAttribute('aria-label', '하단바 커스텀 색상');
-    const colorOf = s => s.closest('fieldset')?.querySelector('input[type=color][aria-label^="' + (s.name === 'theme-light' ? '라이트' : '블랙') + '"]');
+    const color = document.createElement('input'); color.type = 'color'; color.setAttribute('aria-label', title + ' 커스텀');
+    const colorOf = s => s.closest('fieldset')?.querySelector('input[type=color][aria-label^="' + (s.name.endsWith('-light') ? '라이트' : '블랙') + '"]');
     const sync = () => { const s = source(); if (!s) return;
-      name.textContent = '하단바 색상 (' + (s.name === 'theme-light' ? '라이트' : '블랙') + ') ';
-      sel.value = s.value; const c = colorOf(s); color.hidden = s.value !== 'custom' || !c; if (c) color.value = c.value; };
+      name.textContent = title + ' (' + (s.name.endsWith('-light') ? '라이트' : '블랙') + ') ';
+      [...sel.options].forEach((o, i) => { o.disabled = s.options[i]?.disabled || false; });
+      sel.value = s.value; sel.disabled = !!s.closest('fieldset')?.disabled;
+      const c = colorOf(s); color.hidden = s.value !== 'custom' || !c; if (c) color.value = c.value; };
     sel.onchange = () => { const s = source(); s.value = sel.value; s.dispatchEvent(new Event('change', { bubbles: true })); sync(); };
     color.oninput = () => { const c = colorOf(source()); if (!c) return; c.value = color.value; c.dispatchEvent(new Event('input', { bubbles: true })); };
-    for (const m of ['light', 'dark']) document.querySelector('select[name=theme-' + m + ']')?.addEventListener('change', sync);
+    for (const m of ['light', 'dark']) document.querySelector('select[name=' + owner + '-' + m + ']')?.addEventListener('change', sync);
     new MutationObserver(sync).observe(screen, { attributes: true, attributeFilter: ['class'] });
+    const set = source().closest('fieldset'); if (set) new MutationObserver(sync).observe(set, { attributes: true, attributeFilter: ['disabled'] });
     l.append(name, sel); sync();
     row(l, color);
-  }
+  };
+  colorRow('theme', '하단바 색상');
 
   // 분할 위젯 스타일 + 분할 위젯 열기/닫기
   row(label('분할 위젯 스타일'), mirror(button('분할 위젯')));
+  // 분할 위젯 색상: 하단바와 연동 포함
+  colorRow('split', '분할 위젯 색상');
 
   // 알림 스타일 + 알림 하나를 무작위로 띄우기
   const notices = toolbar.querySelector('.control-group[aria-label="알림 배너"]');
